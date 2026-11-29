@@ -214,6 +214,9 @@ in de YAML werkt die bij). In `secrets.yaml`: `sef_sleutel: sef_...`, en in `con
    entiteiten (zelfde `unique_id`), dus ook het Energy-dashboard blijft werken (nagekeken met HA 2025.1.4:
    0.3.0 met YAML gestart, daarna 0.4.0, zelfde `entity_id`'s). De YAML vervangt bij elke start de ingave: een
    regel die je schrapt, verdwijnt ook daar.
+   **Overstappen naar de UI?** Het `sef:`-blok weghalen volstaat niet: de ingave blijft door de YAML beheerd
+   en *Opnieuw configureren* blijft geweigerd ("Deze ingave komt uit configuration.yaml"). Haal het blok weg,
+   herstart, verwijder de integratie en voeg ze opnieuw toe, met hetzelfde meter-ID; de `entity_id`'s blijven.
 
 ## Updates
 
