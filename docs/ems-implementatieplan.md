@@ -261,3 +261,11 @@ model en een DPIA voor EV-, aanwezigheids- en comfortdata.
 - Eerst een dag in Gerts eigen HA, dan pas de release.
 - Gert commit, pusht en maakt de release (`gh release create`).
 - Daarna de website-zip opnieuw bouwen en `$versie` in `homeassistant.php` aanpassen.
+
+## Gerelateerde documenten
+
+- [README: installeren en alle sensoren](../README.md)
+- [ADR-0001: EMS met lokaal plannen (de beslissing achter dit plan)](../docs/adr/ADR-0001-ems-lokaal-plannen.md)
+- [EMS-roadmap v1.0 (bron)](../docs/ems-roadmap-v1.0.txt)
+- [Handleiding 0.16–0.20: wat er van dit plan al gebruikt kan worden](../docs/handleiding-0.16-0.20.md)
+- Op de website: [uitleg en download](https://energieplatform-vlaanderen.be/homeassistant) · [documentatie van de API](https://energieplatform-vlaanderen.be/api) die de integratie gebruikt

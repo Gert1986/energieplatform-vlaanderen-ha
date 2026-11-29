@@ -1,5 +1,7 @@
 # ADR-0001: Van prijsintegratie naar EMS, met lokaal plannen
 
+De integratie groeit van prijzen en meten naar een energiemanagementsysteem; deze beslissing legt vast dat ze daarbij lokaal in Home Assistant plant, zonder nieuwe persoonsgegevens naar SEF; sturen komt pas na een proefdraai en enkel voor geteste hardware. Uitgewerkt in het [implementatieplan](../ems-implementatieplan.md).
+
 ## Status
 
 AANVAARD (2026-11-25, beslist door Gert; voorgesteld 2026-11-24)
@@ -175,3 +177,11 @@ via Modbus TCP). Gelezen in Gerts HA (entiteitenregister en de broncode van de i
   ADR-0064 (gas), ADR-0066 (gemeten batterijbesparing, §8 merkonafhankelijk)
 - Vervangt: —
 - Vervangen door: —
+
+## Gerelateerde documenten
+
+- [README: installeren en alle sensoren](../../README.md)
+- [Implementatieplan EMS (uitwerking van deze ADR)](../../docs/ems-implementatieplan.md)
+- [EMS-roadmap v1.0 (bron)](../../docs/ems-roadmap-v1.0.txt)
+- [Handleiding 0.16–0.20](../../docs/handleiding-0.16-0.20.md)
+- Op de website: [uitleg en download](https://energieplatform-vlaanderen.be/homeassistant) · [documentatie van de API](https://energieplatform-vlaanderen.be/api) die de integratie gebruikt

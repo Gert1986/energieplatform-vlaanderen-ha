@@ -181,7 +181,7 @@ Download en uitleg ook op https://energieplatform-vlaanderen.be/homeassistant.ph
    apparaatinfo*), enkel letters en cijfers. SEF koppelt de eerste upload aan dit ID; een ander ID daarna
    wordt geweigerd. Kies het dus één keer en laat het staan.
 5. Klaar: na een minuut loopt de eerste upload. Weigert SEF een upload, of heeft een telwerk geen
-   statistiek, dan verschijnt dat sinds 0.16.0 onder *Instellingen → Reparaties* (*SEF weigerde de
+   statistiek, dan verschijnt dat sinds 0.17.0 onder *Instellingen → Reparaties* (*SEF weigerde de
    P1-upload …*) en in het logboek; de Repair verdwijnt vanzelf zodra de upload weer lukt. Een tijdelijke
    fout (SEF onbereikbaar of bezet, te veel aanvragen) komt enkel in het logboek: het volgende venster
    probeert opnieuw. Tot 0.15.1 was elke weigering een melding.
@@ -436,7 +436,7 @@ automatiseringen.
   door de juiste waarden.
 - **Een probleem melden**: *Instellingen → Apparaten en diensten → Energieplatform Vlaanderen → ⋮ →
   Diagnostiek downloaden* (sinds 0.15.0) en voeg het bestand bij je issue. Je sleutel, meter-ID, bedragen en
-  contract staan er niet in, en sinds 0.16.0 ook geen eigen adres van SEF en geen entity-ID's van je
+  contract staan er niet in, en sinds 0.17.0 ook geen eigen adres van SEF en geen entity-ID's van je
   telwerken: enkel je instellingen, de versies van de integratie en Home Assistant, per opvraging bij SEF of
   ze lukte en welke velden terugkwamen, en per upload wanneer hij laatst liep en lukte, met de foutcode.
 - **Limiet**: SEF aanvaardt 12 uploads per uur per sleutel; normaal is het er 4 (met gas 5, met een
@@ -451,3 +451,11 @@ configuratiescherm en de sensoren `pytest-homeassistant-custom-component` (ander
 pip install "pytest-homeassistant-custom-component==0.13.205"   # hoort bij Home Assistant 2025.1.4
 python -m pytest -q tests
 ```
+
+## Gerelateerde documenten
+
+- [Handleiding: wat er nieuw is sinds 0.16.0 (t.e.m. 0.20.0)](docs/handleiding-0.16-0.20.md)
+- [ADR-0001: van prijsintegratie naar EMS, met lokaal plannen](docs/adr/ADR-0001-ems-lokaal-plannen.md)
+- [Implementatieplan EMS, release per release](docs/ems-implementatieplan.md)
+- [EMS-roadmap v1.0 (bron)](docs/ems-roadmap-v1.0.txt)
+- Op de website: [uitleg en download](https://energieplatform-vlaanderen.be/homeassistant) · [documentatie van de API](https://energieplatform-vlaanderen.be/api) die de integratie gebruikt
