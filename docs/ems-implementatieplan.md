@@ -40,7 +40,7 @@ Elk punt heeft een voorstel waarmee het plan verder kan. Gert beslist vóór de 
 
 ## 0.16.0: Repairs en diagnostics
 
-**Stand (2026-11-25):** vrijgegeven in 0.17.0 (samen met reconfigure). In Gerts HA (2026.11.3) getest: diagnose correct gemaskeerd, de drie uploads lukken, Repair bij `P1_GEEN_TOESTEMMING` verschijnt om 11:02 en verdwijnt na de upload van 11:32. Nog open: een dag draaien zonder valse Repair.
+**Stand (2026-11-25):** vrijgegeven in 0.17.0 (samen met reconfigure). In Gerts HA (2026.11.3) getest: diagnose correct gemaskeerd, de drie uploads lukken, Repair bij `P1_GEEN_TOESTEMMING` verschijnt om 11:02 en verdwijnt na de upload van 11:32. Op 2026-11-29 door Gert bevestigd: de Repair-test is in orde.
 
 **Doel:** een fout die de gebruiker kan oplossen, verschijnt als Repair. Een tijdelijke fout niet. Het
 diagnosebestand toont ook de uploads.

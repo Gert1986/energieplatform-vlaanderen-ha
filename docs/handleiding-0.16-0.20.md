@@ -54,7 +54,7 @@ je voor elke weigering een melding, ook voor tijdelijke problemen.
 - Een 502 met een HTML-foutpagina gaf vroeger een valse melding "telwerk"; dat is opgelost.
 
 Getest op 25/11 in jouw HA: de Repair voor `P1_GEEN_TOESTEMMING` verscheen om 11:02 en verdween na de
-upload van 11:32. Nog open volgens het plan: een volle dag draaien zonder valse Repair.
+upload van 11:32. Op 29/11 bevestigd: de Repair-test is in orde.
 
 ## 3. Diagnose (0.17.0, aanvulling op 0.15.0)
 
