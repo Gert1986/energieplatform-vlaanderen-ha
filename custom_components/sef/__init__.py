@@ -54,6 +54,7 @@ CONFIG_SCHEMA = vol.Schema({DOMAIN: vol.Schema({
     vol.Optional("tarief_1", default="dag"): vol.In(["dag", "nacht"]),
     vol.Optional("enkelvoudig", default=False): cv.boolean,
     vol.Optional("vermogen"): cv.entity_id,      # netvermogen (W of kW) voor Peak Guard; blijft lokaal
+    vol.Optional("piek_doel"): vol.All(vol.Coerce(float), vol.Range(min=2.5, max=100)),  # Peak Guard-doel (kW)
     # Batterijplanner (ADR-0001, proefdraai): laadtoestand (%), capaciteit (kWh) en laadvermogen (W); alle drie of geen.
     vol.Inclusive("batterij_soc", "planner"): cv.entity_id,
     vol.Inclusive("batterij_capaciteit", "planner"): vol.All(vol.Coerce(float), vol.Range(min=0.1, max=100)),

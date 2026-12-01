@@ -157,7 +157,7 @@ async def test_ui_flow_controleert_sleutel_en_meter(recorder_mock, enable_custom
     assert gas_sinds.state == "unknown" and "afrekening" in gas_sinds.attributes["reden"]
     assert jaar.attributes["normaal_kost"] is None  # elektriciteit: geen weercorrectie
     assert hass.states.get("sensor.sef_afnameprijs").attributes["kwartieren"] == [
-        {"start": "2026-10-14T00:00:00+02:00", "prijs": 0.31}]
+        {"start": "2026-10-14T00:00:00+02:00", "prijs": 0.31, "raming": False}]
 
     # Tweede keer: al ingesteld.
     r = await hass.config_entries.flow.async_init(sef.DOMAIN, context={"source": config_entries.SOURCE_USER})
@@ -214,6 +214,57 @@ async def test_reconfigure_wisselt_telwerken_zonder_andere_entiteiten(recorder_m
     assert dict(entry.data) == {"url": "https://x", "sleutel": "sef_goed", "tarief_1": "dag", "enkelvoudig": False,
                                 "meter": "abcd1234", "afname_2": "sensor.p1_afname_2"}
     assert entiteiten() == voor and hass.states.get("sensor.sef_afnameprijs").state == "0.350406532"
+    assert await hass.config_entries.async_unload(entry.entry_id)
+
+
+def _suggesties(r) -> dict:
+    return {str(k): k.description["suggested_value"] for k in r["data_schema"].schema
+            if k.description and "suggested_value" in k.description}
+
+
+async def test_homewizard_staat_al_ingevuld_maar_niet_bij_opnieuw_configureren(recorder_mock,
+                                                                               enable_custom_integrations, hass,
+                                                                               nep_sef):
+    """Sinds 0.21.0: meter-ID (serienummer) en telwerken van een HomeWizard P1 als suggestie bij de eerste
+    ingave. Opnieuw configureren toont enkel de eigen ingave: een leeggemaakt telwerk komt niet terug."""
+    from homeassistant.helpers import device_registry as dr
+    from pytest_homeassistant_custom_component.common import MockConfigEntry
+    hw = MockConfigEntry(domain="homewizard")
+    hw.add_to_hass(hass)
+    p1 = dr.async_get(hass).async_get_or_create(config_entry_id=hw.entry_id, identifiers={("homewizard", "5c2faf10a932")},
+                                                serial_number="5c2faf10a932")
+    gas = dr.async_get(hass).async_get_or_create(config_entry_id=hw.entry_id, serial_number="gas_meter_7FLO21",
+                                                 identifiers={("homewizard", "gas_meter_7FLO21")})
+    reg = er.async_get(hass)
+    for uid, eid in (("t1", "p1_meter_energy_import_tariff_1"), ("t2", "p1_meter_energy_import_tariff_2")):
+        reg.async_get_or_create("sensor", "homewizard", f"HWE-P1_5c2faf10a932_total_power_import_{uid}_kwh",
+                                device_id=p1.id, suggested_object_id=eid)
+    reg.async_get_or_create("sensor", "homewizard", "HWE-P1_5c2faf10a932_total_power_export_t1_kwh", device_id=p1.id,
+                            suggested_object_id="p1_meter_energy_export_tariff_1")
+    reg.async_get_or_create("sensor", "homewizard", "HWE-P1_5c2faf10a932_active_power_w", device_id=p1.id,
+                            suggested_object_id="p1_meter_power")
+    reg.async_get_or_create("sensor", "homewizard", "homewizard_gas_meter_7FLO21", device_id=gas.id,
+                            original_device_class="gas", suggested_object_id="gas_meter_gas")
+    # Een stopcontact meet ook energie, maar is geen P1-meter.
+    reg.async_get_or_create("sensor", "homewizard", "HWE-SKT_5c2faf0cf860_total_power_import_kwh",
+                            suggested_object_id="energy_socket_energy_import")
+
+    r = await hass.config_entries.flow.async_init(sef.DOMAIN, context={"source": config_entries.SOURCE_USER})
+    assert r["description_placeholders"] == {"sleutels": "https://energieplatform-vlaanderen.be/mijn/api-sleutels"}
+    r = await hass.config_entries.flow.async_configure(r["flow_id"], {"url": "https://x", "sleutel": "sef_goed"})
+    assert _suggesties(r) == {"meter": "5c2faf10a932", "afname_1": "sensor.p1_meter_energy_import_tariff_1",
+                              "afname_2": "sensor.p1_meter_energy_import_tariff_2",
+                              "injectie_1": "sensor.p1_meter_energy_export_tariff_1",
+                              "vermogen": "sensor.p1_meter_power", "gas": "sensor.gas_meter_gas"}
+    r = await hass.config_entries.flow.async_configure(r["flow_id"], {})  # alles leeggemaakt: enkel prijssensoren
+    assert r["type"] is FlowResultType.CREATE_ENTRY and "meter" not in r["data"]
+    await hass.async_block_till_done()
+
+    entry = hass.config_entries.async_entries(sef.DOMAIN)[0]
+    r = await hass.config_entries.flow.async_init(sef.DOMAIN, context={
+        "source": config_entries.SOURCE_RECONFIGURE, "entry_id": entry.entry_id})
+    r = await hass.config_entries.flow.async_configure(r["flow_id"], {"url": "https://x"})
+    assert r["step_id"] == "meter" and "afname_1" not in _suggesties(r) and "meter" not in _suggesties(r)
     assert await hass.config_entries.async_unload(entry.entry_id)
 
 
@@ -409,6 +460,32 @@ async def test_peak_guard_rekent_elke_minuut_en_is_onbeschikbaar_zonder_telwerk(
     for entiteit in ("sensor.sef_kwartiervermogen", "sensor.sef_verwachte_kwartierpiek", "sensor.sef_piekruimte",
                      "sensor.sef_kost_nieuwe_piek", "binary_sensor.sef_piekrisico"):
         assert hass.states.get(entiteit).state == "unavailable", entiteit
+
+
+async def test_peak_guard_drempel_zakt_nooit_onder_het_eigen_doel(recorder_mock, enable_custom_integrations, hass,
+                                                                  nep_sef, freezer):
+    """Sinds 0.21.0: `piek_doel` (kW) verhoogt de drempel boven de ondergrens; 4 kW blijft dan zonder risico."""
+    from pytest_homeassistant_custom_component.common import async_fire_time_changed
+
+    async def op(tijd: str) -> None:
+        freezer.move_to(tijd)
+        async_fire_time_changed(hass)
+        await hass.async_block_till_done()
+
+    freezer.move_to("2026-10-14T09:58:00+00:00")
+    hass.states.async_set("sensor.p1_afname_1", "100", {"unit_of_measurement": "kWh"})
+    hass.states.async_set("sensor.p1_vermogen", "4000", {"unit_of_measurement": "W"})
+    yaml = {"url": "https://x", "sleutel": "sef_goed", "tarief_1": "dag", "enkelvoudig": False,
+            "afname_1": "sensor.p1_afname_1", "vermogen": "sensor.p1_vermogen", "piek_doel": 6}
+    await hass.config_entries.flow.async_init(sef.DOMAIN, context={"source": config_entries.SOURCE_IMPORT}, data=yaml)
+    await hass.async_block_till_done()
+    await op("2026-10-14T10:00:00+00:00")
+    hass.states.async_set("sensor.p1_afname_1", "100.333", {"unit_of_measurement": "kWh"})
+    await op("2026-10-14T10:05:00+00:00")
+    risico = hass.states.get("binary_sensor.sef_piekrisico")
+    assert risico.state == "off" and (risico.attributes["drempel"], risico.attributes["bron_drempel"]) == (6, "doel")
+    assert float(hass.states.get("sensor.sef_piekruimte").state) == pytest.approx(2, abs=0.05)
+    assert float(hass.states.get("sensor.sef_kost_nieuwe_piek").state) > 0  # boven de ondergrens kost het wel
 
 
 async def test_batterijplanner_proefdraai_met_beknopt_logboek(recorder_mock, enable_custom_integrations, hass,

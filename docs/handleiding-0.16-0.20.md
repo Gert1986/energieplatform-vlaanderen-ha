@@ -86,9 +86,9 @@ Handig: bij een vraag van een gebruiker vraag je dit bestand. Je ziet meteen wel
 - **Enkelvoudig vast:** alles even duur; de signalen zeggen dan weinig.
 - Een `goedkoopste_…`-sensor blijft staan tot het blok voorbij is, ook als het al begonnen is.
 - *Onbekend* = er zijn minder prijzen gekend dan het blok lang is.
-- **Maandgrens:** SEF geeft geen prijzen voorbij het einde van de maand. Op de laatste dag van de maand stopt
-  alles om middernacht, ook na 13 u. (Oplossing staat gepland als S1/B4: ramingen voorbij de maandgrens,
-  eerst een SEF-ADR.)
+- **Maandgrens:** tot de serverrelease van SEF ADR-0150 stopt alles op de laatste dag van de maand om
+  middernacht, ook na 13 u. Daarna lopen de prijzen door tot morgen als raming (`raming: true`, de prijzen
+  van deze maand); vanaf 0.21.0 staat `raming` ook bij de `goedkoopste_…`-sensoren.
 
 **Gebruiken:** de vaatwasser of wasmachine in het goedkoopste blok. Een tijdtrigger op de sensor zelf:
 
@@ -126,7 +126,8 @@ vermogen uit de stand van de laatste minuut, wat trager reageert. Het vermogen b
 | `binary_sensor.sef_piekrisico` | aan als de verwachte piek boven de drempel komt; attributen `drempel`, `bron_drempel`, `reden` |
 
 **De drempel** (`bron_drempel`): je maandpiek uit SEF (`maandpiek`), een hogere piek die HA deze maand al
-zag en SEF nog niet kent (`lokaal`), of de ondergrens van 2,5 kW (`ondergrens`).
+zag en SEF nog niet kent (`lokaal`), de ondergrens van 2,5 kW (`ondergrens`), of sinds 0.21.0 je eigen
+aanvaarde kwartierpiek `piek_doel` (`doel`).
 
 **Valkuilen:**
 
@@ -229,7 +230,8 @@ Waar je vooral op let:
 ## 8. Open punten (uit `ems-implementatieplan.md`)
 
 - Een volle dag zonder valse Repair (0.17.0).
-- S1/B4: prijzen (ramingen) voorbij de maandgrens: eerst een SEF-ADR en een serverrelease.
+- S1/B4: prijzen (ramingen) voorbij de maandgrens: SEF ADR-0150 (voorgesteld 2026-11-29) en de code zijn er;
+  wacht op Gerts beslissing, de commit en een serverrelease.
 - 0.20.0 stond in het plan als "nog niet in Gerts HA". Is hij intussen geïnstalleerd en op `proefdraai`
   gezet? Pas dan begint de proefdraai echt.
 - **Website loopt achter:** `homeassistant.php` zegt nog `$versie = '0.13.0'`. De zip en `$versie` moeten

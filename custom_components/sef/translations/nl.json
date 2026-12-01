@@ -3,7 +3,7 @@
     "step": {
       "user": {
         "title": "SEF: verbinding",
-        "description": "Maak een Home Assistant-sleutel op Mijn Energieplatform → API-sleutels. De sleutel verschijnt één keer.",
+        "description": "Maak een Home Assistant-sleutel op [Mijn Energieplatform → API-sleutels]({sleutels}). De sleutel verschijnt één keer.",
         "data": {
           "url": "Adres van SEF",
           "sleutel": "API-sleutel (sef_…)"
@@ -11,7 +11,7 @@
       },
       "meter": {
         "title": "SEF: P1-meter (optioneel)",
-        "description": "Laat alles leeg voor enkel de prijs- en waakhondsensoren. Het meter-ID is het serienummer van je P1-meter (enkel letters en cijfers); SEF koppelt de eerste upload eraan en weigert daarna een ander ID. Met een thuisbatterij: de twee telwerken van geladen en ontladen energie; zet de batterijstroom ook aan op Mijn Energieplatform → Instellingen.",
+        "description": "Hebt u een HomeWizard P1-meter, dan staan meter-ID en telwerken al ingevuld: kijk ze na. Laat alles leeg voor enkel de prijs- en waakhondsensoren. Het meter-ID is het serienummer van je P1-meter (enkel letters en cijfers); SEF koppelt de eerste upload eraan en weigert daarna een ander ID. Met een thuisbatterij: de twee telwerken van geladen en ontladen energie; zet de batterijstroom ook aan op Mijn Energieplatform → Instellingen.",
         "data": {
           "meter": "Meter-ID",
           "afname_1": "Afname tarief 1 (kWh)",
@@ -21,6 +21,7 @@
           "tarief_1": "Tarief 1 is",
           "enkelvoudig": "Enkelvoudige meter",
           "vermogen": "Netvermogen voor Peak Guard (W of kW, optioneel)",
+          "piek_doel": "Peak Guard: aanvaarde kwartierpiek (kW, optioneel; de drempel zakt er nooit onder)",
           "gas": "Gastelwerk (m³)",
           "batterij_laden": "Batterij: geladen energie (kWh)",
           "batterij_ontladen": "Batterij: ontladen energie (kWh)",

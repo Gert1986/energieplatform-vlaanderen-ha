@@ -11,7 +11,9 @@ volgt na de beslissing over ADR-0001.
 | 0.17.0 | Reconfigure-flow | nee | nee |
 | 0.18.0 | Prijssignalen (rang, goedkoop/duur, goedkoopste vensters) | nee (maandgrens: zie S1) | nee |
 | 0.19.0 | Peak Guard (lokaal, enkel signalen) | nee | nee |
-| daarna | Beslissing ADR-0001, dan planner en modi | open | volgens ADR |
+| 0.20.0 | Batterijplanner in proefdraai (`select.sef_modus`, `sensor.sef_beslissing`) | nee | nee |
+| 0.21.0 | `raming` voorbij de maandgrens (S1), eigen piekdoel `piek_doel` | SEF ADR-0150 | nee |
+| daarna | `automatisch` en `switch.sef_pauze`: sturing van de batterij, na de proefdraai op zonnige dagen | open (eerst opvolger SEF ADR-0066 §8) | nee |
 
 ## Beslispunten (met voorstel)
 
@@ -162,6 +164,11 @@ En één HA-test: de entiteiten bestaan en `goedkoop_nu` springt op de kwartierg
 
 ### S1 (SEF, apart): kwartieren voorbij de maandgrens
 
+**Stand (2026-11-29):** SEF ADR-0150 (*voorgesteld*, volgens het voorstel van B4) en de code in SEF zijn er,
+getest (`tests/test_api.py -k kwh_prijs`), nog niet gecommit en niet uitgerold. De integratie 0.21.0 toont `raming` bij
+`kwartieren` en bij de `goedkoopste_…`-sensoren. Een oudere integratie rekent de geraamde kwartieren als echte
+(dezelfde prijs als vandaag); dat staat in de ADR.
+
 Na B4: een SEF-ADR, dan `kwh_prijs_nu` (`vergelijkingsdienst.py`, `vandaag_morgen` stopt nu op `maandgrens`)
 en de route `/v1/mij/prijs`. Er komt een veld `raming` per kwartier bij. Oudere integraties negeren het. De
 integratie toont `raming` in het attribuut van het venster. Een eigen SEF-release met deploy, die 0.18.0 niet
@@ -173,7 +180,8 @@ blokkeert.
 `test_upload.py`, `test_bestanden.py` groen), vrijgegeven als v0.19.0 (2026-11-25), niets op de website.
 Afwijkingen van het plan: de drempel neemt ook de hoogste kwartierpiek die de integratie zelf deze maand zag
 (`bron_drempel: lokaal`), want SEF kan achterlopen (P1-upload geweigerd, Fluvius-data van dagen terug).
-`doel_kw` zit in `drempel()`, maar er is nog geen instelling voor. Elke minuut herrekend (niet bij elke
+`doel_kw` zit in `drempel()`; sinds 0.21.0 de instelling `piek_doel` (kW, minstens 2,5) in de meterstap en de
+YAML. Elke minuut herrekend (niet bij elke
 telwerkwijziging), in UTC. `vermogen` gaat niet naar SEF en is gemaskeerd in de diagnose.
 
 **Doel:** zien dat een nieuwe maandpiek dreigt vóór het kwartier om is, en wat die kost. Werkt zonder SEF
@@ -222,8 +230,8 @@ Tests in `test_piek.py` (nieuw):
 ADR-0001 en B5 zijn beslist (2026-11-25). Wat volgt:
 
 **Stand 0.20.0 (2026-11-25):** gebouwd en getest (`test_planner.py`, `test_config_flow.py` en de andere
-geraakte testbestanden groen), nog niet in Gerts HA, nog niet gecommit, niets op de website. Afwijkingen van
-de punten hieronder:
+geraakte testbestanden groen), gecommit (d20f661), vrijgegeven als v0.20.0 (2026-11-25) en op de website
+(2026-11-29). Afwijkingen van de punten hieronder:
 
 - Gert heeft geen laadpaal: de eerste planner is een **batterijplanner** (laden van het net of zelfverbruik),
   geen EV-planner. Geen ontladen naar het net: de injectieprijs is te laag.

@@ -121,3 +121,18 @@ def test_te_korte_horizon_of_gat_of_laatste_dag_van_de_maand():
     gat = dag[:10] + dag[11:]
     assert len(horizon(gat, datetime.fromisoformat(dag[0]["tijdstip"]))) == 10
     assert rang([], laat) is None and rang(dag, laat + timedelta(hours=1)) is None
+
+
+def test_raming_voorbij_de_maandgrens_loopt_over_middernacht_en_staat_bij_het_venster():
+    """SEF ADR-0150: op de laatste dag loopt de lijst door met `raming`; een venster dat over middernacht
+    loopt, draagt `raming`, een venster van vandaag niet."""
+    vandaag = [{**k, "raming": False} for k in _dag("2026-11-30", lambda i: "0.30")]
+    morgen = [{**k, "raming": True} for k in _dag("2026-12-01", lambda i: "0.10" if i < 8 else "0.30")]
+    laat = datetime.fromisoformat(vandaag[-4]["tijdstip"])  # 23:00
+    v = goedkoopste_venster(vandaag + morgen, laat, 4)
+    assert v["begin"] == datetime.fromisoformat(morgen[0]["tijdstip"]) and v["raming"] is True
+    assert len(horizon(vandaag + morgen, laat)) == 4 + 96
+    assert goedkoopste_venster(vandaag + morgen, laat - timedelta(hours=10), 4)["raming"] is True
+    assert goedkoopste_venster(vandaag, laat - timedelta(hours=1), 4)["raming"] is False
+    # Een oudere server zonder het veld: nooit een raming.
+    assert goedkoopste_venster(_dag("2026-11-20"), datetime.fromisoformat(_dag("2026-11-20")[0]["tijdstip"]), 4)["raming"] is False

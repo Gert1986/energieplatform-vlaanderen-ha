@@ -16,7 +16,9 @@ Doet vier dingen:
 1. **Prijssensoren** `sensor.sef_afnameprijs` en `sensor.sef_injectieprijs`: wat één kWh nu kost (of
    opbrengt) met je huidige contract, all-in in EUR incl. btw, elk kwartier opgevraagd bij
    `GET /api/v1/mij/prijs`. De prijs per kwartier van vandaag en morgen staat in het attribuut `kwartieren`
-   (bij een dynamisch contract morgen pas na 13 uur; nooit voorbij het einde van de maand).
+   (bij een dynamisch contract morgen pas na 13 uur). Op de laatste dag van de maand lopen ze door tot morgen
+   als **raming** (`raming: true`, sinds 0.21.0): dezelfde prijzen als deze maand, want die van volgende maand
+   zijn nog niet gekend. Een oudere server stopt op de maandgrens.
    Uit dezelfde opvraging: `sensor.sef_contract_elektriciteit` (met gas ook `sensor.sef_contract_gas`, uit
    `/mij/gasprijs`): leverancier en product van je huidige contract, met de attributen `contracttype`,
    `vreg_id`, `prijsbron`, `contractdatum` en `tariefkaart_url` (de kaart die de prijs bepaalt; leeg als die
@@ -175,8 +177,11 @@ Download en uitleg ook op https://energieplatform-vlaanderen.be/homeassistant.ph
    een telwerkveld leeg om het weg te halen. De entiteiten blijven dezelfde. Het meter-ID wijzig je best
    nooit: SEF weigert een ander ID (dat verschijnt dan als Repair). Komt je ingave uit de YAML, pas dan de
    YAML aan.
-3. Zoek de entiteiten van de HomeWizard P1: *Instellingen → Ontwikkelhulpmiddelen → Statussen*, zoek op
-   `energy_import_tariff` en `energy_export_tariff`. Het zijn kWh-tellers (`state_class: total_increasing`).
+   Rechtstreeks: [![Integratie toevoegen](https://my.home-assistant.io/badges/config_flow_start.svg)](https://my.home-assistant.io/redirect/config_flow_start/?domain=sef)
+   (werkt pas na de herstart uit punt 1).
+3. Met een HomeWizard P1-meter (sinds 0.21.0) staan het meter-ID en de telwerken al ingevuld, ook
+   netvermogen en gas als die er zijn: nakijken volstaat. Anders zelf zoeken in
+   *Instellingen → Ontwikkelhulpmiddelen → Statussen*, zoek op `energy_import_tariff` en `energy_export_tariff`. Het zijn kWh-tellers (`state_class: total_increasing`).
 4. Het meter-ID: het serienummer van de HomeWizard P1-meter (*Instellingen → Apparaten → HomeWizard →
    apparaatinfo*), enkel letters en cijfers. SEF koppelt de eerste upload aan dit ID; een ander ID daarna
    wordt geweigerd. Kies het dus één keer en laat het staan.
@@ -264,15 +269,15 @@ Sinds 0.18.0 rekent de integratie dat zelf uit, lokaal uit de prijzen die ze al 
 
 | Entiteit | Wat |
 |---|---|
-| `sensor.sef_goedkoopste_1u`, `_2u`, `_4u` | Begin van het goedkoopste aaneengesloten blok van 1, 2 of 4 uur in de gekende prijzen; attributen `einde` en `gemiddelde_prijs`. Eens begonnen blijft het staan tot het voorbij is. *Onbekend* als er minder prijzen gekend zijn dan het blok lang is. |
+| `sensor.sef_goedkoopste_1u`, `_2u`, `_4u` | Begin van het goedkoopste aaneengesloten blok van 1, 2 of 4 uur in de gekende prijzen; attributen `einde`, `gemiddelde_prijs` en `raming` (sinds 0.21.0: het blok loopt voorbij de maandgrens, op de prijzen van deze maand). Eens begonnen blijft het staan tot het voorbij is. *Onbekend* als er minder prijzen gekend zijn dan het blok lang is. |
 | `sensor.sef_prijsrang` | 0 tot 100: hoeveel procent van de gekende kwartieren vanaf nu goedkoper is. 0 = nu is het goedkoopst. Attributen `horizon_tot` (tot wanneer de prijzen gekend zijn) en `prijsniveaus`. |
 | `binary_sensor.sef_goedkoop_nu` | Aan bij een prijsrang van hoogstens 25. |
 | `binary_sensor.sef_duur_nu` | Aan bij een prijsrang van minstens 75. |
 
 Werkt bij elk contract: dynamisch volgt het de beurs, dag/nacht kiest de nacht (alle nachtkwartieren hebben
 rang 0, `prijsniveaus` is dan 2). De prijzen van morgen komen er rond 13 uur bij; tot dan kijkt alles enkel
-naar vandaag. SEF geeft geen prijzen voorbij het einde van de maand: op de laatste dag stopt de horizon om
-middernacht.
+naar vandaag. Op de laatste dag van de maand kijkt alles ook naar morgen, op een raming (zie hierboven); met
+een oudere server stopt de horizon dan om middernacht.
 
 ```yaml
 automation:
@@ -343,10 +348,14 @@ het geeft signalen, de automatisering kies je zelf.
 | `sensor.sef_verwachte_kwartierpiek` | Het kwartiergemiddelde als het vermogen van nu aanhoudt tot het einde van het kwartier. |
 | `sensor.sef_piekruimte` | kW kwartiergemiddelde tot de drempel; negatief = erover. Geen ogenblikkelijk vermogen: met nog 5 van de 15 minuten te gaan is 1 kW ruimte zowat 3 kW extra voor de rest van het kwartier. |
 | `sensor.sef_kost_nieuwe_piek` | Wat de verwachte piek deze maand extra kost aan capaciteitstarief (EUR incl. btw); 0 onder de drempel. |
-| `binary_sensor.sef_piekrisico` | Aan als de verwachte piek boven de drempel uitkomt. Attributen `drempel`, `bron_drempel` (`maandpiek`, `lokaal`: een piek die SEF nog niet kent, of `ondergrens`) en `reden`. |
+| `binary_sensor.sef_piekrisico` | Aan als de verwachte piek boven de drempel uitkomt. Attributen `drempel`, `bron_drempel` (`maandpiek`, `lokaal`: een piek die SEF nog niet kent, `ondergrens`, of `doel`) en `reden`. |
 
 - Geef bij de meter ook het **netvermogen** op (`vermogen`, bv. `sensor.p1_meter_power` van HomeWizard, W of kW).
   Zonder rekent de integratie het vermogen uit het telwerk van de laatste minuut. Injectie telt als 0.
+- Optioneel (sinds 0.21.0) een **aanvaarde kwartierpiek** (`piek_doel`, kW, minstens 2,5): daaronder geen
+  piekrisico, ook als je maandpiek nog lager ligt (`bron_drempel: doel`). Handig als een piek van bv. 5 kW je
+  niet stoort; de batterijplanner mag dan ook tot daar laden. `sensor.sef_kost_nieuwe_piek` blijft tellen wat
+  zo'n piek boven je maandpiek extra kost.
 - Na een herstart van Home Assistant is het lopende kwartier *onbekend*: de stand bij het begin ontbreekt. Ook
   de lokaal geziene maandpiek (`bron_drempel: lokaal`) is dan vergeten; de maandpiek uit SEF blijft.
 - Is een telwerk onbeschikbaar, dan zijn alle piekentiteiten *niet beschikbaar*, nooit "piekrisico aan".

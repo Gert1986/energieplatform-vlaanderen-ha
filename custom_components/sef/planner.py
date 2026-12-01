@@ -55,6 +55,8 @@ def beslis(kwartieren: list[dict], nu: datetime, *, soc_pct: Decimal | None, cap
     goedkoopste = sorted(h[:piek], key=lambda k: (k[1], k[0]))[:nodig]
     prijs_nu = h[0][1]
     if not goedkoopste:
+        if all(p == prijs_nu for _, p in dag):  # vlakke prijs (bv. enkel nachtkwartieren tot de horizon stopt)
+            return uit("geen prijsverschil", f"nu {_eur(prijs_nu)} €/kWh, even duur tot {dag[-1][0]:%H:%M}")
         return uit("nu duurst", f"nu {_eur(prijs_nu)} €/kWh, het duurste kwartier van de komende 24 uur")
     if h[0] not in goedkoopste:
         goedkoopst = min(goedkoopste, key=lambda k: k[1])

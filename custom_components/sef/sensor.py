@@ -101,7 +101,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry, async_add_e
                      SefVoorschotSaldo(voorschot, energie), SefKostSindsAfrekening(voorschot, energie)]
     afname = [conf[k] for k in ("afname_1", "afname_2") if k in conf]
     if afname:
-        wacht = gegevens["piekwacht"] = Piekwacht(hass, afname, conf.get("vermogen"), prijs)
+        wacht = gegevens["piekwacht"] = Piekwacht(hass, afname, conf.get("vermogen"), prijs, _dec(conf.get("piek_doel")))
         wacht.start(entry)
         sensoren += [SefPiekwachtSensor(wacht, *s) for s in PIEKSENSOREN]
     if "batterij_soc" in conf:
@@ -135,8 +135,9 @@ class Piekwacht:
     # ponytail: eerste kwartier na herstart onbekend; begintoestand uit de recorder halen als dat stoort"""
 
     def __init__(self, hass: HomeAssistant, telwerken: list[str], vermogen: str | None,
-                 prijs: DataUpdateCoordinator) -> None:
+                 prijs: DataUpdateCoordinator, doel_kw: Decimal | None = None) -> None:
         self._hass, self._telwerken, self._vermogen, self._prijs = hass, telwerken, vermogen, prijs
+        self._doel = doel_kw  # eigen piekdoel (kW): de drempel zakt er nooit onder
         self._begin: tuple[datetime, Decimal | None] | None = None   # (kwartierbegin, stand of None)
         self._vorige: tuple[datetime, Decimal] | None = None
         self._lokaal: tuple[str, Decimal] | None = None               # (maand, hoogste kwartier-kW)
@@ -185,11 +186,13 @@ class Piekwacht:
         maand = f"{dt_util.as_local(nu):%Y-%m}"
         sef_piek = next((_dec(m.get("piek_kw")) for m in cap.get("maanden", []) if m.get("maand") == maand), None)
         lokaal = self._lokaal[1] if self._lokaal and self._lokaal[0] == maand else None
-        grens, bron = drempel(sef_piek, lokaal, _dec(cap.get("ondergrens_kw")))
+        grens, bron = drempel(sef_piek, lokaal, _dec(cap.get("ondergrens_kw")), self._doel)
+        # De kost telt zonder het eigen doel: boven de maandpiek kost een piek ook onder het doel geld.
+        kostgrens, _ = drempel(sef_piek, lokaal, _dec(cap.get("ondergrens_kw")))
         risico = None if grens is None or verwacht is None else verwacht > grens
         return {"kwartiervermogen": gemiddeld, "verwacht": verwacht, "drempel": grens, "bron": bron,
                 "ruimte": None if risico is None else grens - verwacht, "risico": risico,
-                "kost": kost_nieuwe_piek(verwacht, grens, _dec(cap.get("tarief_eur_kw_jaar"))),
+                "kost": kost_nieuwe_piek(verwacht, kostgrens, _dec(cap.get("tarief_eur_kw_jaar"))),
                 "reden": None if risico is None else (
                     f"verwacht {verwacht:.2f} kW {'boven' if risico else 'onder'} de drempel {grens:.2f} kW ({bron})")}
 
@@ -374,8 +377,8 @@ class SefPrijs(_Kwartierklok, CoordinatorEntity, SensorEntity):
         return {
             "contract": f"{data.get('leverancier')} {data.get('product')}", "contracttype": data.get("contracttype"),
             "zone": data.get("zone_nu"), "waarschuwingen": data.get("waarschuwingen", []),
-            "kwartieren": [{"start": k["tijdstip"], "prijs": None if k[self._richting] is None else float(k[self._richting])}
-                           for k in data.get("kwartieren") or []],
+            "kwartieren": [{"start": k["tijdstip"], "prijs": None if k[self._richting] is None else float(k[self._richting]),
+                            "raming": k.get("raming", False)} for k in data.get("kwartieren") or []],
             # De splitsing van de prijs van nu, EUR/kWh: afname = energie, net, heffingen, btw; injectie = beurs, marge.
             **opbouw_attribuut(data, self._richting),
         }
@@ -484,7 +487,8 @@ class SefGoedkoopste(_Kwartierklok, CoordinatorEntity, SensorEntity):
     def extra_state_attributes(self) -> dict:
         v = self._venster()
         return {"einde": None if v is None else v["einde"].isoformat(),
-                "gemiddelde_prijs": None if v is None else float(v["gemiddelde"])}
+                "gemiddelde_prijs": None if v is None else float(v["gemiddelde"]),
+                "raming": None if v is None else v["raming"]}
 
 
 class _SefPiek(CoordinatorEntity, SensorEntity):

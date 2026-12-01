@@ -4,7 +4,8 @@ config_flow.py
 
 Instellen via de UI: eerst adres en API-sleutel (nagekeken met
 `GET /mij/aansluitingen`), dan optioneel de P1-meter, zijn telwerken en die
-van de thuisbatterij. Sinds 0.17.0 kan dat later opnieuw (*Opnieuw
+van de thuisbatterij. Sinds 0.21.0 staan meter-ID en telwerken van een
+HomeWizard P1-meter bij de eerste ingave al ingevuld (`_homewizard`). Sinds 0.17.0 kan dat later opnieuw (*Opnieuw
 configureren*), zonder de integratie te verwijderen. Een bestaande
 YAML-configuratie wordt bij het opstarten ingelezen en blijft daarna de bron
 (een wijziging in de YAML werkt de ingave bij); zo'n ingave configureer je dus
@@ -19,6 +20,9 @@ import aiohttp
 import voluptuous as vol
 
 from homeassistant.config_entries import SOURCE_IMPORT, SOURCE_RECONFIGURE, ConfigFlow, ConfigFlowResult
+from homeassistant.core import HomeAssistant
+from homeassistant.helpers import device_registry as dr
+from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers import selector
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 
@@ -37,6 +41,8 @@ _METER = vol.Schema({
         selector.SelectSelectorConfig(options=["dag", "nacht"], translation_key="tarief_1")),
     vol.Optional("enkelvoudig", default=False): bool,
     vol.Optional("vermogen"): _TELWERK,            # Peak Guard, gaat niet naar SEF
+    vol.Optional("piek_doel"): selector.NumberSelector(selector.NumberSelectorConfig(  # Peak Guard, sinds 0.21.0
+        min=2.5, max=100, step=0.1, unit_of_measurement="kW", mode=selector.NumberSelectorMode.BOX)),
     vol.Optional("gas"): _TELWERK,
     vol.Optional("batterij_laden"): _TELWERK,      # ADR-0066: beide of geen
     vol.Optional("batterij_ontladen"): _TELWERK,
@@ -49,6 +55,40 @@ _METER = vol.Schema({
     vol.Optional("batterij_max_soc"): selector.NumberSelector(selector.NumberSelectorConfig(
         min=10, max=100, step=1, unit_of_measurement="%", mode=selector.NumberSelectorMode.BOX)),
 })
+
+
+# HomeWizard P1: einde van de unique_id -> veld (zelfde sleutels als de HomeWizard-integratie gebruikt).
+_HOMEWIZARD_P1 = {
+    "_total_power_import_t1_kwh": "afname_1",
+    "_total_power_import_t2_kwh": "afname_2",
+    "_total_power_export_t1_kwh": "injectie_1",
+    "_total_power_export_t2_kwh": "injectie_2",
+    "_active_power_w": "vermogen",
+}
+
+
+def _homewizard(hass: HomeAssistant) -> dict[str, str]:
+    """Suggesties voor de meterstap uit de registers: de telwerken en het serienummer (= meter-ID) van de
+    eerste HomeWizard P1-meter, en het gastelwerk als er precies één HomeWizard-gasmeter is. Leeg zonder
+    HomeWizard. Enkel suggesties: de gebruiker ziet en wijzigt ze voor er iets wordt opgeslagen."""
+    entiteiten = [e for e in er.async_get(hass).entities.values()
+                  if e.platform == "homewizard" and e.disabled_by is None]
+    p1 = next((e.device_id for e in entiteiten if e.unique_id.startswith("HWE-P1_")
+               and e.unique_id.endswith("_total_power_import_t1_kwh")), None)
+    uit: dict[str, str] = {}
+    if p1 is not None:
+        for e in entiteiten:
+            veld = next((v for suffix, v in _HOMEWIZARD_P1.items() if e.unique_id.endswith(suffix)), None)
+            if e.device_id == p1 and veld:
+                uit[veld] = e.entity_id
+        apparaat = dr.async_get(hass).async_get(p1)
+        if apparaat and apparaat.serial_number and METER_PATROON.fullmatch(apparaat.serial_number):
+            uit["meter"] = apparaat.serial_number
+    gas = [e.entity_id for e in entiteiten if e.unique_id.startswith("homewizard_gas_meter_")
+           and e.original_device_class == "gas"]
+    if len(gas) == 1:
+        uit["gas"] = gas[0]
+    return uit
 
 
 class SefConfigFlow(ConfigFlow, domain=DOMAIN):
@@ -69,7 +109,8 @@ class SefConfigFlow(ConfigFlow, domain=DOMAIN):
                 self._data = dict(user_input)
                 return await self.async_step_meter()
             fouten["base"] = fout
-        return self.async_show_form(step_id="user", errors=fouten, data_schema=vol.Schema({
+        return self.async_show_form(step_id="user", errors=fouten, description_placeholders={
+            "sleutels": f"{STANDAARD_URL}/mijn/api-sleutels"}, data_schema=vol.Schema({
             vol.Required("url", default=(user_input or {}).get("url", STANDAARD_URL)): str,
             vol.Required("sleutel"): str,
         }))
@@ -99,6 +140,9 @@ class SefConfigFlow(ConfigFlow, domain=DOMAIN):
                 return self.async_create_entry(title="SEF", data=data)
         if user_input is None and self.source == SOURCE_RECONFIGURE:
             user_input = dict(self._get_reconfigure_entry().data)
+        elif user_input is None:
+            # Enkel bij de eerste ingave: bij opnieuw configureren is een leeg veld een bewuste verwijdering.
+            user_input = _homewizard(self.hass)
         return self.async_show_form(step_id="meter", errors=fouten,
                                     data_schema=self.add_suggested_values_to_schema(_METER, user_input or {}))
 

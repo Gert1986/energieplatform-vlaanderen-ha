@@ -57,6 +57,8 @@ def test_negatieve_prijs_laadt_en_te_klein_verschil_niet():
     vol = STANDAARD | {"soc_pct": D("90")}  # 0,5 kWh: 1 kwartier
     assert beslis(_kwartieren(["-0.02", "0.10", "0.30"]), BEGIN, **vol)["actie"] == "laden"
     assert beslis(_kwartieren(["0.20", "0.10"]), BEGIN, **STANDAARD)["reden"] == "nu duurst"
+    # Vlakke prijs (vast contract, nacht tot het einde van de horizon): geen "nu duurst" (30/11 21:05).
+    assert beslis(_kwartieren(["0.27"] * 12), BEGIN, **STANDAARD)["reden"] == "geen prijsverschil"
     b = beslis(_kwartieren(["0.28", "0.30", "0.31"]), BEGIN, **vol)  # 0,28 ≥ 0,31 × 0,85
     assert (b["actie"], b["reden"]) == ("zelfverbruik", "verschil te klein")
 

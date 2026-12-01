@@ -43,7 +43,8 @@ def prijs_nu(data: dict, richting: str, nu: datetime, kwartier) -> float | None:
 def horizon(kwartieren: list[dict], vanaf: datetime) -> list[tuple[datetime, Decimal]]:
     """De afnameprijzen van het kwartier waarin `vanaf` valt (of het eerste erna) tot het laatst gekende.
     Enkel opeenvolgend, 15 minuten na elkaar in absolute tijd (dus ook over zomer- en wintertijd): bij een
-    gat of een kwartier zonder prijs stopt de horizon. SEF stopt zelf op de maandgrens."""
+    gat of een kwartier zonder prijs stopt de horizon. Voorbij de maandgrens stuurt SEF (sinds ADR-0150) dezelfde
+    prijzen als `raming`; een oudere server stopt op de maandgrens."""
     uit: list[tuple[datetime, Decimal]] = []
     for start, prijs in sorted(((datetime.fromisoformat(k["tijdstip"]), k.get("afname")) for k in kwartieren),
                                key=lambda r: r[0]):
@@ -66,10 +67,13 @@ def rang(kwartieren: list[dict], nu: datetime) -> int | None:
 
 def goedkoopste_venster(kwartieren: list[dict], nu: datetime, aantal: int) -> dict | None:
     """Het aaneengesloten blok van `aantal` kwartieren met de laagste gemiddelde afnameprijs, ten vroegste
-    vanaf het kwartier van nu. Bij gelijke prijs het vroegste. None als de horizon te kort is. Dat een
-    begonnen blok blijft staan, regelt de sensor (die onthoudt het lopende blok)."""
+    vanaf het kwartier van nu. Bij gelijke prijs het vroegste. None als de horizon te kort is. `raming`: het
+    blok bevat een kwartier voorbij de maandgrens (prijs van deze maand, SEF ADR-0150). Dat een begonnen blok
+    blijft staan, regelt de sensor (die onthoudt het lopende blok)."""
     h = horizon(kwartieren, nu)
     if len(h) < aantal:
         return None
     som, i = min((sum(p for _, p in h[i:i + aantal]), i) for i in range(len(h) - aantal + 1))
-    return {"begin": h[i][0], "einde": h[i][0] + aantal * KWARTIER, "gemiddelde": som / aantal}
+    geraamd = {datetime.fromisoformat(k["tijdstip"]) for k in kwartieren if k.get("raming")}
+    return {"begin": h[i][0], "einde": h[i][0] + aantal * KWARTIER, "gemiddelde": som / aantal,
+            "raming": any(t in geraamd for t, _ in h[i:i + aantal])}

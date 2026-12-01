@@ -3,7 +3,7 @@
     "step": {
       "user": {
         "title": "SEF: connection",
-        "description": "Create a Home Assistant key under My Energy platform → API keys. The key is shown once.",
+        "description": "Create a Home Assistant key under [My Energy platform → API keys]({sleutels}). The key is shown once.",
         "data": {
           "url": "SEF address",
           "sleutel": "API key (sef_…)"
@@ -11,7 +11,7 @@
       },
       "meter": {
         "title": "SEF: P1 meter (optional)",
-        "description": "Leave empty for the price and watchdog sensors only. The meter ID is the serial number of your P1 meter (letters and digits); SEF binds the first upload to it and rejects a different ID afterwards. With a home battery: the two counters of energy charged and discharged; also enable the battery stream in Mijn Energieplatform → Instellingen.",
+        "description": "With a HomeWizard P1 meter, the meter ID and counters are already filled in: check them. Leave empty for the price and watchdog sensors only. The meter ID is the serial number of your P1 meter (letters and digits); SEF binds the first upload to it and rejects a different ID afterwards. With a home battery: the two counters of energy charged and discharged; also enable the battery stream in Mijn Energieplatform → Instellingen.",
         "data": {
           "meter": "Meter ID",
           "afname_1": "Import tariff 1 (kWh)",
@@ -21,6 +21,7 @@
           "tarief_1": "Tariff 1 is",
           "enkelvoudig": "Single-rate meter",
           "vermogen": "Grid power for Peak Guard (W or kW, optional)",
+          "piek_doel": "Peak Guard: accepted quarter-hour peak (kW, optional; the threshold never drops below it)",
           "gas": "Gas meter (m³)",
           "batterij_laden": "Battery: energy charged (kWh)",
           "batterij_ontladen": "Battery: energy discharged (kWh)",
