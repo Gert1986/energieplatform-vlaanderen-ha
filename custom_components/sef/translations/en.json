@@ -71,6 +71,10 @@
     "telwerkfout": {
       "title": "{naam} stopped: meter error",
       "description": "{fout}\n\nThe upload retries by itself; this issue disappears once it succeeds."
+    },
+    "stilgevallen": {
+      "title": "{naam} stalled since {sinds}",
+      "description": "The {naam} has failed for more than a day: SEF or the network cannot be reached. Your readings are safe in Home Assistant, but after 10 days the integration can no longer fill the gap; you have {dagen} days left.\n\nDo this: check that Home Assistant has internet access and that energieplatform-vlaanderen.be opens. This issue disappears by itself once an upload succeeds."
     }
   }
 }

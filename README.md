@@ -409,16 +409,23 @@ capaciteit (kWh) en het maximale laadvermogen (W), en eventueel tot hoeveel % ze
 | Entiteit | Wat |
 |---|---|
 | `select.sef_modus` | `monitor` (standaard): niets plannen. `proefdraai`: plannen en tonen. Blijft na een herstart. |
-| `sensor.sef_beslissing` | Kort wat hij nu zou doen, bv. *Zou laden: goedkoop kwartier* of *Zelfverbruik: later goedkoper*. Attributen: `vermogen_w`, `detail` (prijzen en tijden). |
+| `sensor.sef_beslissing` | Kort wat hij nu zou doen, bv. *Zou laden: goedkoop kwartier* of *Zelfverbruik: later goedkoper*. Attributen: `vermogen_w`, `detail` (prijzen en tijden), sinds 0.22.0 `zon_kwh` en `bron_zon` (`voorspelling` of `gisteren`) en `laden_nu_w` (wat de batterij nu van het net laadt). |
+| `sensor.sef_proefdraai` | Sinds 0.22.0: hoeveel kwartieren hij vandaag zou laden. Attributen: `gemiddelde_laadprijs` (€/kWh), `prijs_ontladen_kwh_model` (die prijs na 15 % verlies: een model, geen meting), `gisteren` (dezelfde cijfers voor gisteren). De geschiedenis van HA bewaart elke dag. |
 
 Hoe hij beslist, per kwartier:
 
-- **Zou laden** als dit kwartier bij de goedkoopste hoort die nodig zijn om de batterij te vullen, en de
-  prijs na 15 % verlies nog onder het gemiddelde van de duurste kwartieren erna ligt.
+- **Zou laden** als dit kwartier bij de goedkoopste hoort die nodig zijn om de batterij te vullen vóór het
+  eerstvolgende dure blok, en de prijs na 15 % verlies nog onder het gemiddelde van de duurste kwartieren erna
+  ligt. Sinds 0.22.0 telt elk duur blok: de nacht vult de batterij voor de ochtendpiek, de middag voor de
+  avondpiek.
 - Het laadvermogen blijft binnen de **piekruimte** van Peak Guard: laden maakt geen nieuwe maandpiek. Zonder
-  afnametelwerk of na een herstart is die ruimte onbekend, en dan zegt hij nooit laden.
-- **Zon:** wat je gisteren injecteerde, houdt hij vrij voor zonne-overschot. Dat is een ruwe schatting: op
-  een zonnige dag na een grijze kan hij te veel van het net laden. Kijk dat in de proefdraai na.
+  afnametelwerk of na een herstart is die ruimte onbekend, en dan zegt hij nooit laden. Wat de batterij zelf al
+  van het net laadt, telt hij terug bij die ruimte (sinds 0.22.0, uit het laadtelwerk van de thuisbatterij):
+  anders zou laden de ruimte opeten en het laden zelf stoppen.
+- **Zon:** staat er een zonnevoorspelling in je Energy-dashboard (Forecast.Solar, Solcast), dan houdt hij de
+  voorspelde productie vóór het eerstvolgende dure blok vrij, maal het deel dat gisteren overschot was (`bron_zon:
+  voorspelling`, sinds 0.22.0). Zonder voorspelling: wat je gisteren injecteerde en in de batterij laadde
+  (`bron_zon: gisteren`), een ruwe schatting: op een zonnige dag na een grijze kan hij te veel van het net laden.
 - Anders **zelfverbruik**: de batterij doet wat ze zelf doet (bv. nul op de meter).
 
 Een logboek op je dashboard (*Kaart toevoegen → Logboek*), beknopt: een regel per wissel, met het tijdstip.
@@ -438,6 +445,9 @@ automatiseringen.
 
 ## Wat je moet weten
 
+- **Upload ligt stil** (sinds 0.22.0): lukt een upload al een dag niet omdat SEF of het netwerk niet
+  bereikbaar is, dan verschijnt een melding bij *Instellingen → Reparaties*, met het aantal dagen dat HA nog kan
+  aanvullen (10 dagen).
 - **Herstart of storing**: Home Assistant zet het verbruik van een periode zonder statistiek in het eerste
   blok erna. Het totaal klopt, het tijdstip niet (dat kan een maandpiek te hoog laten lijken). Een latere
   Fluvius-export vervangt die kwartieren: Fluvius gaat altijd voor.

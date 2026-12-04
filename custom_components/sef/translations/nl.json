@@ -71,6 +71,10 @@
     "telwerkfout": {
       "title": "{naam} gestopt: telwerkfout",
       "description": "{fout}\n\nDe upload probeert het vanzelf opnieuw; deze melding verdwijnt zodra het lukt."
+    },
+    "stilgevallen": {
+      "title": "{naam} ligt stil sinds {sinds}",
+      "description": "De {naam} lukt al meer dan een dag niet: SEF of het netwerk is niet bereikbaar. Je metingen staan veilig in Home Assistant, maar na 10 dagen kan de integratie ze niet meer aanvullen; je hebt nog {dagen} dagen.\n\nDoe dit: kijk of Home Assistant internet heeft en of energieplatform-vlaanderen.be opent. Deze melding verdwijnt vanzelf zodra een upload lukt."
     }
   }
 }

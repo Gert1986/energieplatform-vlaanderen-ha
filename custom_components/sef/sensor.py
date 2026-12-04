@@ -23,7 +23,9 @@ Sinds 0.19.0 Peak Guard (`Piekwacht`, rekenwerk in `piek.py`): het vermogen van 
 afnametelwerken, de verwachte kwartierpiek, de ruimte tot de drempel en wat een nieuwe piek kost. Elke minuut,
 lokaal; enkel de drempel en het tarief komen uit de laatst gelukte opvraging bij SEF.
 Sinds 0.20.0 de batterijplanner (`Batterijplanner`, beslissing in `planner.py`, ADR-0001): met `select.sef_modus`
-op proefdraai zegt `sensor.sef_beslissing` wat hij zou doen. Er wordt niets gestuurd.
+op proefdraai zegt `sensor.sef_beslissing` wat hij zou doen. Er wordt niets gestuurd. Sinds 0.22.0 leest hij de
+PV-voorspelling van het Energy-dashboard (`bron_zon`), telt hij wat de batterij nu van het net laadt terug bij
+de piekruimte, en vat `sensor.sef_proefdraai` elke dag samen wat hij zou geladen hebben.
 
 :copyright: (c) 2026 Gert Botte
 :license: MIT, zie LICENSE
@@ -44,12 +46,13 @@ from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant, State, callback
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.event import async_track_time_change
+from homeassistant.helpers.restore_state import RestoreEntity
 from homeassistant.helpers.update_coordinator import CoordinatorEntity, DataUpdateCoordinator, UpdateFailed
 from homeassistant.util import dt as dt_util
 
 from . import DOMAIN, SefFout
 from .p1 import kwartier_nu
-from .planner import beslis
+from .planner import RENDEMENT, beslis, zonruimte
 from .piek import KWARTIER as PIEK_KWARTIER, drempel, kost_nieuwe_piek, kwartierstand, verwachte_piek, \
     vermogen_uit_telwerk
 from .prijs import KWARTIER, getal as _getal, goedkoopste_venster, horizon, opbouw_attribuut, prijs_nu, rang
@@ -107,7 +110,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry, async_add_e
     if "batterij_soc" in conf:
         planner = gegevens["planner"] = Batterijplanner(hass, conf, prijs, gegevens.get("piekwacht"))
         planner.start(entry)
-        sensoren.append(SefBeslissing(planner))
+        sensoren += [SefBeslissing(planner), SefProefdraai(planner)]
     async_add_entities(sensoren)
 
 
@@ -190,7 +193,7 @@ class Piekwacht:
         # De kost telt zonder het eigen doel: boven de maandpiek kost een piek ook onder het doel geld.
         kostgrens, _ = drempel(sef_piek, lokaal, _dec(cap.get("ondergrens_kw")))
         risico = None if grens is None or verwacht is None else verwacht > grens
-        return {"kwartiervermogen": gemiddeld, "verwacht": verwacht, "drempel": grens, "bron": bron,
+        return {"kwartiervermogen": gemiddeld, "verwacht": verwacht, "vermogen": vermogen, "drempel": grens, "bron": bron,
                 "ruimte": None if risico is None else grens - verwacht, "risico": risico,
                 "kost": kost_nieuwe_piek(verwacht, kostgrens, _dec(cap.get("tarief_eur_kw_jaar"))),
                 "reden": None if risico is None else (
@@ -256,7 +259,12 @@ class Batterijplanner:
         self.beslissing: dict = {"tekst": "Monitor", "actie": None, "reden": "monitor", "vermogen_kw": Decimal(0),
                                  "detail": ""}
         self.luisteraars: list[Callable[[], None]] = []
-        self._zon: tuple[date, Decimal] | None = None
+        self.zon: tuple[datetime, Callable[[datetime], Decimal], str] | None = None  # (uur, zon(tot), bron)
+        self._gisteren: tuple[date, Decimal, Decimal] | None = None  # (dag, overschot, productie) in kWh
+        self._laden_vorige: tuple[datetime, Decimal] | None = None
+        self.laden_nu_kw = Decimal(0)
+        # Proefdraaiverslag van vandaag: aantal laadkwartieren, som van hun prijs, laatst getelde kwartier.
+        self.verslag: dict = {"dag": None, "aantal": 0, "som": Decimal(0), "kwartier": None, "gisteren": None}
 
     def start(self, entry: ConfigEntry) -> None:
         if self._wacht is not None:
@@ -267,28 +275,94 @@ class Batterijplanner:
 
     @callback
     def _tik(self) -> None:
+        self._meet_laden()
         if self.modus != "monitor":
             self._hass.async_create_task(self.beslis())
 
-    async def _zon_kwh(self) -> Decimal:
-        """Wat gisteren geïnjecteerd én in de batterij geladen werd (kWh): zoveel ruimte blijft vrij voor
-        zonne-overschot. Met enkel de injectie zag een zonnige dag die net de batterij vulde eruit als 0.
-        # ponytail: gisteren = morgen, en enkel juist zolang niets de batterij van het net laadt (eigen schema
-        # van de batterij, later `automatisch`); een PV-voorspelling als die er komt"""
-        vandaag = dt_util.now().date()
-        if self._zon is not None and self._zon[0] == vandaag:
-            return self._zon[1]
-        telwerken = {self._conf[k] for k in ("injectie_1", "injectie_2", "batterij_laden") if k in self._conf}
-        kwh = Decimal(0)
-        if telwerken:
-            begin = dt_util.start_of_local_day() - timedelta(days=1)
-            ruw = await get_instance(self._hass).async_add_executor_job(
-                statistics_during_period, self._hass, begin, begin + timedelta(days=1), telwerken, "hour",
-                {"energy": "kWh"}, {"change"})
-            kwh = sum((Decimal(str(r["change"])) for rijen in ruw.values() for r in rijen if r.get("change")),
-                      Decimal(0))
-        self._zon = (vandaag, kwh)
-        return kwh
+    def _meet_laden(self) -> None:
+        """Wat de batterij nu van het net laadt (kW): het laadtelwerk van de laatste minuut, hoogstens de afname
+        van het net (laden uit zonne-overschot zit niet in de piek). 0 zonder laadtelwerk of netvermogen.
+        # ponytail: telwerk per minuut (grof bij 0,01 kWh); de terugmeldsensor van 0.23 als die er is"""
+        nu = dt_util.utcnow()
+        stand = _waarde(self._hass.states.get(self._conf["batterij_laden"])) if "batterij_laden" in self._conf else None
+        kw = None if stand is None else vermogen_uit_telwerk(self._laden_vorige, (nu, stand))
+        self._laden_vorige = None if stand is None else (nu, stand)
+        net = (self._wacht.cijfers or {}).get("vermogen") if self._wacht else None
+        self.laden_nu_kw = Decimal(0) if kw is None or net is None else min(kw, max(net, Decimal(0)))
+
+    async def _pv_voorspelling(self) -> tuple[dict[str, float] | None, set[str]]:
+        """De PV-voorspelling van het Energy-dashboard (Wh per uur, alle zonnebronnen samen), zoals het dashboard
+        ze zelf ophaalt (Forecast.Solar, Solcast, ...), en de productiestatistieken van de zonnebronnen. (None,
+        ...) zonder voorspelling. Interne API van HA: faalt ze, dan de naïeve schatting (bron `gisteren`)."""
+        try:
+            from homeassistant.components.energy.data import async_get_manager
+            from homeassistant.components.energy.websocket_api import async_get_energy_platforms
+            bronnen = [b for b in ((await async_get_manager(self._hass)).data or {}).get("energy_sources", [])
+                       if b.get("type") == "solar"]
+            productie = {b["stat_energy_from"] for b in bronnen if b.get("stat_energy_from")}
+            ids = {i for b in bronnen for i in b.get("config_entry_solar_forecast") or []}
+            if not ids:
+                return None, productie
+            platforms = await async_get_energy_platforms(self._hass)
+            uren: dict[str, float] = {}
+            for entry_id in ids:
+                entry = self._hass.config_entries.async_get_entry(entry_id)
+                if entry is None or entry.domain not in platforms:
+                    continue
+                for t, wh in ((await platforms[entry.domain](self._hass, entry_id)) or {}).get("wh_hours", {}).items():
+                    uren[t] = uren.get(t, 0) + wh
+            return uren or None, productie
+        except Exception:  # noqa: BLE001 - interne API; de terugval staat in `bron_zon`
+            _LOGGER.debug("PV-voorspelling niet leesbaar, terugval op gisteren", exc_info=True)
+            return None, set()
+
+    async def _gisteren_kwh(self, productie: set[str]) -> tuple[Decimal, Decimal]:
+        """Wat gisteren geïnjecteerd én in de batterij geladen werd (het overschot) en wat de zonnebronnen van het
+        Energy-dashboard produceerden (kWh). Met enkel de injectie zag een zonnige dag die net de batterij vulde
+        eruit als 0. # ponytail: het laden telt ook laden van het net (later `automatisch`) als overschot"""
+        overschot = {self._conf[k] for k in ("injectie_1", "injectie_2", "batterij_laden") if k in self._conf}
+        if not overschot | productie:
+            return Decimal(0), Decimal(0)
+        begin = dt_util.start_of_local_day() - timedelta(days=1)
+        ruw = await get_instance(self._hass).async_add_executor_job(
+            statistics_during_period, self._hass, begin, begin + timedelta(days=1), overschot | productie, "hour",
+            {"energy": "kWh"}, {"change"})
+
+        def som(ids: set[str]) -> Decimal:
+            return sum((Decimal(str(r["change"])) for i in ids for r in ruw.get(i, []) if r.get("change")), Decimal(0))
+        return som(overschot), som(productie)
+
+    async def _zon(self) -> Callable[[datetime], Decimal]:
+        """`zon(tot)` voor de planner (`planner.zonruimte`); per uur herrekend, gisteren per dag."""
+        nu = dt_util.now()
+        uur = nu.replace(minute=0, second=0, microsecond=0)
+        if self.zon is not None and self.zon[0] == uur:
+            return self.zon[1]
+        uren, productie = await self._pv_voorspelling()
+        if self._gisteren is None or self._gisteren[0] != nu.date():
+            self._gisteren = (nu.date(), *await self._gisteren_kwh(productie))
+        zon, bron = zonruimte(uren, nu, self._gisteren[1], self._gisteren[2])
+        self.zon = (uur, zon, bron)
+        return zon
+
+    def _tel(self, nieuw: dict) -> None:
+        """Proefdraaiverslag: een kwartier telt één keer als de planner er (even) zou laden."""
+        nu = dt_util.now()
+        v = self.verslag
+        if v["dag"] != nu.date():
+            if v["dag"] is not None:
+                v["gisteren"] = self.samenvatting() | {"datum": v["dag"].isoformat()}
+            v.update(dag=nu.date(), aantal=0, som=Decimal(0), kwartier=None)
+        kwartier = nu.replace(minute=nu.minute - nu.minute % 15, second=0, microsecond=0)
+        if nieuw["actie"] == "laden" and nieuw.get("prijs") is not None and v["kwartier"] != kwartier:
+            v.update(aantal=v["aantal"] + 1, som=v["som"] + nieuw["prijs"], kwartier=kwartier)
+
+    def samenvatting(self) -> dict:
+        v = self.verslag
+        gem = v["som"] / v["aantal"] if v["aantal"] else None
+        return {"laadkwartieren": v["aantal"],
+                "gemiddelde_laadprijs": None if gem is None else round(float(gem), 4),
+                "prijs_ontladen_kwh_model": None if gem is None else round(float(gem / RENDEMENT), 4)}
 
     async def beslis(self) -> None:
         if self.modus == "monitor":
@@ -301,8 +375,9 @@ class Batterijplanner:
                            laadvermogen_kw=_dec(c["batterij_vermogen"]) / 1000,
                            max_soc_pct=_dec(c.get("batterij_max_soc", 100)),
                            piekruimte_kw=(self._wacht.cijfers or {}).get("ruimte") if self._wacht else None,
-                           zon_kwh=await self._zon_kwh())
+                           zon=await self._zon(), laden_nu_kw=self.laden_nu_kw)
             nieuw["tekst"] = ("Zou laden" if nieuw["actie"] == "laden" else "Zelfverbruik") + f": {nieuw['reden']}"
+            self._tel(nieuw)
         if nieuw["tekst"] != self.beslissing["tekst"]:
             self._hass.bus.async_fire("sef_beslissing", {"modus": self.modus, "actie": nieuw["actie"],
                                                          "reden": nieuw["reden"], "detail": nieuw["detail"]})
@@ -334,8 +409,50 @@ class SefBeslissing(SensorEntity):
     @property
     def extra_state_attributes(self) -> dict:
         b = self._planner.beslissing
+        zon = self._planner.zon
         return {"modus": self._planner.modus, "actie": b["actie"], "vermogen_w": int(b["vermogen_kw"] * 1000),
-                "detail": b["detail"]}
+                "detail": b["detail"], "zon_kwh": None if b.get("zon_kwh") is None else round(float(b["zon_kwh"]), 2),
+                "bron_zon": None if zon is None else zon[2],
+                "laden_nu_w": int(self._planner.laden_nu_kw * 1000)}
+
+
+class SefProefdraai(RestoreEntity, SensorEntity):
+    """Proefdraaiverslag (sinds 0.22.0): hoeveel kwartieren de planner vandaag zou laden, aan welke gemiddelde
+    afnameprijs, en wat een ontladen kWh dan kost met het vaste rendement (een model, zo gelabeld). Gisteren in
+    het attribuut `gisteren`; de historiek van HA bewaart de dagen. Na een herstart gaat de dag verder."""
+
+    _attr_name = "SEF proefdraai"
+    _attr_unique_id = "sef_proefdraai"
+    _attr_should_poll = False
+    _attr_native_unit_of_measurement = "kwartieren"
+    _attr_state_class = SensorStateClass.MEASUREMENT
+
+    def __init__(self, planner: Batterijplanner) -> None:
+        self._planner = planner
+
+    async def async_added_to_hass(self) -> None:
+        await super().async_added_to_hass()
+        vorige = await self.async_get_last_state()
+        a = vorige.attributes if vorige is not None else {}
+        v, vandaag = self._planner.verslag, dt_util.now().date()
+        if a.get("datum") == vandaag.isoformat() and v["dag"] in (None, vandaag):
+            # De planner kan al geteld hebben vóór dit herstel (de modus herstelt in een ander platform): optellen.
+            aantal = int(a.get("laadkwartieren") or 0)
+            v.update(dag=vandaag, aantal=v["aantal"] + aantal,
+                     som=v["som"] + _dec(a.get("gemiddelde_laadprijs") or 0) * aantal,
+                     gisteren=v["gisteren"] or a.get("gisteren"))
+        self._planner.luisteraars.append(self.async_write_ha_state)
+        self.async_on_remove(lambda: self._planner.luisteraars.remove(self.async_write_ha_state))
+
+    @property
+    def native_value(self) -> int:
+        return self._planner.verslag["aantal"]
+
+    @property
+    def extra_state_attributes(self) -> dict:
+        v = self._planner.verslag
+        return {"datum": None if v["dag"] is None else v["dag"].isoformat(), **self._planner.samenvatting(),
+                "model": f"vast rendement {int(RENDEMENT * 100)} % heen en terug", "gisteren": v["gisteren"]}
 
 
 class _Kwartierklok:

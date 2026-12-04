@@ -66,7 +66,7 @@ def test_negatieve_prijs_laadt_en_te_klein_verschil_niet():
 def test_vol_eigen_grens_en_zon():
     assert beslis(DAG_NACHT, BEGIN, **(STANDAARD | {"soc_pct": D("100")}))["reden"] == "vol genoeg"
     assert beslis(DAG_NACHT, BEGIN, **(STANDAARD | {"soc_pct": D("90")}), max_soc_pct=D("90"))["reden"] == "vol genoeg"
-    assert beslis(DAG_NACHT, BEGIN, **STANDAARD, zon_kwh=D("3"))["reden"] == "vol genoeg"  # gisteren 3 kWh geïnjecteerd
+    assert beslis(DAG_NACHT, BEGIN, **STANDAARD, zon=lambda _tot: D("3"))["reden"] == "vol genoeg"  # 3 kWh zon
 
 
 def test_onbekende_laadtoestand_of_prijs():
@@ -80,3 +80,50 @@ def test_piekruimte_begrenst_het_laadvermogen():
     b = beslis(DAG_NACHT, BEGIN, **(STANDAARD | {"piekruimte_kw": D("-0.5")}))
     assert (b["actie"], b["reden"]) == ("zelfverbruik", "geen piekruimte")
     assert beslis(DAG_NACHT, BEGIN, **(STANDAARD | {"piekruimte_kw": None}))["reden"] == "piekruimte onbekend"
+
+
+def test_ochtendpiek_gaat_voor_de_goedkopere_middag():
+    # Sinds 0.22.0. 00 u: nacht 0,15 tot 07 u, ochtend 0,35 tot 09 u, middag 0,05 tot 17 u, avond 0,40 tot 21 u.
+    # Met één piek per dag wachtte de planner op de middag en was de batterij leeg voor de ochtend.
+    prijzen = _kwartieren(["0.15"] * 28 + ["0.35"] * 8 + ["0.05"] * 32 + ["0.40"] * 16 + ["0.20"] * 12)
+    b = beslis(prijzen, BEGIN, **STANDAARD)
+    assert (b["actie"], b["prijs"]) == ("laden", D("0.15"))  # vroeger: "later goedkoper" (de middag)
+    # 10 u: de ochtend is voorbij; de middag dekt de avond.
+    b = beslis(prijzen, BEGIN + timedelta(hours=10), **STANDAARD)
+    assert b["actie"] == "laden" and "0,400" in b["detail"]
+    # Een ochtendbult die na verlies niet duurder is dan de nacht telt niet: wachten op de middag.
+    vlak = _kwartieren(["0.15"] * 28 + ["0.17"] * 8 + ["0.05"] * 32 + ["0.40"] * 16 + ["0.20"] * 12)
+    assert beslis(vlak, BEGIN, **STANDAARD)["reden"] == "later goedkoper"
+
+
+def test_eigen_laadvermogen_telt_terug_bij_de_piekruimte():
+    # Laden aan: de piekruimte zakt met het laadvermogen, maar het advies blijft gelijk (0.22.0).
+    zonder = beslis(DAG_NACHT, BEGIN, **(STANDAARD | {"piekruimte_kw": D("2.6")}))
+    met = beslis(DAG_NACHT, BEGIN, **(STANDAARD | {"piekruimte_kw": D("0.1")}), laden_nu_kw=D("2.5"))
+    assert zonder["vermogen_kw"] == met["vermogen_kw"] == D("2.5")
+    b = beslis(DAG_NACHT, BEGIN, **(STANDAARD | {"piekruimte_kw": D("-0.5")}), laden_nu_kw=D("1.5"))
+    assert (b["actie"], b["vermogen_kw"]) == ("laden", D("1.0"))
+
+
+def test_zonruimte_uit_de_voorspelling_of_gisteren():
+    from custom_components.sef.planner import voorspeld_kwh, zonruimte
+    nu = datetime.fromisoformat("2026-06-01T10:30:00+02:00")
+    uren = {(nu.replace(minute=0) + timedelta(hours=i)).isoformat(): 1000 for i in range(-2, 30)}
+    assert voorspeld_kwh(uren, nu, nu + timedelta(hours=3)) == D(4)  # 10, 11, 12 en 13 u; niet 9 u
+    zon, bron = zonruimte(uren, nu, D(6), D(12))  # gisteren de helft overschot
+    assert (zon(nu + timedelta(hours=3)), bron) == (D(2), "voorspelling")
+    assert zonruimte(uren, nu, D(6), D(0))[0](nu + timedelta(hours=3)) == D(4)  # geen productie gisteren: alles
+    zon, bron = zonruimte(None, nu, D(6), D(12))
+    assert (zon(nu), bron) == (D(6), "gisteren")
+
+
+def test_zon_na_de_ochtendpiek_vult_de_batterij_niet_voor_de_ochtend():
+    # 22 u, morgen zonnig (12 kWh vanaf 10 u) maar de ochtendpiek om 07 u komt eerst: toch 's nachts laden.
+    avond = datetime.fromisoformat("2026-06-01T22:00:00+02:00")
+    prijzen = [{"tijdstip": (avond + i * timedelta(minutes=15)).isoformat(), "afname": p} for i, p in
+               enumerate(["0.15"] * 36 + ["0.35"] * 8 + ["0.05"] * 28 + ["0.40"] * 16 + ["0.20"] * 8)]
+    uren = {(avond + timedelta(hours=i)).isoformat(): 2000 for i in range(12, 18)}
+    from custom_components.sef.planner import zonruimte
+    zon, _ = zonruimte(uren, avond, D(10), D(10))
+    b = beslis(prijzen, avond, **STANDAARD, zon=zon)
+    assert (b["actie"], b["zon_kwh"]) == ("laden", D(0))

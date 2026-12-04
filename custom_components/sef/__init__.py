@@ -153,17 +153,28 @@ def _taak(hass: HomeAssistant, uploads: dict, taak_id: str, naam: str, upload):
     de gebruiker moet oplossen (SEF weigert, telwerk zonder statistiek of met een onmogelijke waarde) wordt
     een Repair met `taak_id` als id, die bij de volgende geslaagde upload
     verdwijnt; een tijdelijke fout (netwerk, 5xx, 408, 429) enkel een
-    waarschuwing in het logboek, het volgende venster probeert opnieuw.
+    waarschuwing in het logboek, het volgende venster probeert opnieuw. Lukt het al 24 uur niet (sinds 0.22.0,
+    B23), dan toch een Repair `stilgevallen` met de dagen die nog over zijn: na MAX_DAGEN_TERUG kan HA niet
+    meer aanvullen. # ponytail: `fout_sinds` leeft in het geheugen; na een herstart telt de 24 uur opnieuw.
     `uploads[naam]`: tijdstippen en foutcode voor het diagnosebestand."""
     bezig = False
     status = uploads.setdefault(naam, {"laatste_poging": None, "laatste_succes": None, "fout": None})
+    fout_sinds: datetime | None = None
 
     def repair(sleutel: str, **plaatshouders: str) -> None:
         ir.async_create_issue(hass, DOMAIN, taak_id, is_fixable=False, severity=ir.IssueSeverity.ERROR,
                               translation_key=sleutel, translation_placeholders={"naam": naam, **plaatshouders})
 
+    def stil() -> None:
+        """Tijdelijke fout: een Repair zodra het 24 uur duurt, tenzij er al een melding staat die meer zegt."""
+        duur = dt_util.utcnow() - fout_sinds
+        bestaand = ir.async_get(hass).async_get_issue(DOMAIN, taak_id)
+        if duur >= timedelta(hours=24) and (bestaand is None or bestaand.translation_key == "stilgevallen"):
+            repair("stilgevallen", sinds=f"{dt_util.as_local(fout_sinds):%d/%m %H:%M}",
+                   dagen=str(max(MAX_DAGEN_TERUG - duur.days, 0)))
+
     async def taak(_now: datetime | None = None) -> None:
-        nonlocal bezig
+        nonlocal bezig, fout_sinds
         if bezig:  # een aanvulling van dagen kan langer duren dan een kwartier
             return
         bezig = True
@@ -171,18 +182,24 @@ def _taak(hass: HomeAssistant, uploads: dict, taak_id: str, naam: str, upload):
         try:
             await upload()
             status.update(laatste_succes=status["laatste_poging"], fout=None)
+            fout_sinds = None
             ir.async_delete_issue(hass, DOMAIN, taak_id)
         except SefFout as fout:
+            fout_sinds = fout_sinds or dt_util.utcnow()
             status["fout"] = f"{fout.status} {fout.code}"
             if tijdelijk(fout):
                 _LOGGER.warning("SEF tijdelijk niet beschikbaar, %s straks opnieuw: %s", naam, fout)
+                stil()
             else:
                 _LOGGER.error("SEF weigerde de %s: %s", naam, fout)
                 repair("upload_geweigerd", code=fout.code, titel=fout.titel)
         except (aiohttp.ClientError, TimeoutError) as fout:
             status["fout"] = "NETWERK"
+            fout_sinds = fout_sinds or dt_util.utcnow()
             _LOGGER.warning("SEF niet bereikbaar, %s straks opnieuw: %s", naam, fout)
+            stil()
         except ValueError as fout:  # telwerkfout uit p1.py: niet stil doorgaan
+            fout_sinds = fout_sinds or dt_util.utcnow()
             status["fout"] = "TELWERK"
             _LOGGER.error("%s: %s", naam, fout)
             repair("telwerkfout", fout=str(fout))

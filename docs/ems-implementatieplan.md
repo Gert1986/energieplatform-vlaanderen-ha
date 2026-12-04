@@ -262,6 +262,28 @@ geraakte testbestanden groen), gecommit (d20f661), vrijgegeven als v0.20.0 (2026
 Bij **plannen op de server** komen er eerst een SEF-ADR (commandocontract, authenticatie, TTL), een threat
 model en een DPIA voor EV-, aanwezigheids- en comfortdata.
 
+## Vervolg: 0.22 tot 1.0 (concept, 2026-12-02)
+
+Nog te beslissen door Gert. Zelfde grenzen als ADR-0001: lokaal plannen, geen commando's of gedragsdata naar SEF,
+geen merkcode in de sturing, sturen enkel op geteste hardware.
+
+| Release | Inhoud |
+|---|---|
+| 0.22 | **Gebouwd 2026-12-04 (HA-deel), klaar voor de proefdraai; het serverdeel van de stilvalmelding (B23) staat nog open.** Eerst werkend: raming voorbij de maandgrens uitgerold, planner telt zijn eigen laadvermogen terug bij de piekruimte, zonvoorspelling uit het Energy-dashboard, meerdere dure blokken per dag, proefdraaiverslag; de server ziet stilgevallen koppelingen en meldt ze (website en Repair) |
+| 0.23 | Batterij sturen (`automatisch`, `switch.sef_pauze`), generieke koppeling met terugmelding, standby bij elke fout, manuele ingreep herkennen; zonvoorspelling als terugval voor wie er geen heeft; ontladen naar het net als optie (standaard uit); stuursensoren voor wie zelf stuurt (vrij vermogen, negatieve prijs, batterij laden of vasthouden, gegevens actueel) |
+| 0.24 | Eenvoudig installeren: `sensor.sef_status` ("Alles in orde" of "Doe dit: …"), Repair per blokkade, herkenningsprofielen als suggestie; klein technisch gezondheidsrapport naar het platform (geen meetwaarden of plannen, uit te zetten) |
+| 0.25 | SEF-kaarten: prijsbalk, piekmeter, batterij, maandkost in de stijl van de website, licht en donker, deelbeeld voor sociale media |
+| 0.26 | Prijslijst als `raw_today`/`raw_tomorrow` voor evcc, EMHASS en Predbat, met voorbeelden |
+| 0.27 | Prijsvoorspelling voor dynamische tarieven: morgen al vóór 13 uur en de komende week, met bandbreedte en gemeten nauwkeurigheid (vraagt een serverwijziging) |
+| 0.28 | Vergelijking per kwartier: je prijs naast het goedkoopste dynamische en variabele contract (of vast en variabel als je dynamisch hebt), met dagtotalen (vraagt een serverwijziging) |
+| 0.29 | Proefdraai vanaf nu: een contract of laadstrategie (bv. superdal) een week live laten meelopen, met officiële afrekening door SEF (vraagt een serverwijziging) |
+| 0.30 | Simulator in HA: "wat als ik een warmtepomp, wagen, zonnepanelen of batterij neem" op je eigen meting, gegenereerde lagen voor wat je nog niet hebt (thuiswerk, sauna, airco), elke dag opnieuw doorgerekend; historiek uit HA voor wie nog geen Fluvius-export heeft (vraagt serverwijzigingen) |
+| 0.31 | Agenda en weer: wagen vol tegen een afspraak, batterij vol vóór een donkere dure dag, melding vooraf; "start op het goedkoopste moment" voor toestellen; stuursensoren zonoverschot, SG Ready en wagen |
+| 0.32 | Maandrapport: met sturing tegenover zonder (model, zo gelabeld) |
+| 1.0 | Vijf betatesters dertig dagen stabiel, CI, HACS-standaardlijst |
+
+Betatesters met andere hardware zijn welkom: open een issue met je P1-lezer, batterij, laadpaal of warmtepomp.
+
 ## Per release
 
 - Manifest `version` ophogen en een changelog in de README.

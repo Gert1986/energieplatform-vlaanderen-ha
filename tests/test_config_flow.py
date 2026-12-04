@@ -361,6 +361,38 @@ async def test_repair_bij_een_weigering_weg_na_de_volgende_geslaagde_upload(hass
     assert issue.translation_key == "telwerkfout" and "sensor.t1" in issue.translation_placeholders["fout"]
 
 
+async def test_repair_als_de_upload_een_dag_stilligt(hass, freezer):
+    """Sinds 0.22.0 (B23): een netwerk- of tijdelijke fout die 24 uur duurt, wordt toch een Repair, met de dagen
+    tot HA niet meer kan aanvullen; een melding die meer zegt (weigering) blijft staan; weg na een upload."""
+    fouten: list = []
+
+    async def upload():
+        if fouten:
+            raise fouten.pop(0)
+
+    taak = sef._taak(hass, {}, "sef_p1", "P1-upload", upload)
+    register = ir.async_get(hass)
+    freezer.move_to("2026-12-01T08:00:00+00:00")
+    fouten.append(aiohttp.ClientConnectionError())
+    await taak()
+    assert register.async_get_issue(sef.DOMAIN, "sef_p1") is None  # nog geen dag
+    freezer.move_to("2026-12-04T09:00:00+00:00")
+    fouten.append(sef.SefFout(503, "?", ""))
+    await taak()
+    issue = register.async_get_issue(sef.DOMAIN, "sef_p1")
+    assert issue.translation_key == "stilgevallen" and issue.translation_placeholders["dagen"] == "7"
+    assert issue.translation_placeholders["sinds"].startswith("01/12")  # lokale tijd van HA
+    await taak()
+    assert register.async_get_issue(sef.DOMAIN, "sef_p1") is None
+
+    fouten.append(sef.SefFout(403, "P1_GEEN_TOESTEMMING", "Zet de P1-stroom aan."))
+    await taak()
+    freezer.move_to("2026-12-06T09:00:00+00:00")
+    fouten.append(aiohttp.ClientConnectionError())
+    await taak()
+    assert register.async_get_issue(sef.DOMAIN, "sef_p1").translation_key == "upload_geweigerd"
+
+
 async def test_prijs_springt_op_de_kwartiergrens(recorder_mock, enable_custom_integrations, hass, nep_sef, freezer):
     """Sinds 0.15.1: de nieuwe kwartierprijs staat er op de kwartiergrens, niet pas bij de volgende
     opvraging (die loopt per 15 min vanaf het opstarten, hier niet binnen de 10 min)."""
@@ -529,11 +561,16 @@ async def test_batterijplanner_proefdraai_met_beknopt_logboek(recorder_mock, ena
         assert beslissing.state == "Zou laden: goedkoop kwartier"
         assert 1900 < beslissing.attributes["vermogen_w"] < 2100  # piekruimte tot de ondergrens 2,5 kW
         gewijzigd = beslissing.last_changed
+        assert beslissing.attributes["bron_zon"] == "gisteren"  # geen voorspelling in het Energy-dashboard
+        verslag = hass.states.get("sensor.sef_proefdraai")  # 0.22.0: één laadkwartier aan 0,05
+        assert verslag.state == "1" and verslag.attributes["gemiddelde_laadprijs"] == 0.05
+        assert verslag.attributes["prijs_ontladen_kwh_model"] == pytest.approx(0.0588, abs=1e-4)
 
         hass.states.async_set("sensor.p1_afname_1", "100.03", {"unit_of_measurement": "kWh"})
         await op("2026-10-14T10:02:00+00:00")
         beslissing = hass.states.get("sensor.sef_beslissing")
         assert beslissing.state == "Zou laden: goedkoop kwartier" and beslissing.last_changed == gewijzigd
+        assert hass.states.get("sensor.sef_proefdraai").state == "1"  # zelfde kwartier telt één keer
         assert beslissing.attributes["vermogen_w"] < 1900  # meer afname, minder ruimte: enkel het attribuut
 
         await hass.services.async_call("select", "select_option",
@@ -542,3 +579,76 @@ async def test_batterijplanner_proefdraai_met_beknopt_logboek(recorder_mock, ena
         assert hass.states.get("sensor.sef_beslissing").state == "Monitor"
     assert [e.data["reden"] for e in gebeurd] == ["geen prijs", "goedkoop kwartier", "monitor"]
     assert {e.data["domain"] for e in oproepen} == {"select"}  # enkel de eigen modus: niets gestuurd
+
+
+async def test_pv_voorspelling_uit_het_energy_dashboard(hass):
+    """Sinds 0.22.0: de planner leest de voorspelling zoals het Energy-dashboard (platform `energy` van
+    Forecast.Solar of Solcast) en de productiestatistiek van de zonnebron; zonder voorspelling (None, ...)."""
+    from types import SimpleNamespace
+    from pytest_homeassistant_custom_component.common import MockConfigEntry
+    from custom_components.sef.sensor import Batterijplanner
+
+    entry = MockConfigEntry(domain="forecast_solar")
+    entry.add_to_hass(hass)
+    bron = {"type": "solar", "stat_energy_from": "sensor.pv", "config_entry_solar_forecast": [entry.entry_id]}
+
+    async def manager(_hass):
+        return SimpleNamespace(data={"energy_sources": [bron, {"type": "grid"}]})
+
+    async def platforms(_hass):
+        async def voorspelling(_hass, entry_id):
+            return {"wh_hours": {"2026-06-01T12:00:00+02:00": 1500}}
+        return {"forecast_solar": voorspelling}
+
+    planner = Batterijplanner(hass, {}, None, None)
+    with patch("homeassistant.components.energy.data.async_get_manager", manager), \
+            patch("homeassistant.components.energy.websocket_api.async_get_energy_platforms", platforms):
+        assert await planner._pv_voorspelling() == ({"2026-06-01T12:00:00+02:00": 1500}, {"sensor.pv"})
+        bron["config_entry_solar_forecast"] = None
+        assert await planner._pv_voorspelling() == (None, {"sensor.pv"})
+
+
+async def test_eigen_laadvermogen_uit_het_laadtelwerk(hass, freezer):
+    """Sinds 0.22.0: wat de batterij de laatste minuut laadde, hoogstens de netafname (zon telt niet)."""
+    from decimal import Decimal
+    from types import SimpleNamespace
+    from custom_components.sef.sensor import Batterijplanner
+
+    wacht = SimpleNamespace(cijfers={"vermogen": Decimal("3")}, luisteraars=[])
+    planner = Batterijplanner(hass, {"batterij_laden": "sensor.geladen"}, None, wacht)
+    freezer.move_to("2026-10-14T10:00:00+00:00")
+    hass.states.async_set("sensor.geladen", "10", {"unit_of_measurement": "kWh"})
+    planner._meet_laden()
+    assert planner.laden_nu_kw == 0  # nog geen vorige stand
+    freezer.move_to("2026-10-14T10:01:00+00:00")
+    hass.states.async_set("sensor.geladen", "10.04", {"unit_of_measurement": "kWh"})
+    planner._meet_laden()
+    assert planner.laden_nu_kw == pytest.approx(Decimal("2.4"))
+    wacht.cijfers = {"vermogen": Decimal("0.5")}  # vooral uit zonne-overschot: enkel de netafname telt
+    freezer.move_to("2026-10-14T10:02:00+00:00")
+    hass.states.async_set("sensor.geladen", "10.08", {"unit_of_measurement": "kWh"})
+    planner._meet_laden()
+    assert planner.laden_nu_kw == Decimal("0.5")
+
+
+async def test_proefdraaiverslag_gaat_verder_na_een_herstart(hass, freezer):
+    """Sinds 0.22.0: het verslag van vandaag telt verder na een herstart, ook als de planner al telde."""
+    from decimal import Decimal
+    from homeassistant.core import State
+    from homeassistant.util import dt as dt_util
+    from pytest_homeassistant_custom_component.common import mock_restore_cache
+    from custom_components.sef.sensor import Batterijplanner, SefProefdraai
+
+    freezer.move_to("2026-10-14T10:00:00+00:00")
+    vandaag = dt_util.now().date()
+    mock_restore_cache(hass, [State("sensor.sef_proefdraai", "2", {
+        "datum": vandaag.isoformat(), "laadkwartieren": 2, "gemiddelde_laadprijs": 0.1,
+        "gisteren": {"laadkwartieren": 5}})])
+    planner = Batterijplanner(hass, {}, None, None)
+    planner._tel({"actie": "laden", "prijs": Decimal("0.04")})  # vóór het herstel al één kwartier
+    sensor = SefProefdraai(planner)
+    sensor.hass, sensor.entity_id = hass, "sensor.sef_proefdraai"
+    await sensor.async_added_to_hass()
+    assert sensor.native_value == 3
+    assert sensor.extra_state_attributes["gemiddelde_laadprijs"] == pytest.approx(0.08)
+    assert sensor.extra_state_attributes["gisteren"] == {"laadkwartieren": 5}
