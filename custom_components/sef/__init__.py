@@ -31,8 +31,8 @@ from homeassistant.helpers.event import async_call_later, async_track_time_chang
 from homeassistant.helpers.typing import ConfigType
 from homeassistant.util import dt as dt_util
 
-from .p1 import (BLOK, KANALEN, KWARTIER, UUR, batterijrijen, gasrijen, in_stukken, kwartiergrens, kwartierrijen,
-                 uurgrens)
+from .p1 import (BLOK, KANALEN, KWARTIER, TERUGBLIK, UUR, batterijrijen, gasrijen, in_stukken, kwartiergrens,
+                 kwartierrijen, uurgrens, verreken_terugval)
 
 _LOGGER = logging.getLogger(__name__)
 DOMAIN = "sef"
@@ -227,11 +227,17 @@ async def _blokken(hass: HomeAssistant, entiteiten: set[str], vanaf: datetime, t
     HA) als een ander telwerk in hetzelfde venster wel blokken heeft, of als er
     over een uur of meer geen enkel blok is. Een korter leeg venster is gewoon
     de recorder die nog niet bij is. `eenheden`: omrekening door de recorder
-    (bv. `{"energy": "kWh"}` voor een telwerk in Wh)."""
+    (bv. `{"energy": "kWh"}` voor een telwerk in Wh). Een kleine terugval van
+    het telwerk wordt verrekend, met één waarschuwing (`verreken_terugval`)."""
     ruw = await get_instance(hass).async_add_executor_job(
-        statistics_during_period, hass, vanaf, tot, entiteiten, "5minute", eenheden, {"change"})
+        statistics_during_period, hass, vanaf - TERUGBLIK, tot, entiteiten, "5minute", eenheden, {"change"})
     blokken = {e: {dt_util.utc_from_timestamp(r["start"]): r["change"] for r in ruw.get(e, [])
                    if r.get("change") is not None} for e in entiteiten}
+    for e in blokken:
+        blokken[e], terugvallen = verreken_terugval(blokken[e], vanaf)
+        for t, grootte in terugvallen:
+            _LOGGER.warning("%s zakte met %.3f rond %s: verrekend met de volgende kwartieren, de upload loopt door",
+                            e, grootte, f"{dt_util.as_local(t):%d/%m %H:%M}")
     leeg = sorted(e for e, b in blokken.items() if not b)
     if leeg and (len(leeg) < len(blokken) or tot - vanaf >= UUR):
         raise ValueError(

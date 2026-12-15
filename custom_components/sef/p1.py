@@ -22,6 +22,8 @@ MAX_RIJEN = 1000          # per aanvraag aan SEF
 MAX_KWH = Decimal("25")   # per kwartier, zoals SEF
 MAX_M3 = Decimal("10")    # per uur, zoals SEF (een G6-gasmeter)
 MAX_BATTERIJ_KWH = Decimal("10")  # per kwartier, zoals SEF: vangt een teller die Wh als kWh meldt
+MAX_TERUGVAL = Decimal("10")  # kWh of m³: een kleinere daling van het telwerk wordt verrekend, een grotere stopt
+TERUGBLIK = timedelta(days=1)  # zo lang telt een terugval mee bij de volgende uploads
 KANALEN = ("afname_1", "afname_2", "injectie_1", "injectie_2")
 
 
@@ -34,6 +36,34 @@ def kwartiergrens(t: datetime) -> datetime:
 def uurgrens(t: datetime) -> datetime:
     """Begin van het uur waarin `t` valt (UTC)."""
     return t.astimezone(timezone.utc).replace(minute=0, second=0, microsecond=0)
+
+
+def verreken_terugval(blokken: dict[datetime, float], vanaf: datetime
+                      ) -> tuple[dict[datetime, float], list[tuple[datetime, Decimal]]]:
+    """(blokken vanaf `vanaf`, nieuwe terugvallen als (tijdstip, grootte)), sinds 0.21.1.
+
+    Een telwerk dat even een oudere stand meldt (bv. een batterij na een herstart) geeft een negatief blok. Tot
+    `MAX_TERUGVAL` wordt dat 0 en gaat het van de volgende blokken af: springt de stand terug, dan telt niets
+    dubbel, en het totaal volgt het telwerk. Een grotere daling blijft staan en stopt de upload.
+
+    Geef ook de blokken van `TERUGBLIK` vóór `vanaf` mee: elke upload begint na de vorige en onthoudt niets.
+    # ponytail: wat na een dag nog openstaat, vervalt; hooguit MAX_TERUGVAL te veel."""
+    open_, uit, nieuw = Decimal(0), {}, []
+    for t in sorted(blokken):
+        waarde = blokken[t]
+        w = Decimal(repr(waarde))
+        if -MAX_TERUGVAL <= w < 0:
+            open_ -= w
+            waarde = 0.0
+            if t >= vanaf:
+                nieuw.append((t, -w))
+        elif w > 0 and open_:
+            af = min(w, open_)
+            open_ -= af
+            waarde = float(w - af)
+        if t >= vanaf:
+            uit[t] = waarde
+    return uit, nieuw
 
 
 def gasrijen(blokken: dict[datetime, float], *, vanaf: datetime, tot: datetime) -> list[dict]:

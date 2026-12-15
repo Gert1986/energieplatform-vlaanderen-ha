@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import sys
 from datetime import datetime, timedelta, timezone
+from decimal import Decimal
 from pathlib import Path
 
 import pytest
@@ -78,6 +79,27 @@ def test_stukken_splitsen_geen_kwartier():
     assert stukken[1][0]["tijdstip"] == (T0 + 500 * KWARTIER).isoformat()
     with pytest.raises(ValueError):
         in_stukken(rijen, grootte=999)
+
+
+# --- terugval van een telwerk (0.21.1) ---------------------------------------
+
+def test_kleine_terugval_gaat_van_de_volgende_blokken_af():
+    from p1 import verreken_terugval
+    blokken = {T0 + i * BLOK: w for i, w in enumerate([0.1, -0.5, 0.2, 0.4, 0.1])}
+    uit, nieuw = verreken_terugval(blokken, T0)
+    assert list(uit.values()) == [0.1, 0.0, 0.0, 0.1, 0.1]
+    assert nieuw == [(T0 + BLOK, Decimal("0.5"))]
+    # Een latere upload leest de terugval mee als terugblik: zelfde waarden, geen tweede waarschuwing.
+    later = T0 + 3 * BLOK
+    assert verreken_terugval(blokken, later) == ({t: w for t, w in uit.items() if t >= later}, [])
+
+
+def test_grote_terugval_blijft_staan_en_stopt():
+    from p1 import verreken_terugval
+    uit, nieuw = verreken_terugval({T0: 0.1, T0 + BLOK: -10.001, T0 + 2 * BLOK: 0.1}, T0)
+    assert list(uit.values()) == [0.1, -10.001, 0.1] and nieuw == []
+    with pytest.raises(ValueError, match="teruggezet"):
+        batterijrijen({"ontladen": uit}, vanaf=T0, tot=T0 + KWARTIER)
 
 
 # --- gas (ADR-0064) ---------------------------------------------------------

@@ -79,6 +79,11 @@ Doet vier dingen:
    De eerste keer begint de upload bij het eerste volledige kwartier dat het telwerk in de statistiek heeft
    (hoogstens 10 dagen terug), daarna na het laatste batterijkwartier in SEF. Meer dan 10 kWh in één kwartier
    stopt de upload met een Repair: dan meldt het telwerk meestal Wh terwijl het kWh zegt.
+
+   Zakt een telwerk even (bv. een batterij die na een herstart een oudere stand meldt), dan verrekent de
+   integratie dat sinds 0.21.1 met het verbruik van de volgende 24 uur en schrijft ze één waarschuwing in het
+   logboek. Dat geldt voor stroom, gas en batterij, tot 10 kWh of 10 m³ per keer. Een grotere daling stopt de
+   upload nog altijd met een Repair: kijk dan het telwerk na.
 3. **Gas** (optioneel, sleutel `gas`): elk uur (7 minuten na het uur) het gasverbruik in m³ van elk volledig
    uur sinds de laatste gasmeting in SEF; SEF rekent om naar kWh met de omrekening uit je eigen
    Fluvius-gasexport. Plus de sensor `sensor.sef_gasprijs`: wat één m³ gas nu kost met je huidige
