@@ -25,7 +25,8 @@ lokaal; enkel de drempel en het tarief komen uit de laatst gelukte opvraging bij
 Sinds 0.20.0 de batterijplanner (`Batterijplanner`, beslissing in `planner.py`, ADR-0001): met `select.sef_modus`
 op proefdraai zegt `sensor.sef_beslissing` wat hij zou doen. Er wordt niets gestuurd. Sinds 0.22.0 leest hij de
 PV-voorspelling van het Energy-dashboard (`bron_zon`), telt hij wat de batterij nu van het net laadt terug bij
-de piekruimte, en vat `sensor.sef_proefdraai` elke dag samen wat hij zou geladen hebben.
+de piekruimte, en vat `sensor.sef_proefdraai` elke dag samen wat hij zou geladen hebben. Sinds 0.23.0 stuurt hij
+de batterij in de modus *automatisch* (`sturing.py`), met de gemeten terugmelding van de batterij als die er is.
 
 :copyright: (c) 2026 Gert Botte
 :license: MIT, zie LICENSE
@@ -44,6 +45,7 @@ from homeassistant.components.recorder.statistics import statistics_during_perio
 from homeassistant.components.sensor import SensorDeviceClass, SensorEntity, SensorStateClass
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant, State, callback
+from homeassistant.helpers import issue_registry as ir
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.event import async_track_time_change
 from homeassistant.helpers.restore_state import RestoreEntity
@@ -53,9 +55,10 @@ from homeassistant.util import dt as dt_util
 from . import DOMAIN, SefFout
 from .p1 import kwartier_nu
 from .planner import RENDEMENT, beslis, zonruimte
+from .sturing import Sturing, gekoppeld
 from .piek import KWARTIER as PIEK_KWARTIER, drempel, kost_nieuwe_piek, kwartierstand, verwachte_piek, \
     vermogen_uit_telwerk
-from .prijs import KWARTIER, getal as _getal, goedkoopste_venster, horizon, opbouw_attribuut, prijs_nu, rang
+from .prijs import KWARTIER, getal as _getal, goedkoopste_venster, horizon, nordpool, opbouw_attribuut, prijs_nu, rang
 
 _LOGGER = logging.getLogger(__name__)
 # Een prijs wijzigt hoogstens per kwartier (dynamisch) of per dag/nachtwissel.
@@ -66,6 +69,20 @@ GAS_INTERVAL = timedelta(hours=1)
 WAAKHOND_INTERVAL = timedelta(hours=1)
 # De kosten volgen de meting (P1 elk kwartier, maar SEF rekent per volledige dag); elk uur volstaat.
 VOORSCHOT_INTERVAL = timedelta(hours=1)
+INVESTERING_INTERVAL = timedelta(hours=6)  # de opvolging rekent 's nachts (ADR-0195)
+# De installatiestatus (sinds 0.27.0, SEF ADR-0168) wijzigt pas als de gebruiker iets doet op de website.
+STATUS_INTERVAL = timedelta(hours=1)
+STATUS_BLOKKADES = ("een_elektriciteitsaansluiting", "meetdata_opgeladen", "meetdata_recent", "contract_onbekend")
+"""Elk een Repair `sef_status_<code>` met de link; een onbekende code van een nieuwere server wordt `onbekend`."""
+
+
+def installatiestatus(punten: list[dict] | None, prijsfout: SefFout | Exception | None) -> list[str]:
+    """De blokkades in volgorde (de eerste is de toestand van `sensor.sef_status`): de verplichte punten van SEF die
+    niet in orde zijn, en `contract_onbekend` als `/mij/prijs` 422 gaf. Leeg = alles in orde."""
+    uit = [p["code"].lower() for p in punten or [] if not p.get("ok") and not p.get("optioneel")]
+    if isinstance(prijsfout, SefFout) and prijsfout.status == 422:
+        uit.append("contract_onbekend")
+    return uit
 
 
 async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry, async_add_entities: AddEntitiesCallback) -> None:
@@ -73,11 +90,16 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry, async_add_e
     gegevens = hass.data[DOMAIN][entry.entry_id]
     client, conf = gegevens["client"], gegevens["conf"]
 
-    async def coordinator(naam: str, pad: str, interval: timedelta) -> DataUpdateCoordinator:
+    async def coordinator(naam: str, pad: str, interval: timedelta, leeg_bij_404: dict | None = None
+                          ) -> DataUpdateCoordinator:
         async def haal() -> dict:
             try:
                 return await client.vraag("GET", pad)
-            except (SefFout, aiohttp.ClientError, TimeoutError) as fout:
+            except SefFout as fout:
+                if fout.status == 404 and leeg_bij_404 is not None:
+                    return leeg_bij_404  # oudere server: functie ontbreekt, geen fout
+                raise UpdateFailed(str(fout)) from fout
+            except (aiohttp.ClientError, TimeoutError) as fout:
                 raise UpdateFailed(str(fout)) from fout
         c = DataUpdateCoordinator(hass, _LOGGER, name=naam, update_method=haal, update_interval=interval)
         await c.async_refresh()  # SEF onbereikbaar: sensoren onbeschikbaar, geen geblokkeerde opstart
@@ -85,7 +107,8 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry, async_add_e
         return c
 
     prijs = await coordinator("SEF prijs", "/mij/prijs", INTERVAL)
-    sensoren: list[SensorEntity] = [SefPrijs(prijs, "afname"), SefPrijs(prijs, "injectie"),
+    status = await coordinator("SEF status", "/mij/homeassistant/status", STATUS_INTERVAL, {"punten": []})
+    sensoren: list[SensorEntity] = [SefStatus(status, prijs, conf["url"]), SefPrijs(prijs, "afname"), SefPrijs(prijs, "injectie"),
                                     SefContract(prijs, "elektriciteit"), SefSpotprijs(prijs), SefBeursAllin(prijs),
                                     SefMaandpiek(prijs), SefHoogstePiek(prijs), SefCapaciteitstarief(prijs),
                                     SefPrijsrang(prijs), *(SefGoedkoopste(prijs, uren) for uren in (1, 2, 4))]
@@ -102,16 +125,52 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry, async_add_e
     for energie in ("elektriciteit", "gas") if "gas" in conf or gas_voorschot else ("elektriciteit",):
         sensoren += [SefKostMaand(voorschot, energie), SefJaarschatting(voorschot, energie),
                      SefVoorschotSaldo(voorschot, energie), SefKostSindsAfrekening(voorschot, energie)]
+    investeringen = await _investeringen(hass, client, gegevens)
     afname = [conf[k] for k in ("afname_1", "afname_2") if k in conf]
     if afname:
         wacht = gegevens["piekwacht"] = Piekwacht(hass, afname, conf.get("vermogen"), prijs, _dec(conf.get("piek_doel")))
         wacht.start(entry)
         sensoren += [SefPiekwachtSensor(wacht, *s) for s in PIEKSENSOREN]
     if "batterij_soc" in conf:
-        planner = gegevens["planner"] = Batterijplanner(hass, conf, prijs, gegevens.get("piekwacht"))
+        planner = gegevens["planner"] = Batterijplanner(hass, conf, prijs, gegevens.get("piekwacht"), client)
         planner.start(entry)
-        sensoren += [SefBeslissing(planner), SefProefdraai(planner)]
+        sensoren += [SefBeslissing(planner), SefProefdraai(planner),
+                     SefBatterijWaarde(planner, "laadvermogen", "W"), SefBatterijWaarde(planner, "doel", "%")]
     async_add_entities(sensoren)
+
+    bekend: set[str] = set()
+
+    def nieuwe_investeringen() -> None:
+        """Ook een investering die pas later op de website komt, of als SEF bij het opstarten onbereikbaar was. De
+        luisteraar houdt de opvraging bovendien aan de gang: zonder luisteraar ververst een coordinator nooit."""
+        nieuw = sorted(set(investeringen.data or {}) - bekend)
+        bekend.update(nieuw)
+        if nieuw:
+            async_add_entities([SefTerugverdienen(investeringen, soort) for soort in nieuw])
+
+    nieuwe_investeringen()
+    entry.async_on_unload(investeringen.async_add_listener(nieuwe_investeringen))
+
+
+async def _investeringen(hass: HomeAssistant, client, gegevens: dict) -> DataUpdateCoordinator:
+    """Per soort (`thuisbatterij`, `zonnepanelen`) de detail van de actieve investering uit Mijn investeringen
+    (`/mij/investeringen`, scope `dossier:lezen`, sinds 0.28.0). Een oudere server (404) = geen sensoren."""
+    async def haal() -> dict:
+        try:
+            lijst = (await client.vraag("GET", "/mij/investeringen"))["investeringen"]
+            return {i["soort"]: await client.vraag("GET", f"/mij/investeringen/{i['id']}")
+                    for i in lijst if i.get("status") == "actief"}
+        except SefFout as fout:
+            if fout.status == 404:
+                return {}
+            raise UpdateFailed(str(fout)) from fout
+        except (aiohttp.ClientError, TimeoutError) as fout:
+            raise UpdateFailed(str(fout)) from fout
+    c = DataUpdateCoordinator(hass, _LOGGER, name="SEF investeringen", update_method=haal,
+                              update_interval=INVESTERING_INTERVAL)
+    await c.async_refresh()
+    gegevens.setdefault("coordinators", {})["SEF investeringen"] = c
+    return c
 
 
 def _waarde(state: State | None) -> Decimal | None:
@@ -193,7 +252,11 @@ class Piekwacht:
         # De kost telt zonder het eigen doel: boven de maandpiek kost een piek ook onder het doel geld.
         kostgrens, _ = drempel(sef_piek, lokaal, _dec(cap.get("ondergrens_kw")))
         risico = None if grens is None or verwacht is None else verwacht > grens
-        return {"kwartiervermogen": gemiddeld, "verwacht": verwacht, "vermogen": vermogen, "drempel": grens, "bron": bron,
+        # Vrij vermogen (sinds 0.27.0, §4a): extra W die de rest van dit kwartier mag lopen zonder de drempel te
+        # halen. Een extra vermogen P gedurende de rest r verhoogt het kwartiergemiddelde met P x r / 15 min.
+        rest = max((begin + PIEK_KWARTIER - nu).total_seconds(), 60)
+        vrij = None if risico is None else max(grens - verwacht, Decimal(0)) * 1000 * Decimal(900) / Decimal(rest)
+        return {"kwartiervermogen": gemiddeld, "vrij": vrij, "verwacht": verwacht, "vermogen": vermogen, "drempel": grens, "bron": bron,
                 "ruimte": None if risico is None else grens - verwacht, "risico": risico,
                 "kost": kost_nieuwe_piek(verwacht, kostgrens, _dec(cap.get("tarief_eur_kw_jaar"))),
                 "reden": None if risico is None else (
@@ -223,7 +286,8 @@ class _Piekwachter:
 PIEKSENSOREN = [("kwartiervermogen", "kwartiervermogen", "kW", SensorDeviceClass.POWER),
                 ("verwachte kwartierpiek", "verwacht", "kW", SensorDeviceClass.POWER),
                 ("piekruimte", "ruimte", "kW", SensorDeviceClass.POWER),
-                ("kost nieuwe piek", "kost", "EUR", SensorDeviceClass.MONETARY)]
+                ("kost nieuwe piek", "kost", "EUR", SensorDeviceClass.MONETARY),
+                ("vrij vermogen", "vrij", "W", SensorDeviceClass.POWER)]
 
 
 class SefPiekwachtSensor(_Piekwachter, SensorEntity):
@@ -251,10 +315,12 @@ class SefPiekwachtSensor(_Piekwachter, SensorEntity):
 class Batterijplanner:
     """Elke minuut (na Peak Guard, of op de kwartiergrens zonder) en bij elke moduswissel: wat de batterij nu
     zou doen. In `monitor` rekent hij niet. `beslissing` wisselt enkel van tekst als actie of reden wisselt,
-    zodat het logboek beknopt blijft; dan ook het event `sef_beslissing`. Stuurt niets (proefdraai)."""
+    zodat het logboek beknopt blijft; dan ook het event `sef_beslissing`. Stuurt enkel in *automatisch*, via
+    `self.sturing` (sinds 0.23.0, enkel met een volledige koppeling)."""
 
-    def __init__(self, hass: HomeAssistant, conf: dict, prijs: DataUpdateCoordinator, wacht: Piekwacht | None) -> None:
-        self._hass, self._conf, self._prijs, self._wacht = hass, conf, prijs, wacht
+    def __init__(self, hass: HomeAssistant, conf: dict, prijs: DataUpdateCoordinator, wacht: Piekwacht | None,
+                 client=None) -> None:
+        self._hass, self._conf, self._prijs, self._wacht, self._client = hass, conf, prijs, wacht, client
         self.modus = "monitor"
         self.beslissing: dict = {"tekst": "Monitor", "actie": None, "reden": "monitor", "vermogen_kw": Decimal(0),
                                  "detail": ""}
@@ -265,8 +331,12 @@ class Batterijplanner:
         self.laden_nu_kw = Decimal(0)
         # Proefdraaiverslag van vandaag: aantal laadkwartieren, som van hun prijs, laatst getelde kwartier.
         self.verslag: dict = {"dag": None, "aantal": 0, "som": Decimal(0), "kwartier": None, "gisteren": None}
+        self.sturing: Sturing | None = Sturing(hass, conf) if gekoppeld(conf) else None
+        self.pauzeduur = "1 uur"  # select.sef_pauzeduur
 
     def start(self, entry: ConfigEntry) -> None:
+        if self.sturing is not None:
+            entry.async_on_unload(self.sturing.volg())
         if self._wacht is not None:
             self._wacht.luisteraars.append(self._tik)
         else:
@@ -287,6 +357,10 @@ class Batterijplanner:
         stand = _waarde(self._hass.states.get(self._conf["batterij_laden"])) if "batterij_laden" in self._conf else None
         kw = None if stand is None else vermogen_uit_telwerk(self._laden_vorige, (nu, stand))
         self._laden_vorige = None if stand is None else (nu, stand)
+        if self._conf.get("batterij_terugmelding"):  # sinds 0.23.0: het gemeten vermogen, nauwkeuriger
+            gemeten = _waarde(self._hass.states.get(self._conf["batterij_terugmelding"]))
+            if gemeten is not None:
+                kw = max(-gemeten if self._conf.get("batterij_teken") == "laden_negatief" else gemeten, Decimal(0))
         net = (self._wacht.cijfers or {}).get("vermogen") if self._wacht else None
         self.laden_nu_kw = Decimal(0) if kw is None or net is None else min(kw, max(net, Decimal(0)))
 
@@ -341,9 +415,21 @@ class Batterijplanner:
         uren, productie = await self._pv_voorspelling()
         if self._gisteren is None or self._gisteren[0] != nu.date():
             self._gisteren = (nu.date(), *await self._gisteren_kwh(productie))
-        zon, bron = zonruimte(uren, nu, self._gisteren[1], self._gisteren[2])
+        elia = None if uren else await self._elia()
+        zon, bron = zonruimte(uren, nu, self._gisteren[1], self._gisteren[2], elia)
         self.zon = (uur, zon, bron)
         return zon
+
+    async def _elia(self) -> list[dict] | None:
+        """De Elia-voorspelling van de provincie uit SEF (B13, SEF ADR-0167), of None: geen client, een oudere server
+        (404), Elia onbereikbaar (503) of een netwerkfout. Nooit een Repair: de planner valt terug op gisteren."""
+        if self._client is None:
+            return None
+        try:
+            return (await self._client.vraag("GET", "/mij/zonvoorspelling")).get("kwartieren") or None
+        except (SefFout, aiohttp.ClientError, TimeoutError, ValueError) as fout:
+            _LOGGER.debug("Zonvoorspelling van SEF niet beschikbaar (%s), terugval op gisteren", fout)
+            return None
 
     def _tel(self, nieuw: dict) -> None:
         """Proefdraaiverslag: een kwartier telt één keer als de planner er (even) zou laden."""
@@ -364,19 +450,43 @@ class Batterijplanner:
                 "gemiddelde_laadprijs": None if gem is None else round(float(gem), 4),
                 "prijs_ontladen_kwh_model": None if gem is None else round(float(gem / RENDEMENT), 4)}
 
+    async def zet_modus(self, modus: str) -> None:
+        """Wissel van modus. Weg uit *automatisch*: de batterij meteen loslaten (B14). Naar *automatisch*: pas
+        vanaf dan raakt de integratie de batterij aan."""
+        vorige, self.modus = self.modus, modus
+        if self.sturing is not None:
+            self.sturing.actief = modus == "automatisch"
+            if vorige == "automatisch" and modus != "automatisch":
+                await self.sturing.loslaten("modus " + modus)
+        await self.beslis()
+
     async def beslis(self) -> None:
         if self.modus == "monitor":
             nieuw = {"tekst": "Monitor", "actie": None, "reden": "monitor", "vermogen_kw": Decimal(0), "detail": ""}
         else:
             c = self._conf
-            nieuw = beslis((self._prijs.data or {}).get("kwartieren") or [], dt_util.now(),
-                           soc_pct=_waarde(self._hass.states.get(c["batterij_soc"])),
-                           capaciteit_kwh=_dec(c["batterij_capaciteit"]),
-                           laadvermogen_kw=_dec(c["batterij_vermogen"]) / 1000,
-                           max_soc_pct=_dec(c.get("batterij_max_soc", 100)),
-                           piekruimte_kw=(self._wacht.cijfers or {}).get("ruimte") if self._wacht else None,
-                           zon=await self._zon(), laden_nu_kw=self.laden_nu_kw)
-            nieuw["tekst"] = ("Zou laden" if nieuw["actie"] == "laden" else "Zelfverbruik") + f": {nieuw['reden']}"
+            try:
+                nieuw = beslis((self._prijs.data or {}).get("kwartieren") or [], dt_util.now(),
+                               soc_pct=_waarde(self._hass.states.get(c["batterij_soc"])),
+                               capaciteit_kwh=_dec(c["batterij_capaciteit"]),
+                               laadvermogen_kw=_dec(c["batterij_vermogen"]) / 1000,
+                               max_soc_pct=_dec(c.get("batterij_max_soc", 100)),
+                               piekruimte_kw=(self._wacht.cijfers or {}).get("ruimte") if self._wacht else None,
+                               zon=await self._zon(), laden_nu_kw=self.laden_nu_kw,
+                               ontladen_net=bool(c.get("ontladen_net")), min_soc_pct=_dec(c.get("batterij_min_soc", 15)),
+                               slijtage=_dec(c.get("batterij_slijtage", "0.05")))
+            except Exception:  # noqa: BLE001 - nooit blijven sturen op een kapotte beslissing
+                _LOGGER.exception("SEF planner: beslissing mislukt")
+                nieuw = {"actie": None, "reden": "fout", "vermogen_kw": Decimal(0), "detail": "zie het logboek"}
+            woord = {"laden": "Zou laden", "ontladen": "Zou ontladen naar het net"}.get(nieuw["actie"], "Zelfverbruik")
+            nieuw["tekst"] = f"{woord}: {nieuw['reden']}"
+            if self.modus == "automatisch" and self.sturing is not None:
+                try:
+                    await self.sturing.pas_toe(nieuw)
+                except Exception:  # noqa: BLE001 - failsafe: bij elke onverwachte fout loslaten
+                    _LOGGER.exception("SEF sturing: onverwachte fout")
+                    await self.sturing.loslaten("fout")
+                nieuw["tekst"] = self.sturing.tekst(nieuw)
             self._tel(nieuw)
         if nieuw["tekst"] != self.beslissing["tekst"]:
             self._hass.bus.async_fire("sef_beslissing", {"modus": self.modus, "actie": nieuw["actie"],
@@ -413,7 +523,115 @@ class SefBeslissing(SensorEntity):
         return {"modus": self._planner.modus, "actie": b["actie"], "vermogen_w": int(b["vermogen_kw"] * 1000),
                 "detail": b["detail"], "zon_kwh": None if b.get("zon_kwh") is None else round(float(b["zon_kwh"]), 2),
                 "bron_zon": None if zon is None else zon[2],
-                "laden_nu_w": int(self._planner.laden_nu_kw * 1000)}
+                "laden_nu_w": int(self._planner.laden_nu_kw * 1000),
+                **({"bevel": self._planner.sturing.bevel[0], "bevel_w": int(self._planner.sturing.bevel[1] * 1000)}
+                   if self._planner.sturing is not None and self._planner.modus == "automatisch" else {})}
+
+
+class SefStatus(CoordinatorEntity, SensorEntity):
+    """`sensor.sef_status` (sinds 0.27.0, plan HA-EMS §4): *alles in orde* of de eerste blokkade, met in `stap` de
+    pagina die het oplost. Elke blokkade is ook een Repair met dezelfde tekst en link."""
+
+    _attr_name = "SEF status"
+    _attr_unique_id = "sef_status"
+    _attr_translation_key = "status"
+    _attr_device_class = SensorDeviceClass.ENUM
+    _attr_options = ["in_orde", *STATUS_BLOKKADES, "onbekend", "sef_onbereikbaar"]
+    _PADEN = {"contract_onbekend": "/mijn/contracten.php"}
+
+    def __init__(self, status: DataUpdateCoordinator, prijs: DataUpdateCoordinator, url: str) -> None:
+        super().__init__(status)
+        self._prijs, self._url = prijs, url.rstrip("/")
+
+    async def async_added_to_hass(self) -> None:
+        await super().async_added_to_hass()
+        self.async_on_remove(self._prijs.async_add_listener(self._handle_coordinator_update))
+        self._repairs()
+
+    def _blokkades(self) -> list[str]:
+        fout = self._prijs.last_exception
+        return installatiestatus((self.coordinator.data or {}).get("punten"),
+                                 fout.__cause__ if fout is not None else None)
+
+    def _pad(self, code: str) -> str:
+        punt = next((p for p in (self.coordinator.data or {}).get("punten") or [] if p["code"].lower() == code), {})
+        return self._url + punt.get("pad", self._PADEN.get(code, "/mijn/homeassistant.php"))
+
+    def _repairs(self) -> None:
+        open_: dict[str, str] = {}
+        for b in self._blokkades():
+            open_.setdefault(b if b in STATUS_BLOKKADES else "onbekend", b)
+        for code in (*STATUS_BLOKKADES, "onbekend"):
+            if code in open_:
+                ir.async_create_issue(self.hass, DOMAIN, f"sef_status_{code}", is_fixable=False,
+                                      severity=ir.IssueSeverity.WARNING, translation_key=f"status_{code}",
+                                      translation_placeholders={"url": self._pad(open_[code]), "code": open_[code]},
+                                      learn_more_url=self._pad(open_[code]))
+            else:
+                ir.async_delete_issue(self.hass, DOMAIN, f"sef_status_{code}")
+
+    @callback
+    def _handle_coordinator_update(self) -> None:
+        self._repairs()
+        super()._handle_coordinator_update()
+
+    @property
+    def available(self) -> bool:
+        return True
+
+    @property
+    def native_value(self) -> str:
+        if not self.coordinator.last_update_success and not self._prijs.last_update_success \
+                and not self._blokkades():
+            return "sef_onbereikbaar"
+        blok = self._blokkades()
+        return "in_orde" if not blok else (blok[0] if blok[0] in STATUS_BLOKKADES else "onbekend")
+
+    @property
+    def extra_state_attributes(self) -> dict:
+        blok = self._blokkades()
+        return {"stap": self._pad(blok[0]) if blok else None, "blokkades": blok,
+                "optioneel_open": [p["code"].lower() for p in (self.coordinator.data or {}).get("punten") or []
+                                   if not p.get("ok") and p.get("optioneel")]}
+
+
+class SefBatterijWaarde(SensorEntity):
+    """Stuursensoren van de batterij (sinds 0.27.0, §4a), voor wie zelf stuurt: `sensor.sef_batterij_laadvermogen`
+    (W die de planner nu van het net zou laden, 0 = niet laden) en `sensor.sef_batterij_doel` (laadtoestand in %
+    waartoe hij vóór het eerste dure blok laadt). Onbeschikbaar in *monitor* of zonder prijs van nu."""
+
+    _attr_should_poll = False
+    _attr_state_class = SensorStateClass.MEASUREMENT
+
+    def __init__(self, planner: Batterijplanner, sleutel: str, eenheid: str) -> None:
+        self._planner, self._sleutel = planner, sleutel
+        self._attr_name = f"SEF batterij {sleutel}"
+        self._attr_unique_id = f"sef_batterij_{sleutel}"
+        self._attr_native_unit_of_measurement = eenheid
+        if eenheid == "W":
+            self._attr_device_class = SensorDeviceClass.POWER
+
+    async def async_added_to_hass(self) -> None:
+        await super().async_added_to_hass()
+        self._planner.luisteraars.append(self.async_write_ha_state)
+        self.async_on_remove(lambda: self._planner.luisteraars.remove(self.async_write_ha_state))
+
+    @property
+    def available(self) -> bool:
+        b = self._planner.beslissing
+        return self._planner.modus != "monitor" and b.get("prijs") is not None and (
+            self._sleutel != "doel" or b.get("doel_pct") is not None)
+
+    @property
+    def native_value(self) -> float | None:
+        b = self._planner.beslissing
+        if self._sleutel == "doel":
+            return None if b.get("doel_pct") is None else round(float(b["doel_pct"]), 1)
+        return int(b["vermogen_kw"] * 1000) if b.get("actie") == "laden" else 0
+
+    @property
+    def extra_state_attributes(self) -> dict:
+        return {"reden": self._planner.beslissing.get("reden")}
 
 
 class SefProefdraai(RestoreEntity, SensorEntity):
@@ -476,7 +694,7 @@ class SefPrijs(_Kwartierklok, CoordinatorEntity, SensorEntity):
     _attr_state_class = SensorStateClass.MEASUREMENT
     _attr_suggested_display_precision = 4
     # Tot 192 kwartieren: te groot voor de recorder (16 kB), en elk kwartier opnieuw.
-    _unrecorded_attributes = frozenset({"kwartieren"})
+    _unrecorded_attributes = frozenset({"kwartieren", "raw_today", "raw_tomorrow"})
 
     def __init__(self, coordinator: DataUpdateCoordinator, richting: str) -> None:
         super().__init__(coordinator)
@@ -498,6 +716,8 @@ class SefPrijs(_Kwartierklok, CoordinatorEntity, SensorEntity):
                             "raming": k.get("raming", False)} for k in data.get("kwartieren") or []],
             # De splitsing van de prijs van nu, EUR/kWh: afname = energie, net, heffingen, btw; injectie = beurs, marge.
             **opbouw_attribuut(data, self._richting),
+            # Sinds 0.26.0 (B9): dezelfde kwartieren in het formaat van Nord Pool, voor EMHASS, evcc en Predbat.
+            **nordpool(data.get("kwartieren") or [], self._richting, dt_util.now().date(), dt_util.DEFAULT_TIME_ZONE),
         }
 
 
@@ -982,3 +1202,40 @@ class SefVoorschotSaldo(_SefVoorschot):
         return {"voorschot_maand": _getal(self._a().get("voorschot_eur_maand")),
                 "aangeraden_voorschot": _getal(j.get("aangeraden_voorschot_eur")), "reden": reden,
                 "normaal_saldo": _getal((j.get("normaal") or {}).get("saldo_eur"))}
+
+
+class SefTerugverdienen(CoordinatorEntity, SensorEntity):
+    """Wat van een investering (batterij of zonnepanelen) nog terug te verdienen is, op de gemeten besparing
+    van Mijn investeringen (ADR-0114, ADR-0195). 0 of minder = terugverdiend. Onbekend zonder opvolging."""
+
+    _attr_native_unit_of_measurement = "EUR"
+    _attr_device_class = SensorDeviceClass.MONETARY
+    _attr_suggested_display_precision = 0
+    _attr_icon = "mdi:cash-refund"
+
+    def __init__(self, coordinator: DataUpdateCoordinator, soort: str) -> None:
+        super().__init__(coordinator)
+        self._soort = soort
+        self._attr_name = f"SEF nog terug te verdienen {soort}"
+        self._attr_unique_id = f"sef_terugverdienen_{soort}"
+
+    def _data(self) -> dict:
+        return (self.coordinator.data or {}).get(self._soort) or {}
+
+    @property
+    def native_value(self) -> float | None:
+        waarde = (self._data().get("opvolging") or {}).get("nog_terug_te_verdienen_eur")
+        return None if waarde is None else float(waarde)
+
+    @property
+    def extra_state_attributes(self) -> dict:
+        d = self._data()
+        o = d.get("opvolging") or {}
+        return {
+            "naam": d.get("naam"), "netto_eur": d.get("netto_eur"), "in_gebruik_op": d.get("in_gebruik_op"),
+            "terugverdiend_in": o.get("terugverdiend_in"),
+            "besparing_werkelijk_eur": o.get("totaal_besparing_werkelijk_eur"),
+            "besparing_verwacht_eur": o.get("totaal_besparing_verwacht_eur"),
+            "productie_kwh": o.get("totaal_productie_kwh"), "productie_verwacht_kwh": o.get("totaal_productie_verwacht_kwh"),
+            "gemeten_maanden": o.get("gemeten_maanden"),
+        }

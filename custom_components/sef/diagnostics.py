@@ -40,6 +40,18 @@ def foutcode(fout: BaseException | None) -> str | None:
     return f"{fout.status} {fout.code}" if isinstance(fout, SefFout) else type(fout).__name__
 
 
+def _planner(planner) -> dict | None:
+    """Modus, beslissing en (sinds 0.23.0) de sturing: bevel, pauze. Geen prijzen of tijden van afspraken."""
+    if planner is None:
+        return None
+    uit = {"modus": planner.modus, "reden": planner.beslissing.get("reden"),
+           "bron_zon": None if planner.zon is None else planner.zon[2]}
+    if (st := planner.sturing) is not None:
+        uit["sturing"] = {"actief": st.actief, "bevel": st.bevel[0], "bevel_w": int(st.bevel[1] * 1000),
+                          "pauze": st.pauze_altijd or st.pauze_tot is not None, "pauze_blok": st.pauze_blok}
+    return uit
+
+
 async def async_get_config_entry_diagnostics(hass: HomeAssistant, entry: ConfigEntry) -> dict:
     """Instellingen (zonder geheimen), versies en de status van elke opvraging en upload bij SEF."""
     gegevens = hass.data.get(DOMAIN, {}).get(entry.entry_id, {})
@@ -50,6 +62,7 @@ async def async_get_config_entry_diagnostics(hass: HomeAssistant, entry: ConfigE
         "ha_versie": HA_VERSIE,
         "instellingen": async_redact_data(conf, GEHEIM if conf.get("url") == STANDAARD_URL else GEHEIM | {"url"}),
         "uploads": gegevens.get("uploads") or {},
+        "planner": _planner(gegevens.get("planner")),
         "opvragingen": {
             naam: {"gelukt": c.last_update_success,
                    "fout": foutcode(c.last_exception),

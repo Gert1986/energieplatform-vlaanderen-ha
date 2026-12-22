@@ -65,6 +65,15 @@ Doet vier dingen:
    `POST /api/v1/mij/aansluitingen/{id}/meetwaarden`. Een gemist kwartier (herstart) vult hij vanzelf aan,
    tot 10 dagen terug.
 
+   **Zonnepanelen** (optioneel, sleutel `pv_productie`, sinds 0.28.0): zes minuten na elk kwartier de productie
+   van al je omvormers samen in dat kwartier, in eigen aanvragen. Geef het opbrengsttelwerk (kWh of Wh,
+   `total_increasing`) van elke omvormer op, bv. *Total yield* van de SMA-integratie, en zet op de website de
+   **PV-stroom** aan (Instellingen → P1-meter). Dan meet *Mijn investeringen* wat je panelen echt besparen en
+   verschijnt per investering `sensor.sef_nog_terug_te_verdienen_<soort>` (wat nog terug te verdienen is, met de
+   verwachte datum als attribuut). Een omvormer die 's nachts slaapt, geeft geen melding. Oudere historiek dan
+   10 dagen haal je één keer uit de omvormers zelf met `extra/sma_historiek.py` (SMA Webconnect, enkel lezen,
+   op je thuisnetwerk; standaard een droge run die toont hoe ver de logger terugreikt).
+
    **Thuisbatterij** (optioneel, sleutels `batterij_laden` en `batterij_ontladen`, sinds 0.10.0): vier
    minuten na elk kwartier ook hoeveel je batterij in dat kwartier laadde en ontlaadde, in eigen aanvragen
    (een batterijfout houdt de netkwartieren niet tegen). Daarmee meet SEF wat de batterij echt bespaart
@@ -79,6 +88,11 @@ Doet vier dingen:
    De eerste keer begint de upload bij het eerste volledige kwartier dat het telwerk in de statistiek heeft
    (hoogstens 10 dagen terug), daarna na het laatste batterijkwartier in SEF. Meer dan 10 kWh in één kwartier
    stopt de upload met een Repair: dan meldt het telwerk meestal Wh terwijl het kWh zegt.
+
+   Zakt een telwerk even (bv. een batterij die na een herstart een oudere stand meldt), dan verrekent de
+   integratie dat sinds 0.21.1 met het verbruik van de volgende 24 uur en schrijft ze één waarschuwing in het
+   logboek. Dat geldt voor stroom, gas en batterij, tot 10 kWh of 10 m³ per keer. Een grotere daling stopt de
+   upload nog altijd met een Repair: kijk dan het telwerk na.
 3. **Gas** (optioneel, sleutel `gas`): elk uur (7 minuten na het uur) het gasverbruik in m³ van elk volledig
    uur sinds de laatste gasmeting in SEF; SEF rekent om naar kWh met de omrekening uit je eigen
    Fluvius-gasexport. Plus de sensor `sensor.sef_gasprijs`: wat één m³ gas nu kost met je huidige
@@ -211,6 +225,9 @@ in de YAML werkt die bij). In `secrets.yaml`: `sef_sleutel: sef_...`, en in `con
      gas: sensor.gas_meter_gas     # optioneel: gastelwerk in m³ (HomeWizard: apparaat "Gas meter")
      # batterij_laden: sensor.venus_total_charging_energy        # optioneel: beide of geen
      # batterij_ontladen: sensor.venus_total_discharging_energy
+     # pv_productie:                # optioneel (sinds 0.28.0): opbrengsttelwerk van elke omvormer
+     #   - sensor.omvormer_1_total_yield
+     #   - sensor.omvormer_2_total_yield
    logger:
      logs:
        custom_components.sef: debug
@@ -222,6 +239,14 @@ in de YAML werkt die bij). In `secrets.yaml`: `sef_sleutel: sef_...`, en in `con
    **Overstappen naar de UI?** Het `sef:`-blok weghalen volstaat niet: de ingave blijft door de YAML beheerd
    en *Opnieuw configureren* blijft geweigerd ("Deze ingave komt uit configuration.yaml"). Haal het blok weg,
    herstart, verwijder de integratie en voeg ze opnieuw toe, met hetzelfde meter-ID; de `entity_id`'s blijven.
+
+## Klopt alles? `sensor.sef_status` (sinds 0.27.0)
+
+Na de installatie zegt `sensor.sef_status` in één zin of alles in orde is, of wat je nog moet doen: één
+elektriciteitsaansluiting in je dossier, je Fluvius-meetdata opladen, een nieuwe export als je laatste meting ouder
+is dan 10 dagen, of je huidige contract aanduiden. Het attribuut `stap` is de link naar de pagina die het oplost.
+Elke blokkade staat ook bij *Instellingen → Reparaties*, en verdwijnt vanzelf zodra het in orde is (de status wordt
+elk uur opgevraagd). P1- en batterijtoestemming zijn optioneel: die staan in `optioneel_open`, zonder melding.
 
 ## Updates
 
@@ -313,6 +338,101 @@ morgen). Na een herstart van Home Assistant midden in een blok toont de sensor h
 De vaste kosten (vaste vergoeding, capaciteitstarief, vaste netkost gas) zitten bewust niet in die prijzen. De attributen tonen de prijs per
 kWh en de gebruikte omrekening (kWh per m³ en de maand waarvan ze komt).
 
+## Kaarten (sinds 0.25.0)
+
+De integratie brengt eigen kaarten mee in de stijl van energieplatform-vlaanderen.be, licht en donker volgens je
+thema. Ze staan vanzelf in de kaartkiezer (*Kaart toevoegen*, zoek op "SEF"); je hoeft geen resource toe te voegen.
+
+| Kaart | Toont | Instellingen (alle optioneel) |
+|---|---|---|
+| `custom:sef-prijsbalk-kaart` | De prijs per kwartier van vandaag en morgen: groen = goedkoopste derde, rood = duurste derde, het kwartier van nu omrand, gestreept = raming voorbij de maandgrens | `entity` (standaard `sensor.sef_afnameprijs`, kan ook `sensor.sef_injectieprijs`), `titel` |
+| `custom:sef-piekmeter-kaart` | Het kwartiervermogen, de verwachte piek en de drempel; rood met de kost als er een nieuwe maandpiek op komst is | `titel` (Peak Guard nodig) |
+| `custom:sef-batterij-kaart` | Wat de batterij doet en waarom, met de laadtoestand | `soc` (je laadtoestandsensor), `titel` |
+| `custom:sef-maandkost-kaart` | De kost deze maand tegenover je voorschot voor dezelfde dagen | `entity` (bv. `sensor.sef_kost_deze_maand_gas`), `titel` |
+
+Een dashboard met de vier, in YAML:
+
+```yaml
+type: grid
+columns: 2
+square: false
+cards:
+  - type: custom:sef-prijsbalk-kaart
+  - type: custom:sef-piekmeter-kaart
+  - type: custom:sef-batterij-kaart
+    soc: sensor.marstek_venus_modbus_batterij_soc
+  - type: custom:sef-maandkost-kaart
+```
+
+**Deel:** elke kaart heeft een knop *Deel*. Die maakt in je browser een afbeelding van 1200 × 630 (het formaat
+van een post op Facebook of LinkedIn), met het logo en het adres van het platform. Standaard **zonder bedragen in
+euro, zonder datum en zonder adres**: enkel procenten, kWh en uren. Met `bedragen: true` bij een kaart komen de
+bedragen er wel op. De afbeelding wordt lokaal gemaakt; er gaat niets naar SEF of een andere server.
+
+**Thema:** wie het hele dashboard in dezelfde kleuren wil, kopieert `extra/thema-energieplatform.yaml` uit deze
+repo naar `config/themes/` (met `frontend: themes: !include_dir_merge_named themes` in `configuration.yaml`) en
+kiest daarna *Energieplatform* in zijn profiel. Het kleurt ook de grafieken van het Energy-dashboard.
+
+## Samen met evcc, EMHASS of Predbat (sinds 0.26.0)
+
+`sensor.sef_afnameprijs` en `sensor.sef_injectieprijs` dragen naast `kwartieren` ook `raw_today` en `raw_tomorrow`
+in het formaat van de Nord Pool-integratie: per kwartier `start`, `end` (lokale tijd, ISO) en `value` in **EUR/kWh
+all-in incl. btw**, plus `raming: true` voorbij de maandgrens. Morgen is leeg tot de prijzen bekend zijn (bij een
+dynamisch contract rond 13 uur): nooit een verzonnen nul. Zo gebruiken die tools je echte contractprijs in plaats van
+een zelfgebouwde template op de beursprijs. Onze planner blijft bewust eenvoudig; wil je een volledige optimalisatie,
+laat die dan aan deze tools.
+
+> **Proefversie.** Deze voorbeelden volgen de documentatie van elk project, maar zijn nog niet bij een gebruiker
+> gedraaid. Werkt er een bij jou (of niet), meld het dan in een issue; dan zetten we het hier op *getest*.
+
+**EMHASS** (`rest_command` in `configuration.yaml`; de lijst begint bij het lopende kwartier, zet in EMHASS
+`optimization_time_step: 15`):
+
+```yaml
+rest_command:
+  emhass_dayahead:
+    url: http://localhost:5000/action/dayahead-optim
+    method: POST
+    content_type: application/json
+    payload: >
+      {% set p = (state_attr('sensor.sef_afnameprijs', 'raw_today') or []) + (state_attr('sensor.sef_afnameprijs', 'raw_tomorrow') or []) %}
+      {% set i = (state_attr('sensor.sef_injectieprijs', 'raw_today') or []) + (state_attr('sensor.sef_injectieprijs', 'raw_tomorrow') or []) %}
+      {% set nu = now() - timedelta(minutes=15) %}
+      {"load_cost_forecast": {{ p | selectattr('start', 'gt', nu.isoformat()) | map(attribute='value') | list | tojson }},
+       "prod_price_forecast": {{ i | selectattr('start', 'gt', nu.isoformat()) | map(attribute='value') | list | tojson }}}
+```
+
+**evcc** (`evcc.yaml`; `start` en `end` gaan ongewijzigd door, als ISO-tijd met tijdzone; maak in HA een
+token voor lange duur aan onder je profiel):
+
+```yaml
+tariffs:
+  currency: EUR
+  grid:
+    type: custom
+    forecast:
+      source: http
+      uri: http://homeassistant.local:8123/api/states/sensor.sef_afnameprijs
+      headers:
+        - Authorization: Bearer <token-voor-lange-duur>
+      jq: >
+        [.attributes.raw_today[], .attributes.raw_tomorrow[]] | map({start, end, value}) | tostring
+```
+
+Laat een laadpaal in evcc binnen je maandpiek blijven met `sensor.sef_piekruimte` (kW tot de drempel van Peak
+Guard), bv. als bovengrens van het laadvermogen in een automatisering.
+
+**Predbat** (`apps.yaml`): Predbat leest een sensor met `raw_today` en `raw_tomorrow` via de sleutels die ook
+voor andere spotprijsintegraties dienen:
+
+```yaml
+metric_octopus_import: 'sensor.sef_afnameprijs'
+metric_octopus_export: 'sensor.sef_injectieprijs'
+```
+
+Let op: de documentatie van Predbat zegt niet in welke eenheid ze die waarden verwacht (de vaste tarieven staan er
+in pence per kWh). Kijk na of Predbat de prijzen als EUR/kWh toont voor je erop stuurt.
+
 ## Grafiek: eigen prijs tegenover de beurs
 
 Met [ApexCharts Card](https://github.com/RomRider/apexcharts-card) (HACS) uit de attributen `kwartieren`,
@@ -397,19 +517,20 @@ automation:
         target: {entity_id: input_boolean.laadpaal_gepauzeerd_door_sef}
 ```
 
-## Batterijplanner (proefdraai)
+## Batterijplanner (proefdraai en automatisch)
 
 Sinds 0.20.0. De integratie rekent lokaal uit wanneer je thuisbatterij beter van het net laadt, en zegt dat in
-`sensor.sef_beslissing`. **Ze stuurt niets**: dit is een proefdraai om na te kijken of de beslissingen kloppen.
-Automatisch sturen komt pas later, en enkel voor een batterij die getest is.
+`sensor.sef_beslissing`. In `proefdraai` **stuurt ze niets**: zo kijk je na of de beslissingen kloppen. Sinds
+0.23.0 kan ze de batterij ook **automatisch** sturen (zie hieronder); dat zet je zelf aan, na een proefdraai.
 
 Instellen bij de meter (*Opnieuw configureren*): de laadtoestand (%-sensor van je batterij), de bruikbare
 capaciteit (kWh) en het maximale laadvermogen (W), en eventueel tot hoeveel % ze laadt.
 
 | Entiteit | Wat |
 |---|---|
-| `select.sef_modus` | `monitor` (standaard): niets plannen. `proefdraai`: plannen en tonen. Blijft na een herstart. |
-| `sensor.sef_beslissing` | Kort wat hij nu zou doen, bv. *Zou laden: goedkoop kwartier* of *Zelfverbruik: later goedkoper*. Attributen: `vermogen_w`, `detail` (prijzen en tijden), sinds 0.22.0 `zon_kwh` en `bron_zon` (`voorspelling` of `gisteren`) en `laden_nu_w` (wat de batterij nu van het net laadt). |
+| `select.sef_modus` | `monitor` (standaard): niets plannen. `proefdraai`: plannen en tonen. Sinds 0.23.0 `automatisch` (enkel met een koppeling): plannen en sturen. Blijft na een herstart. |
+| `switch.sef_pauze` | Sinds 0.23.0, met een koppeling: aan = niet sturen en de batterij loslaten, voor de duur van `select.sef_pauzeduur` (*1 uur*, *tot morgen* = morgen 7 uur, *altijd*). |
+| `sensor.sef_beslissing` | Kort wat hij nu zou doen, bv. *Zou laden: goedkoop kwartier* of *Zelfverbruik: later goedkoper*. Attributen: `vermogen_w`, `detail` (prijzen en tijden), sinds 0.22.0 `zon_kwh` en `bron_zon` (`voorspelling`, sinds 0.23.0 `elia`, of `gisteren`) en `laden_nu_w` (wat de batterij nu van het net laadt). |
 | `sensor.sef_proefdraai` | Sinds 0.22.0: hoeveel kwartieren hij vandaag zou laden. Attributen: `gemiddelde_laadprijs` (€/kWh), `prijs_ontladen_kwh_model` (die prijs na 15 % verlies: een model, geen meting), `gisteren` (dezelfde cijfers voor gisteren). De geschiedenis van HA bewaart elke dag. |
 
 Hoe hij beslist, per kwartier:
@@ -426,6 +547,11 @@ Hoe hij beslist, per kwartier:
   voorspelde productie vóór het eerstvolgende dure blok vrij, maal het deel dat gisteren overschot was (`bron_zon:
   voorspelling`, sinds 0.22.0). Zonder voorspelling: wat je gisteren injecteerde en in de batterij laadde
   (`bron_zon: gisteren`), een ruwe schatting: op een zonnige dag na een grijze kan hij te veel van het net laden.
+  Sinds 0.23.0 schaalt hij die schatting met de zonvoorspelling van Elia voor je provincie, als SEF die heeft
+  (`bron_zon: elia`): verwacht Elia vandaag de helft van gisteren, dan houdt hij de helft vrij.
+- **Ontladen naar het net** (sinds 0.23.0, standaard uit, enkel in de sturingsstap aan te zetten): als de
+  injectieprijs van nu na 15 % verlies en de slijtage per kWh (standaard € 0,05) hoger ligt dan de duurste
+  afnameprijs tot de volgende goedkope laadkans. Nooit onder de minimale laadtoestand (standaard 15 %).
 - Anders **zelfverbruik**: de batterij doet wat ze zelf doet (bv. nul op de meter).
 
 Een logboek op je dashboard (*Kaart toevoegen → Logboek*), beknopt: een regel per wissel, met het tijdstip.
@@ -442,6 +568,82 @@ entities:
 
 Elke wissel is ook het event `sef_beslissing` (met `modus`, `actie`, `reden` en `detail`) voor je eigen
 automatiseringen.
+
+### Automatisch sturen (sinds 0.23.0)
+
+> **Experimenteel.** Getest met geautomatiseerde tests en in proefdraai op een Marstek Venus E 3.0, nog niet
+> wekenlang op een echte batterij. Laat eerst `proefdraai` meelopen, kijk de beslissingen na en blijf er de eerste
+> dagen bij als je *automatisch* kiest. Standaard stuurt de integratie niets.
+
+Na de meterstap volgt de stap **Sturing** (ook via *Opnieuw configureren*). Daar koppel je de batterij:
+
+| Veld | Wat | Marstek (marstek_modbus) |
+|---|---|---|
+| Modus van de batterij | een `select` | Geforceerde modus |
+| Waarde voor laden / ontladen / loslaten | de opties van die select | `charge` / `discharge` / `standby` |
+| Laadvermogen, ontlaadvermogen | een `number` (W of kW) | Forceer laadvermogen / ontlaadvermogen |
+| Gemeten vermogen | sensor van de batterij, en het teken | Batterijvermogen, positief bij laden |
+| Schakelaar die eerst aan moet | optioneel | RS485-bedrijfsmodus (eerst inschakelen bij de entiteiten) |
+
+Met een Marstek via `marstek_modbus` staat alles al ingevuld. Elk ander merk kan, zolang er een select en een
+number zijn; vul dan zelf de waarden in. Een merk staat pas in de lijst van geteste batterijen als iemand het een
+week getest heeft.
+
+Wat de integratie doet in `automatisch`:
+
+- **Laden** = schakelaar aan, vermogen zetten, modus op laden. **Loslaten** = modus op de waarde voor loslaten en
+  de schakelaar uit: de batterij gaat terug naar haar eigen werking (bij Marstek: haar eigen modus, bv. nul op de
+  meter). Alles wat de planner geen laden noemt, is loslaten.
+- **Harde grenzen eerst:** nooit laden boven de maximale en nooit ontladen onder de minimale laadtoestand, nooit
+  meer dan het maximale vermogen. Zonder laadtoestand: loslaten.
+- **Rustig:** beginnen, van richting wisselen of meer vermogen hoogstens één keer per kwartier; minder vermogen of
+  stoppen meteen (een piek dreigt).
+- **Failsafe:** volgt de batterij na 30 seconden niet (gemeten minder dan de helft van het bevel), dan loslaten,
+  een Repair, en wachten tot het volgende blok. Ook loslaten bij een fout, bij pauze, bij een herstart of herladen
+  van de integratie, en als de prijzen ontbreken.
+- **Manuele ingreep:** wijzigt iets anders dan SEF de modus of de schakelaar (jijzelf, de app van de batterij, een
+  eigen automatisering), dan stuurt SEF niet tot het volgende blok, zet niets terug en meldt het als Repair.
+  Heb je zelf automatiseringen die de batterij sturen, zet ze dan uit of gebruik `switch.sef_pauze`.
+- **Uit `automatisch`** (naar `proefdraai` of `monitor`) laat SEF de batterij meteen los en raakt ze daarna niet
+  meer aan.
+
+`sensor.sef_beslissing` zegt dan wat er echt gebeurt (*Laadt: goedkoop kwartier*, *Gepauzeerd tot het volgende
+blok*), met de attributen `bevel` en `bevel_w`.
+
+## Stuursensoren: zelf sturen op de beslissingen (sinds 0.27.0)
+
+Wil je niet dat de integratie zelf stuurt (je laadpaal zit in evcc, je warmtepomp heeft een eigen regeling), stuur
+dan zelf op deze entiteiten. Hun `unique_id` wijzigt nooit. Bij twijfel (geen prijs voor het kwartier van nu, SEF
+niet bereikbaar) zijn ze **onbeschikbaar**, nooit een verzonnen aan of uit; het attribuut `reden` zegt waarom.
+De batterijsignalen springen hoogstens één keer per kwartier naar *aan*, naar *uit* meteen.
+
+| Entiteit | Betekenis | Eenheid | Onbeschikbaar als |
+|---|---|---|---|
+| `binary_sensor.sef_gegevens_actueel` | Prijs van nu bekend en SEF bereikbaar. Uit = kies in je automatisering een veilige terugval | aan/uit | nooit |
+| `binary_sensor.sef_negatieve_injectie` | Terugleveren kost nu geld: omvormer begrenzen of verbruik bijschakelen | aan/uit | geen injectieprijs voor nu |
+| `binary_sensor.sef_negatieve_afname` | Afnemen levert nu geld op | aan/uit | geen afnameprijs voor nu |
+| `sensor.sef_vrij_vermogen` | Extra vermogen dat de rest van dit kwartier mag lopen zonder nieuwe maandpiek (stroomgrens van een laadpaal) | W | Peak Guard heeft geen drempel of geen P1-vermogen |
+| `binary_sensor.sef_batterij_laden` | De planner zou nu van het net laden | aan/uit | modus *monitor*, geen prijs voor nu |
+| `sensor.sef_batterij_laadvermogen` | Met welk vermogen (0 = niet laden) | W | idem |
+| `binary_sensor.sef_batterij_vasthouden` | Niet ontladen: het eerste dure blok brengt na verlies meer op dan nu | aan/uit | idem |
+| `sensor.sef_batterij_doel` | Laadtoestand waartoe de planner vóór het eerste dure blok laadt (zon die nog komt, eraf) | % | idem, of geen beslissing met doel |
+
+In *monitor* beslist de planner niet, dus zijn de batterijsignalen onbeschikbaar: kies **proefdraai** als je zelf
+stuurt. Proefdraai raakt de batterij nooit aan.
+
+Voorbeeld: de boiler aan zolang terugleveren geld kost.
+
+```yaml
+automation:
+  - alias: Boiler bij negatieve injectieprijs
+    triggers:
+      - trigger: state
+        entity_id: binary_sensor.sef_negatieve_injectie
+    actions:
+      - action: "switch.turn_{{ 'on' if trigger.to_state.state == 'on' else 'off' }}"
+        target:
+          entity_id: switch.boiler
+```
 
 ## Wat je moet weten
 

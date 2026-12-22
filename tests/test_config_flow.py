@@ -11,6 +11,8 @@ de uploads en het diagnosebestand, tegen een nep-SEF (`SefClient.vraag`). Vraagt
 from __future__ import annotations
 
 from datetime import datetime
+import json
+from pathlib import Path
 from unittest.mock import patch
 
 import aiohttp
@@ -84,6 +86,8 @@ ANTWOORDEN = {
 async def _nep_vraag(self, methode, pad, json=None):
     if self._kop["Authorization"] != "Bearer sef_goed":
         raise sef.SefFout(401, "SLEUTEL_ONGELDIG", "Ongeldige sleutel.")
+    if pad not in ANTWOORDEN:  # zoals een oudere server: een route die (nog) niet bestaat
+        raise sef.SefFout(404, "NIET_GEVONDEN", "Not Found")
     return ANTWOORDEN[pad]
 
 
@@ -231,17 +235,17 @@ async def test_homewizard_staat_al_ingevuld_maar_niet_bij_opnieuw_configureren(r
     from pytest_homeassistant_custom_component.common import MockConfigEntry
     hw = MockConfigEntry(domain="homewizard")
     hw.add_to_hass(hass)
-    p1 = dr.async_get(hass).async_get_or_create(config_entry_id=hw.entry_id, identifiers={("homewizard", "5c2faf10a932")},
-                                                serial_number="5c2faf10a932")
+    p1 = dr.async_get(hass).async_get_or_create(config_entry_id=hw.entry_id, identifiers={("homewizard", "a1b2c3d4e5f6")},
+                                                serial_number="a1b2c3d4e5f6")
     gas = dr.async_get(hass).async_get_or_create(config_entry_id=hw.entry_id, serial_number="gas_meter_7FLO21",
                                                  identifiers={("homewizard", "gas_meter_7FLO21")})
     reg = er.async_get(hass)
     for uid, eid in (("t1", "p1_meter_energy_import_tariff_1"), ("t2", "p1_meter_energy_import_tariff_2")):
-        reg.async_get_or_create("sensor", "homewizard", f"HWE-P1_5c2faf10a932_total_power_import_{uid}_kwh",
+        reg.async_get_or_create("sensor", "homewizard", f"HWE-P1_a1b2c3d4e5f6_total_power_import_{uid}_kwh",
                                 device_id=p1.id, suggested_object_id=eid)
-    reg.async_get_or_create("sensor", "homewizard", "HWE-P1_5c2faf10a932_total_power_export_t1_kwh", device_id=p1.id,
+    reg.async_get_or_create("sensor", "homewizard", "HWE-P1_a1b2c3d4e5f6_total_power_export_t1_kwh", device_id=p1.id,
                             suggested_object_id="p1_meter_energy_export_tariff_1")
-    reg.async_get_or_create("sensor", "homewizard", "HWE-P1_5c2faf10a932_active_power_w", device_id=p1.id,
+    reg.async_get_or_create("sensor", "homewizard", "HWE-P1_a1b2c3d4e5f6_active_power_w", device_id=p1.id,
                             suggested_object_id="p1_meter_power")
     reg.async_get_or_create("sensor", "homewizard", "homewizard_gas_meter_7FLO21", device_id=gas.id,
                             original_device_class="gas", suggested_object_id="gas_meter_gas")
@@ -252,7 +256,7 @@ async def test_homewizard_staat_al_ingevuld_maar_niet_bij_opnieuw_configureren(r
     r = await hass.config_entries.flow.async_init(sef.DOMAIN, context={"source": config_entries.SOURCE_USER})
     assert r["description_placeholders"] == {"sleutels": "https://energieplatform-vlaanderen.be/mijn/api-sleutels"}
     r = await hass.config_entries.flow.async_configure(r["flow_id"], {"url": "https://x", "sleutel": "sef_goed"})
-    assert _suggesties(r) == {"meter": "5c2faf10a932", "afname_1": "sensor.p1_meter_energy_import_tariff_1",
+    assert _suggesties(r) == {"meter": "a1b2c3d4e5f6", "afname_1": "sensor.p1_meter_energy_import_tariff_1",
                               "afname_2": "sensor.p1_meter_energy_import_tariff_2",
                               "injectie_1": "sensor.p1_meter_energy_export_tariff_1",
                               "vermogen": "sensor.p1_meter_power", "gas": "sensor.gas_meter_gas"}
@@ -293,6 +297,7 @@ async def test_diagnose_zonder_geheimen_of_bedragen(recorder_mock, enable_custom
                          "batterij_soc": verborgen, "batterij_capaciteit": 5.12, "batterij_vermogen": 2500},
         "uploads": {"P1-upload": {"laatste_poging": None, "laatste_succes": None, "fout": None}},
         "opvragingen": OPVRAGINGEN,
+        "planner": {"modus": "monitor", "reden": "monitor", "bron_zon": None},
     }
 
     # Een netwerkfout noemt het adres ("Cannot connect to host …"): enkel het soort fout komt erin.
@@ -313,7 +318,13 @@ def _velden(pad: str, interval_s: float) -> dict:
 
 
 OPVRAGINGEN = {"SEF prijs": _velden("/mij/prijs", 900.0), "SEF waakhond": _velden("/mij/waakhond", 3600.0),
-               "SEF voorschot": _velden("/mij/voorschot", 3600.0)}
+               "SEF voorschot": _velden("/mij/voorschot", 3600.0),
+               # Sinds 0.27.0; de nep-SEF kent de route niet (404 = oudere server): leeg, geen fout.
+               "SEF status": {"gelukt": True, "fout": None, "interval_s": 3600.0, "velden": ["punten"],
+                              "kwartieren": 0, "waarschuwingen": []},
+               # Sinds 0.28.0 (ADR-0195), ook 404 bij de nep-SEF: geen investeringen, geen fout.
+               "SEF investeringen": {"gelukt": True, "fout": None, "interval_s": 21600.0, "velden": [],
+                                     "kwartieren": 0, "waarschuwingen": []}}
 
 
 async def test_repair_bij_een_weigering_weg_na_de_volgende_geslaagde_upload(hass):
@@ -552,6 +563,11 @@ async def test_batterijplanner_proefdraai_met_beknopt_logboek(recorder_mock, ena
         assert hass.states.get("select.sef_modus").state == "proefdraai"  # hersteld
         beslissing = hass.states.get("sensor.sef_beslissing")
         assert beslissing.state == "Zelfverbruik: geen prijs"  # 09:45 heeft geen prijs
+        # Sinds 0.27.0 (§4a): zonder prijs van nu onbeschikbaar, nooit een verzonnen aan of uit.
+        assert hass.states.get("binary_sensor.sef_negatieve_injectie").state == "unavailable"
+        assert hass.states.get("binary_sensor.sef_batterij_laden").state == "unavailable"
+        assert hass.states.get("sensor.sef_batterij_laadvermogen").state == "unavailable"
+        assert hass.states.get("binary_sensor.sef_gegevens_actueel").state == "off"
         assert "unit_of_measurement" not in beslissing.attributes and "state_class" not in beslissing.attributes
 
         await op("2026-10-14T10:00:00+00:00")
@@ -560,6 +576,12 @@ async def test_batterijplanner_proefdraai_met_beknopt_logboek(recorder_mock, ena
         beslissing = hass.states.get("sensor.sef_beslissing")
         assert beslissing.state == "Zou laden: goedkoop kwartier"
         assert 1900 < beslissing.attributes["vermogen_w"] < 2100  # piekruimte tot de ondergrens 2,5 kW
+        assert hass.states.get("binary_sensor.sef_batterij_laden").state == "on"
+        assert 1900 < float(hass.states.get("sensor.sef_batterij_laadvermogen").state) < 2100
+        assert hass.states.get("binary_sensor.sef_negatieve_injectie").state == "off"  # 0,04 €/kWh
+        assert hass.states.get("binary_sensor.sef_gegevens_actueel").state == "on"
+        assert hass.states.get("binary_sensor.sef_batterij_vasthouden").state == "on"  # 0,40 straks
+        assert float(hass.states.get("sensor.sef_vrij_vermogen").state) > 0
         gewijzigd = beslissing.last_changed
         assert beslissing.attributes["bron_zon"] == "gisteren"  # geen voorspelling in het Energy-dashboard
         verslag = hass.states.get("sensor.sef_proefdraai")  # 0.22.0: één laadkwartier aan 0,05
@@ -652,3 +674,195 @@ async def test_proefdraaiverslag_gaat_verder_na_een_herstart(hass, freezer):
     assert sensor.native_value == 3
     assert sensor.extra_state_attributes["gemiddelde_laadprijs"] == pytest.approx(0.08)
     assert sensor.extra_state_attributes["gisteren"] == {"laadkwartieren": 5}
+
+
+BATTERIJ = {"batterij_modus": "select.bat_modus", "batterij_waarde_laden": "charge", "batterij_waarde_ontladen": "discharge",
+            "batterij_waarde_los": "standby", "batterij_vermogen_laden": "number.bat_laden",
+            "batterij_terugmelding": "sensor.bat_vermogen", "batterij_schakelaar": "switch.bat_rs485"}
+
+
+async def test_automatisch_stuurt_laat_los_en_volgt_de_terugmelding(recorder_mock, enable_custom_integrations, hass,
+                                                                     nep_sef, freezer):
+    """Sinds 0.23.0: na een herstart eerst loslaten; laden = schakelaar aan, vermogen, modus; volgt de batterij na 30
+    seconden niet, dan loslaten, een Repair en wachten tot het volgende blok; pauze laat los."""
+    from homeassistant.core import State
+    from pytest_homeassistant_custom_component.common import (async_capture_events, async_fire_time_changed,
+                                                              mock_restore_cache)
+
+    async def op(tijd: str) -> None:
+        freezer.move_to(tijd)
+        async_fire_time_changed(hass)
+        await hass.async_block_till_done()
+
+    def bevelen() -> list[tuple]:
+        uit = [(e.data["domain"], e.data["service"], e.data["service_data"].get("option", e.data["service_data"].get("value")))
+               for e in oproepen if e.data["service_data"].get("entity_id", "").startswith(("select.bat", "number.bat", "switch.bat"))]
+        oproepen.clear()
+        return uit
+
+    from homeassistant.setup import async_setup_component
+    for domein in ("number", "switch", "select"):  # hun diensten bestaan ook zonder entiteiten
+        assert await async_setup_component(hass, domein, {})
+    freezer.move_to("2026-10-14T09:58:00+00:00")
+    mock_restore_cache(hass, [State("select.sef_modus", "automatisch")])
+    hass.states.async_set("sensor.p1_afname_1", "100", {"unit_of_measurement": "kWh"})
+    hass.states.async_set("sensor.batterij_soc", "50", {"unit_of_measurement": "%"})
+    hass.states.async_set("number.bat_laden", "0", {"unit_of_measurement": "W", "max": 2500})
+    hass.states.async_set("sensor.bat_vermogen", "0", {"unit_of_measurement": "W"})
+    oproepen = async_capture_events(hass, "call_service")
+    afname = ["0.05", "0.40", "0.30", "0.30"]
+    prijs = ANTWOORDEN["/mij/prijs"] | {"kwartieren": [
+        {"tijdstip": f"2026-10-14T10:{15 * i:02d}:00+00:00", "afname": a, "injectie": "0.04"} for i, a in enumerate(afname)]}
+    with patch.dict(ANTWOORDEN, {"/mij/prijs": prijs}):
+        yaml = {"url": "https://x", "sleutel": "sef_goed", "tarief_1": "dag", "enkelvoudig": False,
+                "afname_1": "sensor.p1_afname_1", "batterij_soc": "sensor.batterij_soc", "batterij_capaciteit": 5,
+                "batterij_vermogen": 2500, **BATTERIJ}
+        await hass.config_entries.flow.async_init(sef.DOMAIN, context={"source": config_entries.SOURCE_IMPORT},
+                                                  data=yaml)
+        await hass.async_block_till_done()
+        assert hass.states.get("select.sef_modus").state == "automatisch"
+        assert "automatisch" in hass.states.get("select.sef_modus").attributes["options"]
+        assert bevelen() == [("select", "select_option", "standby"), ("switch", "turn_off", None)]  # herstart
+
+        await op("2026-10-14T10:00:00+00:00")
+        hass.states.async_set("sensor.p1_afname_1", "100.0083", {"unit_of_measurement": "kWh"})
+        await op("2026-10-14T10:01:00+00:00")
+        b = bevelen()
+        assert [x[:2] for x in b] == [("switch", "turn_on"), ("number", "set_value"), ("select", "select_option")]
+        assert 1000 < b[1][2] <= 2500 and b[2][2] == "charge"
+        assert hass.states.get("sensor.sef_beslissing").state == "Laadt: goedkoop kwartier"
+
+        await op("2026-10-14T10:02:00+00:00")  # 60 s later meldt de batterij nog 0 W
+        assert bevelen() == [("select", "select_option", "standby"), ("switch", "turn_off", None)]
+        assert ir.async_get(hass).async_get_issue(sef.DOMAIN, "sef_sturing_volgt_niet") is not None
+        assert hass.states.get("sensor.sef_beslissing").state == "Gepauzeerd tot het volgende blok"
+        await op("2026-10-14T10:03:00+00:00")
+        assert bevelen() == []  # wacht tot het volgende blok
+
+        await hass.services.async_call("switch", "turn_on", {"entity_id": "switch.sef_pauze"}, blocking=True)
+        assert hass.states.get("switch.sef_pauze").state == "on"
+        await hass.services.async_call("select", "select_option",
+                                       {"entity_id": "select.sef_modus", "option": "proefdraai"}, blocking=True)
+        await hass.async_block_till_done()
+        assert hass.states.get("sensor.sef_beslissing").state.startswith("Zou laden")  # proefdraai stuurt niet
+
+
+async def test_manuele_ingreep_pauzeert_tot_het_volgende_blok(hass):
+    """Sinds 0.23.0: een wijziging van de modus die niet van SEF komt, terwijl SEF stuurt: niet terugzetten, Repair."""
+    from decimal import Decimal
+
+    from homeassistant.core import Context
+
+    from custom_components.sef.sturing import Sturing
+
+    hass.states.async_set("select.bat_modus", "charge")
+    st = Sturing(hass, {**BATTERIJ, "batterij_soc": "sensor.soc", "batterij_vermogen": 2500})
+    st.volg()
+    st.actief, st.bevel = True, ("laden", Decimal(2))
+    eigen = Context()
+    st._eigen.append(eigen.id)
+    hass.states.async_set("select.bat_modus", "charge", {"x": 1}, context=eigen)  # eigen bevel: niets
+    await hass.async_block_till_done()
+    assert st.pauze_blok is None
+    hass.states.async_set("select.bat_modus", "standby")  # iemand anders
+    await hass.async_block_till_done()
+    assert st.pauze_blok == "laden" and st.bevel[0] == "los"
+    assert ir.async_get(hass).async_get_issue(sef.DOMAIN, "sef_manuele_ingreep") is not None
+
+
+async def test_marstek_profiel_vult_planner_en_sturing_voor(recorder_mock, enable_custom_integrations, hass, nep_sef):
+    """Sinds 0.23.0: het profiel uit profielen.json (B6) stelt de planner- en stuurvelden voor; een halve koppeling
+    wordt geweigerd, een lege stap bewaart enkel de proefdraai."""
+    from homeassistant.helpers import device_registry as dr
+    from pytest_homeassistant_custom_component.common import MockConfigEntry
+    mb = MockConfigEntry(domain="marstek_modbus")
+    mb.add_to_hass(hass)
+    toestel = dr.async_get(hass).async_get_or_create(config_entry_id=mb.entry_id, identifiers={("marstek_modbus", "X")})
+    reg = er.async_get(hass)
+    for domein, einde, naam in (("sensor", "battery_soc", "bat_soc"), ("select", "force_mode", "bat_modus"),
+                                ("number", "set_charge_power", "bat_laden"), ("sensor", "battery_power", "bat_w"),
+                                ("switch", "rs485_control_mode", "bat_rs485")):
+        reg.async_get_or_create(domein, "marstek_modbus", f"01M5_{einde}", device_id=toestel.id, suggested_object_id=naam)
+
+    r = await hass.config_entries.flow.async_init(sef.DOMAIN, context={"source": config_entries.SOURCE_USER})
+    r = await hass.config_entries.flow.async_configure(r["flow_id"], {"url": "https://x", "sleutel": "sef_goed"})
+    assert _suggesties(r)["batterij_soc"] == "sensor.bat_soc" and _suggesties(r)["batterij_vermogen"] == 2500
+    r = await hass.config_entries.flow.async_configure(r["flow_id"], {
+        "batterij_soc": "sensor.bat_soc", "batterij_capaciteit": 5.12, "batterij_vermogen": 2500})
+    assert r["step_id"] == "sturing"
+    assert {k: _suggesties(r)[k] for k in ("batterij_modus", "batterij_waarde_laden", "batterij_schakelaar")} == {
+        "batterij_modus": "select.bat_modus", "batterij_waarde_laden": "charge", "batterij_schakelaar": "switch.bat_rs485"}
+    r = await hass.config_entries.flow.async_configure(r["flow_id"], {"batterij_modus": "select.bat_modus"})
+    assert r["errors"] == {"base": "koppeling_onvolledig"}
+    r = await hass.config_entries.flow.async_configure(r["flow_id"], {})
+    assert r["type"] is FlowResultType.CREATE_ENTRY and "batterij_modus" not in r["data"]
+    assert r["data"]["batterij_soc"] == "sensor.bat_soc"
+
+
+async def test_kaarten_staan_in_elke_pagina_met_de_versie_in_de_url(hass):
+    """Sinds 0.25.0: frontend/sef-kaarten.js op /sef_kaarten/, met ?v=<versie> tegen een oude cache."""
+    from unittest.mock import AsyncMock, MagicMock
+
+    hass.http = MagicMock(async_register_static_paths=AsyncMock())
+    with patch("homeassistant.components.frontend.add_extra_js_url") as js:
+        await sef._kaarten(hass)
+    (pad,), _ = hass.http.async_register_static_paths.call_args
+    assert pad[0].url_path == "/sef_kaarten" and pad[0].path.endswith("frontend")
+    versie = json.loads((Path(sef.__file__).parent / "manifest.json").read_text())["version"]
+    assert js.call_args.args[1] == f"/sef_kaarten/sef-kaarten.js?v={versie}"
+
+
+async def test_status_toont_de_eerste_blokkade_als_repair_en_ruimt_op(recorder_mock, enable_custom_integrations,
+                                                                       hass, nep_sef):
+    """Sinds 0.27.0 (SEF ADR-0168): `sensor.sef_status` = de eerste verplichte blokkade, met de link naar de
+    pagina; elke blokkade een Repair; opgelost = Repair weg en "in_orde". Optionele punten blokkeren niet."""
+    from homeassistant.helpers import issue_registry as ir
+    punten = [{"code": "EEN_ELEKTRICITEITSAANSLUITING", "ok": True, "optioneel": False, "pad": "/mijn/upload.php"},
+              {"code": "MEETDATA_RECENT", "ok": False, "optioneel": False, "pad": "/mijn/upload.php"},
+              {"code": "NIEUW_PUNT", "ok": False, "optioneel": False, "pad": "/mijn/nieuw.php"},
+              {"code": "P1_TOESTEMMING", "ok": False, "optioneel": True, "pad": "/mijn/instellingen.php#p1"}]
+    with patch.dict(ANTWOORDEN, {"/mij/homeassistant/status": {"punten": punten}}):
+        await hass.config_entries.flow.async_init(sef.DOMAIN, context={"source": config_entries.SOURCE_IMPORT},
+                                                  data={"sleutel": "sef_goed", "tarief_1": "dag", "enkelvoudig": False})
+        await hass.async_block_till_done()
+        status = hass.states.get("sensor.sef_status")
+        assert status.state == "meetdata_recent"
+        assert status.attributes["stap"].endswith("/mijn/upload.php")
+        assert status.attributes["optioneel_open"] == ["p1_toestemming"]
+        reg = ir.async_get(hass)
+        assert reg.async_get_issue(sef.DOMAIN, "sef_status_meetdata_recent") is not None
+        onbekend = reg.async_get_issue(sef.DOMAIN, "sef_status_onbekend")
+        assert onbekend.translation_placeholders["code"] == "nieuw_punt"
+        assert reg.async_get_issue(sef.DOMAIN, "sef_status_p1_toestemming") is None
+    (entry,) = hass.config_entries.async_entries(sef.DOMAIN)
+    coord = hass.data[sef.DOMAIN][entry.entry_id]["coordinators"]["SEF status"]
+    alles = [p | {"ok": True} for p in punten]
+    with patch.dict(ANTWOORDEN, {"/mij/homeassistant/status": {"punten": alles}}):
+        await coord.async_refresh()
+        await hass.async_block_till_done()
+    assert hass.states.get("sensor.sef_status").state == "in_orde"
+    assert ir.async_get(hass).async_get_issue(sef.DOMAIN, "sef_status_meetdata_recent") is None
+
+
+async def test_terugverdiensensor_per_actieve_investering(recorder_mock, enable_custom_integrations, hass, nep_sef):
+    """Sinds 0.28.0 (SEF ADR-0195): één sensor per soort met een actieve investering; gearchiveerd telt niet."""
+    lijst = {"investeringen": [{"id": "a", "soort": "zonnepanelen", "status": "actief"},
+                               {"id": "b", "soort": "thuisbatterij", "status": "gearchiveerd"}]}
+    detail = {"naam": "Panelen dak", "netto_eur": "9000.00", "in_gebruik_op": "2023-08-01",
+              "opvolging": {"nog_terug_te_verdienen_eur": "4210.55", "terugverdiend_in": "2029-04-01",
+                            "totaal_productie_kwh": "31000.5", "gemeten_maanden": 3}}
+    await hass.config_entries.flow.async_init(sef.DOMAIN, context={"source": config_entries.SOURCE_IMPORT},
+                                              data={"sleutel": "sef_goed", "tarief_1": "dag", "enkelvoudig": False})
+    await hass.async_block_till_done()
+    sensor = "sensor.sef_nog_terug_te_verdienen_zonnepanelen"
+    assert hass.states.get(sensor) is None  # nog geen investering; ze komt er later bij, zonder herladen
+    (entry,) = hass.config_entries.async_entries(sef.DOMAIN)
+    coord = hass.data[sef.DOMAIN][entry.entry_id]["coordinators"]["SEF investeringen"]
+    with patch.dict(ANTWOORDEN, {"/mij/investeringen": lijst, "/mij/investeringen/a": detail}):
+        for _ in range(2):  # de tweede keer geen dubbele sensor
+            await coord.async_refresh()
+            await hass.async_block_till_done()
+    staat = hass.states.get(sensor)
+    assert staat.state == "4210.55"
+    assert staat.attributes["terugverdiend_in"] == "2029-04-01" and staat.attributes["gemeten_maanden"] == 3
+    assert hass.states.get("sensor.sef_nog_terug_te_verdienen_thuisbatterij") is None

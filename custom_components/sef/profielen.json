@@ -1,0 +1,26 @@
+{
+  "_uitleg": "Herkenningsprofielen (B6): per gekende integratie het einde van de unique_id per veld, en vaste waarden. Enkel suggesties in de configuratie; de stuurlogica leest nooit een merk. Een profiel komt er pas bij als iemand het getest heeft.",
+  "batterij": [
+    {
+      "naam": "Marstek Venus (marstek_modbus)",
+      "platform": "marstek_modbus",
+      "velden": {
+        "batterij_soc": "_battery_soc",
+        "batterij_laden": "_total_charging_energy",
+        "batterij_ontladen": "_total_discharging_energy",
+        "batterij_modus": "_force_mode",
+        "batterij_vermogen_laden": "_set_charge_power",
+        "batterij_vermogen_ontladen": "_set_discharge_power",
+        "batterij_terugmelding": "_battery_power",
+        "batterij_schakelaar": "_rs485_control_mode"
+      },
+      "waarden": {
+        "batterij_waarde_laden": "charge",
+        "batterij_waarde_ontladen": "discharge",
+        "batterij_waarde_los": "standby",
+        "batterij_teken": "laden_positief",
+        "batterij_vermogen": 2500
+      }
+    }
+  ]
+}

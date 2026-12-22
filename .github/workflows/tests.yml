@@ -1,0 +1,37 @@
+# Sinds 0.27.0 (plan HA-EMS 1.0): hassfest (manifest, vertalingen, services) en de tests bij elke push.
+# Tests tegen de oudste ondersteunde reeks (2025.1.4) en een recente HA (2026.10.4); de JS van de kaarten met node.
+name: Tests
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  hassfest:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: home-assistant/actions/hassfest@master
+
+  pytest:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - python: "3.12"
+            pakketten: homeassistant==2025.1.4 pytest-homeassistant-custom-component==0.13.205 "pycares<4.5"
+          - python: "3.14"
+            pakketten: pytest-homeassistant-custom-component==0.13.375 habluetooth==7.1.2 bleak==3.0.2 bleak-retry-connector==4.7.1
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - run: pip install ${{ matrix.pakketten }}
+      - run: PYTHONPATH=. pytest tests -q -p no:logging
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - run: node tests/js/test_kaarten.mjs

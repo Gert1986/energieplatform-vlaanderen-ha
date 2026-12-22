@@ -13,9 +13,11 @@ en elk uur het gasverbruik naar SEF. Instellen via de UI
 """
 from __future__ import annotations
 
+import json
 import logging
 import re
 from datetime import datetime, timedelta
+from pathlib import Path
 
 import aiohttp
 import voluptuous as vol
@@ -31,17 +33,20 @@ from homeassistant.helpers.event import async_call_later, async_track_time_chang
 from homeassistant.helpers.typing import ConfigType
 from homeassistant.util import dt as dt_util
 
-from .p1 import (BLOK, KANALEN, KWARTIER, UUR, batterijrijen, gasrijen, in_stukken, kwartiergrens, kwartierrijen,
-                 uurgrens)
+from .p1 import (BLOK, KANALEN, KWARTIER, TERUGBLIK, UUR, batterijrijen, gasrijen, in_stukken, kwartiergrens,
+                 kwartierrijen, pvrijen, uurgrens, verreken_terugval)
 
 _LOGGER = logging.getLogger(__name__)
 DOMAIN = "sef"
-PLATFORMS = ["sensor", "binary_sensor", "select"]  # in die volgorde: de andere lenen wat sensor maakt
+PLATFORMS = ["sensor", "binary_sensor", "select", "switch"]  # in die volgorde: de andere lenen wat sensor maakt
 MAX_DAGEN_TERUG = 10  # zoals SEF en de bewaartermijn van de korte-termijnstatistieken
 STANDAARD_URL = "https://energieplatform-vlaanderen.be"
 METER_PATROON = re.compile(r"[0-9A-Za-z]{4,64}")
 STANDAARD = {"url": STANDAARD_URL, "tarief_1": "dag", "enkelvoudig": False}
-TAKEN = ("sef_p1", "sef_p1_gas", "sef_batterij")  # ook het id van hun Repair
+TAKEN = ("sef_p1", "sef_p1_gas", "sef_batterij", "sef_pv")  # ook het id van hun Repair
+REPAIRS = (*TAKEN, "sef_sturing_volgt_niet", "sef_manuele_ingreep",
+           *(f"sef_status_{c}" for c in ("een_elektriciteitsaansluiting", "meetdata_opgeladen", "meetdata_recent",
+                                         "contract_onbekend", "onbekend")))
 
 CONFIG_SCHEMA = vol.Schema({DOMAIN: vol.Schema({
     vol.Optional("url", default=STANDAARD_URL): cv.url,  # enkel anders voor een test- of tailnet-adres
@@ -60,10 +65,25 @@ CONFIG_SCHEMA = vol.Schema({DOMAIN: vol.Schema({
     vol.Inclusive("batterij_capaciteit", "planner"): vol.All(vol.Coerce(float), vol.Range(min=0.1, max=100)),
     vol.Inclusive("batterij_vermogen", "planner"): vol.All(vol.Coerce(float), vol.Range(min=50, max=25000)),
     vol.Optional("batterij_max_soc"): vol.All(vol.Coerce(float), vol.Range(min=10, max=100)),
+    # Automatisch sturen (sinds 0.23.0, sturing.py): de koppeling met de batterij. Zie sturing.KOPPELING.
+    vol.Optional("batterij_modus"): cv.entity_id,             # select: laden / ontladen / loslaten
+    vol.Optional("batterij_waarde_laden"): cv.string,
+    vol.Optional("batterij_waarde_ontladen"): cv.string,
+    vol.Optional("batterij_waarde_los"): cv.string,
+    vol.Optional("batterij_vermogen_laden"): cv.entity_id,    # number (W of kW)
+    vol.Optional("batterij_vermogen_ontladen"): cv.entity_id,
+    vol.Optional("batterij_terugmelding"): cv.entity_id,      # gemeten vermogen van de batterij (W of kW)
+    vol.Optional("batterij_teken", default="laden_positief"): vol.In(["laden_positief", "laden_negatief"]),
+    vol.Optional("batterij_schakelaar"): cv.entity_id,        # switch die eerst aan moet (Marstek: RS485)
+    vol.Optional("batterij_min_soc"): vol.All(vol.Coerce(float), vol.Range(min=0, max=90)),
+    vol.Optional("ontladen_net", default=False): cv.boolean,  # B11, standaard uit
+    vol.Optional("batterij_slijtage"): vol.All(vol.Coerce(float), vol.Range(min=0, max=1)),  # EUR per kWh
     vol.Optional("gas"): cv.entity_id,           # gastelwerk (m³, total_increasing): upload + gasprijssensor
     # Thuisbatterij (ADR-0066): AC-telwerken van geladen en ontladen energie (kWh of Wh, total_increasing); beide of geen.
     vol.Inclusive("batterij_laden", "batterij"): cv.entity_id,
     vol.Inclusive("batterij_ontladen", "batterij"): cv.entity_id,
+    # Zonnepanelen (ADR-0195, sinds 0.28.0): de AC-productietelwerken van de omvormers (kWh of Wh, total_increasing).
+    vol.Optional("pv_productie"): vol.All(cv.ensure_list, [cv.entity_id]),
 })}, extra=vol.ALLOW_EXTRA)
 
 
@@ -94,11 +114,29 @@ class SefClient:
 
 
 async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
-    """Een `sef:`-blok in de YAML gaat naar de config flow (nieuw of bijwerken)."""
+    """De kaarten (sinds 0.25.0) en een `sef:`-blok in de YAML, dat naar de config flow gaat (nieuw of bijwerken)."""
+    await _kaarten(hass)
     if DOMAIN in config:
         hass.async_create_task(hass.config_entries.flow.async_init(
             DOMAIN, context={"source": SOURCE_IMPORT}, data=dict(config[DOMAIN])))
     return True
+
+
+async def _kaarten(hass: HomeAssistant) -> None:
+    """`frontend/sef-kaarten.js` op `/sef_kaarten/` en in elke pagina van HA, zodat de kaarten in de kaartkiezer
+    staan zonder dat de gebruiker een resource toevoegt. De versie in de URL breekt de cache bij een update.
+    Zonder http of frontend (bv. in tests) niets: de sensoren werken ook zonder kaarten."""
+    if getattr(hass, "http", None) is None:
+        return
+    try:
+        from homeassistant.components.frontend import add_extra_js_url
+        from homeassistant.components.http import StaticPathConfig
+        map_ = Path(__file__).parent
+        versie = json.loads((map_ / "manifest.json").read_text(encoding="utf-8"))["version"]
+        await hass.http.async_register_static_paths([StaticPathConfig("/sef_kaarten", str(map_ / "frontend"), True)])
+        add_extra_js_url(hass, f"/sef_kaarten/sef-kaarten.js?v={versie}")
+    except Exception:  # noqa: BLE001 - een kaart mag de integratie nooit tegenhouden
+        _LOGGER.warning("SEF-kaarten niet geregistreerd", exc_info=True)
 
 
 async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
@@ -112,7 +150,8 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
 
     telwerken = {k: conf[k] for k in KANALEN if k in conf}
     batterij = "batterij_laden" in conf and "batterij_ontladen" in conf
-    if "meter" not in conf or not (telwerken or "gas" in conf or batterij):
+    pv = bool(conf.get("pv_productie"))
+    if "meter" not in conf or not (telwerken or "gas" in conf or batterij or pv):
         _LOGGER.info("SEF: geen meter of telwerken ingesteld, enkel prijs- en waakhondsensoren")
         return True
     if telwerken:
@@ -131,14 +170,23 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
                              lambda: _upload_batterij(hass, client, conf))
         entry.async_on_unload(async_track_time_change(hass, batterijtaak, minute=[4, 19, 34, 49], second=0))
         entry.async_on_unload(async_call_later(hass, 120, batterijtaak))
+    if pv:
+        # Eigen taak en toestemming: zonder PV-toestemming in SEF (403) lopen de andere uploads door.
+        pvtaak = _taak(hass, uploads, "sef_pv", "PV-upload", lambda: _upload_pv(hass, client, conf))
+        entry.async_on_unload(async_track_time_change(hass, pvtaak, minute=[6, 21, 36, 51], second=0))
+        entry.async_on_unload(async_call_later(hass, 150, pvtaak))
     return True
 
 
 async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
-    """Sensoren en Repairs weg; de tijdstriggers stopt `async_on_unload`."""
+    """Eerst de batterij loslaten (sinds 0.23.0), dan sensoren en Repairs weg; de tijdstriggers stopt
+    `async_on_unload`."""
+    planner = hass.data[DOMAIN].get(entry.entry_id, {}).get("planner")
+    if planner is not None and planner.sturing is not None and planner.modus == "automatisch":
+        await planner.sturing.loslaten("integratie herladen")
     if ok := await hass.config_entries.async_unload_platforms(entry, PLATFORMS):
         hass.data[DOMAIN].pop(entry.entry_id)
-        for taak in TAKEN:
+        for taak in REPAIRS:
             ir.async_delete_issue(hass, DOMAIN, taak)
     return ok
 
@@ -238,19 +286,26 @@ async def _venster(client: SefClient, energie: str, stap: timedelta, grens) -> t
 
 
 async def _blokken(hass: HomeAssistant, entiteiten: set[str], vanaf: datetime, tot: datetime,
-                   eenheden: dict | None = None) -> dict:
+                   eenheden: dict | None = None, leeg_mag: bool = False) -> dict:
     """Per entiteit het verbruik per 5-minutenblok (begin -> `change`).
     Een telwerk zonder statistiek telt niet stil als 0: ValueError (Repair in
     HA) als een ander telwerk in hetzelfde venster wel blokken heeft, of als er
     over een uur of meer geen enkel blok is. Een korter leeg venster is gewoon
     de recorder die nog niet bij is. `eenheden`: omrekening door de recorder
-    (bv. `{"energy": "kWh"}` voor een telwerk in Wh)."""
+    (bv. `{"energy": "kWh"}` voor een telwerk in Wh). Een kleine terugval van
+    het telwerk wordt verrekend, met één waarschuwing (`verreken_terugval`). `leeg_mag`: een omvormer die
+    's nachts slaapt heeft urenlang geen blokken; dat is dan geen fout."""
     ruw = await get_instance(hass).async_add_executor_job(
-        statistics_during_period, hass, vanaf, tot, entiteiten, "5minute", eenheden, {"change"})
+        statistics_during_period, hass, vanaf - TERUGBLIK, tot, entiteiten, "5minute", eenheden, {"change"})
     blokken = {e: {dt_util.utc_from_timestamp(r["start"]): r["change"] for r in ruw.get(e, [])
                    if r.get("change") is not None} for e in entiteiten}
+    for e in blokken:
+        blokken[e], terugvallen = verreken_terugval(blokken[e], vanaf)
+        for t, grootte in terugvallen:
+            _LOGGER.warning("%s zakte met %.3f rond %s: verrekend met de volgende kwartieren, de upload loopt door",
+                            e, grootte, f"{dt_util.as_local(t):%d/%m %H:%M}")
     leeg = sorted(e for e, b in blokken.items() if not b)
-    if leeg and (len(leeg) < len(blokken) or tot - vanaf >= UUR):
+    if leeg and not leeg_mag and (len(leeg) < len(blokken) or tot - vanaf >= UUR):
         raise ValueError(
             f"geen 5-minutenstatistieken voor {', '.join(leeg)} sinds {dt_util.as_local(vanaf):%d/%m %H:%M}. "
             "Bestaat die entiteit en is het een telwerk (kWh of m³, state_class total_increasing)? "
@@ -328,3 +383,24 @@ async def _upload_batterij(hass: HomeAssistant, client: SefClient, conf: dict) -
         uitslag = await client.vraag("POST", f"/mij/aansluitingen/{aansluiting['id']}/meetwaarden",
                                      json={"meter": conf["meter"], "metingen": stuk})
         _LOGGER.debug("SEF batterij-upload: %s", {k: uitslag.get(k) for k in ("status", "batterij")})
+
+
+async def _upload_pv(hass: HomeAssistant, client: SefClient, conf: dict) -> None:
+    """De productie van de zonnepanelen per kwartier (ADR-0195), som van alle omvormers, in eigen aanvragen.
+    Gaat verder na het laatste productiekwartier in SEF (`laatste_pvmeting`), anders hoogstens 10 dagen terug.
+    Oudere historiek komt uit de omvormer zelf (`extra/sma_historiek.py`), niet uit HA."""
+    aansluiting = await _aansluiting(client, "elektriciteit")
+    nu = dt_util.utcnow()
+    oudste = kwartiergrens(nu - timedelta(days=MAX_DAGEN_TERUG)) + 2 * KWARTIER
+    laatste = aansluiting.get("laatste_pvmeting")
+    vanaf = max(oudste, dt_util.parse_datetime(laatste) + KWARTIER) if laatste else oudste
+    tot = kwartiergrens(nu)
+    if vanaf >= tot:
+        return
+    entiteiten = list(dict.fromkeys(conf["pv_productie"]))
+    blokken = await _blokken(hass, set(entiteiten), vanaf, tot, eenheden={"energy": "kWh"}, leeg_mag=True)
+    rijen = pvrijen(blokken, vanaf=vanaf, tot=tot)
+    for stuk in in_stukken(rijen):
+        uitslag = await client.vraag("POST", f"/mij/aansluitingen/{aansluiting['id']}/meetwaarden",
+                                     json={"meter": conf["meter"], "metingen": stuk})
+        _LOGGER.debug("SEF PV-upload: %s", {k: uitslag.get(k) for k in ("status", "pv")})

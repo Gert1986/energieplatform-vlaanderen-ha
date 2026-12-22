@@ -25,6 +25,7 @@
           "gas": "Gastelwerk (m³)",
           "batterij_laden": "Batterij: geladen energie (kWh)",
           "batterij_ontladen": "Batterij: ontladen energie (kWh)",
+          "pv_productie": "Zonnepanelen: productietelwerken van de omvormers (kWh)",
           "batterij_soc": "Planner: laadtoestand batterij (%)",
           "batterij_capaciteit": "Planner: bruikbare capaciteit",
           "batterij_vermogen": "Planner: maximaal laadvermogen",
@@ -38,6 +39,24 @@
           "url": "Adres van SEF",
           "sleutel": "Nieuwe API-sleutel (leeg = huidige houden)"
         }
+      },
+      "sturing": {
+        "title": "SEF: batterij automatisch sturen (optioneel)",
+        "description": "Laat alles leeg om de planner enkel in proefdraai te gebruiken. Met een Marstek (marstek_modbus) staat alles al ingevuld; schakel daar dan de entiteit RS485-bedrijfsmodus in. Automatisch sturen zet je daarna zelf aan met SEF modus → automatisch. Bij een fout, een pauze of het herladen van de integratie laat SEF de batterij altijd los: modus op de waarde voor loslaten en de schakelaar uit.",
+        "data": {
+          "batterij_modus": "Modus van de batterij (select)",
+          "batterij_waarde_laden": "Waarde voor laden",
+          "batterij_waarde_ontladen": "Waarde voor ontladen (enkel voor ontladen naar het net)",
+          "batterij_waarde_los": "Waarde voor loslaten (standby)",
+          "batterij_vermogen_laden": "Laadvermogen (number)",
+          "batterij_vermogen_ontladen": "Ontlaadvermogen (number, optioneel)",
+          "batterij_terugmelding": "Gemeten vermogen van de batterij",
+          "batterij_teken": "Teken van het gemeten vermogen",
+          "batterij_schakelaar": "Schakelaar die eerst aan moet (optioneel)",
+          "batterij_min_soc": "Nooit ontladen onder (standaard 15 %)",
+          "ontladen_net": "Ontladen naar het net toestaan (gevorderd)",
+          "batterij_slijtage": "Slijtage per kWh (standaard 0,05 EUR)"
+        }
       }
     },
     "error": {
@@ -47,7 +66,9 @@
       "meter_ongeldig": "Enkel letters en cijfers, 4 tot 64 tekens.",
       "meter_nodig": "Met telwerken is een meter-ID nodig.",
       "batterij_paar": "Geef beide batterijtelwerken op (geladen en ontladen), of geen van beide.",
-      "planner_drie": "Voor de batterijplanner: geef laadtoestand, capaciteit en laadvermogen alle drie op, of geen."
+      "planner_drie": "Voor de batterijplanner: geef laadtoestand, capaciteit en laadvermogen alle drie op, of geen.",
+      "koppeling_onvolledig": "Geef modus, waarde voor laden, waarde voor loslaten, laadvermogen en gemeten vermogen alle vijf op, of geen.",
+      "ontladen_waarde_nodig": "Ontladen naar het net vraagt een waarde voor ontladen."
     },
     "abort": {
       "already_configured": "SEF is al ingesteld.",
@@ -60,6 +81,12 @@
       "options": {
         "dag": "dag (Belgische afspraak)",
         "nacht": "nacht"
+      }
+    },
+    "batterij_teken": {
+      "options": {
+        "laden_positief": "positief bij laden",
+        "laden_negatief": "negatief bij laden"
       }
     }
   },
@@ -75,6 +102,53 @@
     "stilgevallen": {
       "title": "{naam} ligt stil sinds {sinds}",
       "description": "De {naam} lukt al meer dan een dag niet: SEF of het netwerk is niet bereikbaar. Je metingen staan veilig in Home Assistant, maar na 10 dagen kan de integratie ze niet meer aanvullen; je hebt nog {dagen} dagen.\n\nDoe dit: kijk of Home Assistant internet heeft en of energieplatform-vlaanderen.be opent. Deze melding verdwijnt vanzelf zodra een upload lukt."
+    },
+    "sturing_volgt_niet": {
+      "title": "De batterij volgt de sturing niet",
+      "description": "SEF vroeg {bevel}, maar de batterij meldde na 30 seconden {gemeten}. SEF heeft de batterij losgelaten en probeert het opnieuw bij het volgende blok.\n\nDoe dit: kijk of de batterij verbonden is en of de schakelaar (bij Marstek: RS485-bedrijfsmodus) ingeschakeld is. Deze melding verdwijnt zodra de batterij een bevel volgt."
+    },
+    "sturing_fout": {
+      "title": "Sturen van de batterij mislukt",
+      "description": "Een bevel aan de batterij gaf de fout {fout}. SEF heeft de batterij losgelaten en probeert het opnieuw bij het volgende blok. Zie het logboek voor details."
+    },
+    "manuele_ingreep": {
+      "title": "Sturing gepauzeerd: batterij manueel gewijzigd",
+      "description": "{entiteit} werd gewijzigd door iets anders dan SEF (jijzelf, een automatisering of de app van de batterij). SEF stuurt niet tot het volgende blok en zet niets terug. Wil je langer zelf sturen, zet dan SEF pauze aan of SEF modus op proefdraai."
+    },
+    "status_een_elektriciteitsaansluiting": {
+      "title": "Eén elektriciteitsaansluiting nodig",
+      "description": "Je dossier op het Energieplatform heeft geen of meer dan één elektriciteitsaansluiting; de integratie werkt met precies één. Laad een Fluvius-export van je elektriciteit op: {url}"
+    },
+    "status_meetdata_opgeladen": {
+      "title": "Laad je Fluvius-meetdata op",
+      "description": "Home Assistant vult aan vanaf je laatste Fluvius-meting; zonder meetdata weet het niet waar te beginnen. Laad je export op: {url}"
+    },
+    "status_meetdata_recent": {
+      "title": "Je laatste meting is ouder dan 10 dagen",
+      "description": "Home Assistant bewaart zijn kortetermijnstatistiek maar 10 dagen en kan dat gat niet meer vullen. Laad een nieuwe Fluvius-export op: {url}"
+    },
+    "status_contract_onbekend": {
+      "title": "Duid je huidige contract aan",
+      "description": "Zonder huidig contract kan SEF je kWh-prijs niet berekenen, dus blijven de prijssensoren leeg. Duid het aan: {url}"
+    },
+    "status_onbekend": {
+      "title": "SEF meldt iets dat deze versie nog niet kent",
+      "description": "Code van SEF: `{code}`. Werk de integratie bij, of bekijk wat er ontbreekt op {url}"
+    }
+  },
+  "entity": {
+    "sensor": {
+      "status": {
+        "state": {
+          "in_orde": "Alles in orde",
+          "een_elektriciteitsaansluiting": "Doe dit: één elektriciteitsaansluiting in je dossier",
+          "meetdata_opgeladen": "Doe dit: laad je Fluvius-meetdata op",
+          "meetdata_recent": "Doe dit: laad een nieuwe Fluvius-export op",
+          "contract_onbekend": "Doe dit: duid je huidige contract aan",
+          "onbekend": "Doe dit: zie de melding",
+          "sef_onbereikbaar": "SEF niet bereikbaar"
+        }
+      }
     }
   }
 }

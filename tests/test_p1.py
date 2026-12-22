@@ -11,12 +11,13 @@ from __future__ import annotations
 
 import sys
 from datetime import datetime, timedelta, timezone
+from decimal import Decimal
 from pathlib import Path
 
 import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "custom_components" / "sef"))
-from p1 import BLOK, KWARTIER, batterijrijen, in_stukken, kwartiergrens, kwartierrijen  # noqa: E402
+from p1 import BLOK, KWARTIER, batterijrijen, in_stukken, kwartiergrens, kwartierrijen, pvrijen  # noqa: E402
 
 T0 = datetime(2026, 10, 6, 8, 0, tzinfo=timezone.utc)
 
@@ -80,6 +81,27 @@ def test_stukken_splitsen_geen_kwartier():
         in_stukken(rijen, grootte=999)
 
 
+# --- terugval van een telwerk (0.27.1) ---------------------------------------
+
+def test_kleine_terugval_gaat_van_de_volgende_blokken_af():
+    from p1 import verreken_terugval
+    blokken = {T0 + i * BLOK: w for i, w in enumerate([0.1, -0.5, 0.2, 0.4, 0.1])}
+    uit, nieuw = verreken_terugval(blokken, T0)
+    assert list(uit.values()) == [0.1, 0.0, 0.0, 0.1, 0.1]
+    assert nieuw == [(T0 + BLOK, Decimal("0.5"))]
+    # Een latere upload leest de terugval mee als terugblik: zelfde waarden, geen tweede waarschuwing.
+    later = T0 + 3 * BLOK
+    assert verreken_terugval(blokken, later) == ({t: w for t, w in uit.items() if t >= later}, [])
+
+
+def test_grote_terugval_blijft_staan_en_stopt():
+    from p1 import verreken_terugval
+    uit, nieuw = verreken_terugval({T0: 0.1, T0 + BLOK: -10.001, T0 + 2 * BLOK: 0.1}, T0)
+    assert list(uit.values()) == [0.1, -10.001, 0.1] and nieuw == []
+    with pytest.raises(ValueError, match="teruggezet"):
+        batterijrijen({"ontladen": uit}, vanaf=T0, tot=T0 + KWARTIER)
+
+
 # --- gas (ADR-0064) ---------------------------------------------------------
 
 def test_gas_twaalf_blokken_per_uur_in_m3():
@@ -129,3 +151,36 @@ def test_kwartier_nu_kiest_het_lopende_kwartier_halfopen():
     assert kwartier_nu(k, datetime(2026, 11, 13, 9, 45, tzinfo=timezone.utc))["spot_eur_mwh"] == "95.5"  # = 10:45 CET
     assert kwartier_nu(k, datetime(2026, 11, 13, 11, 0, tzinfo=cet)) is None  # einde is exclusief
     assert kwartier_nu([], datetime(2026, 11, 13, tzinfo=cet)) is None
+
+
+def test_pv_som_van_omvormers_per_kwartier():
+    a = {T0 + i * BLOK: 0.1 for i in range(9)}
+    b = {T0 + i * BLOK: 0.05 for i in range(9)}
+    rijen = pvrijen({"a": a, "b": b}, vanaf=T0, tot=T0 + 3 * KWARTIER)
+    assert [(r["tijdstip"], r["kwh"]) for r in rijen] == [((T0 + i * KWARTIER).isoformat(), "0.450000") for i in range(3)]
+    assert rijen[0]["richting"] == "pv_productie"
+    # Een vierde kwartier zonder blokken (nog niet gecompileerd) valt weg, nooit 0.
+    assert len(pvrijen({"a": a, "b": b}, vanaf=T0, tot=T0 + 4 * KWARTIER)) == 3
+
+
+def test_pv_nachtgat_tussen_blokken_is_nul_en_slapende_omvormer_wacht():
+    a = {T0: 0.0, T0 + 9 * BLOK: 0.0}  # sliep twee kwartieren, telwerk bleef staan
+    assert [r["kwh"] for r in pvrijen({"a": a}, vanaf=T0, tot=T0 + 3 * KWARTIER)] == ["0.000000", "0.000000", "0.000000"]
+    assert pvrijen({"a": a, "b": {}}, vanaf=T0, tot=T0 + 3 * KWARTIER) == []  # één omvormer zonder blokken
+
+
+def test_pv_onmogelijk_of_negatief_stopt():
+    with pytest.raises(ValueError):
+        pvrijen({"a": {T0 + i * BLOK: 5000.0 for i in range(6)}}, vanaf=T0, tot=T0 + 2 * KWARTIER)
+    with pytest.raises(ValueError):
+        pvrijen({"a": {T0 + i * BLOK: -0.1 for i in range(6)}}, vanaf=T0, tot=T0 + 2 * KWARTIER)
+
+
+def test_pv_verbinding_weg_tijdens_productie_is_onbekend_ook_de_inhaal():
+    """Daguitval: de inhaal in het eerste blok erna zou het kwartier boven de grens van SEF duwen (422 die de
+    upload dagen blokkeert). Die kwartieren vallen weg; wat ervoor en erna volledig is, gaat wel."""
+    a = {T0 + i * BLOK: 0.1 for i in range(3)}          # 08:00-08:15 produceert
+    a[T0 + 9 * BLOK] = 2.0                               # 08:15-08:45 weg, inhaal om 08:45
+    a.update({T0 + i * BLOK: 0.1 for i in range(10, 15)})  # 08:50-09:15
+    rijen = pvrijen({"a": a}, vanaf=T0, tot=T0 + 5 * KWARTIER)
+    assert [r["tijdstip"][11:16] for r in rijen] == ["08:00", "09:00"]

@@ -12,7 +12,7 @@ van SEF.
 """
 from __future__ import annotations
 
-from datetime import datetime, timedelta
+from datetime import date, datetime, timedelta
 from decimal import Decimal
 
 KWARTIER = timedelta(minutes=15)
@@ -77,3 +77,20 @@ def goedkoopste_venster(kwartieren: list[dict], nu: datetime, aantal: int) -> di
     geraamd = {datetime.fromisoformat(k["tijdstip"]) for k in kwartieren if k.get("raming")}
     return {"begin": h[i][0], "einde": h[i][0] + aantal * KWARTIER, "gemiddelde": som / aantal,
             "raming": any(t in geraamd for t, _ in h[i:i + aantal])}
+
+
+def nordpool(kwartieren: list[dict], richting: str, vandaag: date, tz) -> dict:
+    """Sinds 0.26.0 (B9): `raw_today` en `raw_tomorrow` zoals de Nord Pool-integratie ze geeft (lijst van `start`,
+    `end`, `value` in EUR/kWh, per kwartier), zodat EMHASS, evcc en Predbat onze prijs lezen zonder template. Met
+    `raming: true` voorbij de maandgrens (ADR-0150). Een kwartier zonder prijs ontbreekt; morgen is leeg vóór de
+    publicatie (nooit een verzonnen nul)."""
+    uit: dict[str, list[dict]] = {"raw_today": [], "raw_tomorrow": []}
+    for k in kwartieren:
+        if k.get(richting) is None:
+            continue
+        start = datetime.fromisoformat(k["tijdstip"]).astimezone(tz)
+        sleutel = {vandaag: "raw_today", vandaag + timedelta(days=1): "raw_tomorrow"}.get(start.date())
+        if sleutel:
+            uit[sleutel].append({"start": start.isoformat(), "end": (start + KWARTIER).isoformat(),
+                                 "value": float(k[richting]), "raming": bool(k.get("raming"))})
+    return uit

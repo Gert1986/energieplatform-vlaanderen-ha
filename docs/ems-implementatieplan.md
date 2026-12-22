@@ -13,7 +13,18 @@ volgt na de beslissing over ADR-0001.
 | 0.19.0 | Peak Guard (lokaal, enkel signalen) | nee | nee |
 | 0.20.0 | Batterijplanner in proefdraai (`select.sef_modus`, `sensor.sef_beslissing`) | nee | nee |
 | 0.21.0 | `raming` voorbij de maandgrens (S1), eigen piekdoel `piek_doel` | SEF ADR-0150 | nee |
-| daarna | `automatisch` en `switch.sef_pauze`: sturing van de batterij, na de proefdraai op zonnige dagen | open (eerst opvolger SEF ADR-0066 §8) | nee |
+| 0.22.0 | Ochtend- en avondpiek, eigen laadvermogen terug bij de piekruimte, PV-voorspelling (`bron_zon`), `sensor.sef_proefdraai`, Repair `stilgevallen` | SEF ADR-0163 | nee |
+| 0.23.0 | `automatisch`, `switch.sef_pauze`, generieke koppeling (Marstek-profiel als data), failsafe, manuele ingreep, ontladen naar het net (B11, uit), Elia-zonvoorspelling als terugval (B13) | SEF ADR-0167 (route `/mij/zonvoorspelling`) | nee |
+| 0.25.0 | Vier SEF-kaarten (prijsbalk, piekmeter, batterij, maandkost), licht en donker, deelbeeld zonder bedragen; optioneel thema `extra/thema-energieplatform.yaml` (plan 0.25) | — | nee |
+| 0.26.0 | `raw_today`/`raw_tomorrow` op de prijssensoren, voorbeelden voor evcc, EMHASS en Predbat (plan 0.26) | — | nee |
+| 0.27.0 | `sensor.sef_status` + Repair per blokkade (plan 0.24, B7) en de stuursensoren van §4a (vrij vermogen, negatieve prijs, batterij laden/laadvermogen/vasthouden/doel, gegevens actueel). Versienummers stijgen in bouwvolgorde, dus wijken ze vanaf hier af van de plannummers | SEF ADR-0168 (route `/mij/homeassistant/status`) | nee |
+| 0.27.1 | Een kleine terugval van een telwerk (tot 10 kWh of m³) wordt verrekend in plaats van de upload te blokkeren | — | nee |
+| 0.28.0 | Zonnepanelen: productie-upload `pv_productie` (som van de omvormers), `sensor.sef_nog_terug_te_verdienen_<soort>`, historiek uit SMA-omvormers met `extra/sma_historiek.py` | SEF ADR-0195 (migratie 0121) | nee |
+| daarna | zie het volledige plan in de SEF-docs: `docs/program/plan-ha-ems.md` (0.24 tot 1.0) | | |
+
+**Stand (2026-12-22):** 0.23.0 tot 0.28.0 samen uitgebracht als v0.28.0; de tussenversies zijn nooit apart uitgebracht.
+*Automatisch* sturen is experimenteel: de proefdraai van veertien dagen en de test van de failsafe op echte hardware
+lopen nog. Tests groen op HA 2025.1.4 en 2026.10.4.
 
 ## Beslispunten (met voorstel)
 

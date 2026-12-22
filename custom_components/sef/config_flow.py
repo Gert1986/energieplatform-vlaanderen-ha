@@ -16,6 +16,9 @@ in de YAML, niet in de UI.
 """
 from __future__ import annotations
 
+import json
+from pathlib import Path
+
 import aiohttp
 import voluptuous as vol
 
@@ -27,6 +30,7 @@ from homeassistant.helpers import selector
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 
 from . import DOMAIN, METER_PATROON, STANDAARD_URL, SefClient, SefFout
+from .sturing import KOPPELING
 
 _TELWERK = selector.EntitySelector(selector.EntitySelectorConfig(domain="sensor"))
 # Ingevulde waarden gaan als suggestie mee (`add_suggested_values_to_schema`), niet als `default`: een default
@@ -46,6 +50,8 @@ _METER = vol.Schema({
     vol.Optional("gas"): _TELWERK,
     vol.Optional("batterij_laden"): _TELWERK,      # ADR-0066: beide of geen
     vol.Optional("batterij_ontladen"): _TELWERK,
+    # Zonnepanelen (ADR-0195, sinds 0.28.0): de productietelwerken van alle omvormers.
+    vol.Optional("pv_productie"): selector.EntitySelector(selector.EntitySelectorConfig(domain="sensor", multiple=True)),
     # Batterijplanner (proefdraai): alle drie of geen; maximale laadtoestand optioneel (standaard 100 %).
     vol.Optional("batterij_soc"): _TELWERK,
     vol.Optional("batterij_capaciteit"): selector.NumberSelector(selector.NumberSelectorConfig(
@@ -55,6 +61,46 @@ _METER = vol.Schema({
     vol.Optional("batterij_max_soc"): selector.NumberSelector(selector.NumberSelectorConfig(
         min=10, max=100, step=1, unit_of_measurement="%", mode=selector.NumberSelectorMode.BOX)),
 })
+
+# Automatisch sturen (sinds 0.23.0): de koppeling met de batterij, alles optioneel; zie sturing.KOPPELING.
+_ENTITEIT = {d: selector.EntitySelector(selector.EntitySelectorConfig(domain=d)) for d in ("select", "number", "switch")}
+_STURING = vol.Schema({
+    vol.Optional("batterij_modus"): _ENTITEIT["select"],
+    vol.Optional("batterij_waarde_laden"): str,
+    vol.Optional("batterij_waarde_ontladen"): str,
+    vol.Optional("batterij_waarde_los"): str,
+    vol.Optional("batterij_vermogen_laden"): _ENTITEIT["number"],
+    vol.Optional("batterij_vermogen_ontladen"): _ENTITEIT["number"],
+    vol.Optional("batterij_terugmelding"): _TELWERK,
+    vol.Optional("batterij_teken", default="laden_positief"): selector.SelectSelector(
+        selector.SelectSelectorConfig(options=["laden_positief", "laden_negatief"], translation_key="batterij_teken")),
+    vol.Optional("batterij_schakelaar"): _ENTITEIT["switch"],
+    vol.Optional("batterij_min_soc"): selector.NumberSelector(selector.NumberSelectorConfig(
+        min=0, max=90, step=1, unit_of_measurement="%", mode=selector.NumberSelectorMode.BOX)),
+    vol.Optional("ontladen_net", default=False): bool,
+    vol.Optional("batterij_slijtage"): selector.NumberSelector(selector.NumberSelectorConfig(
+        min=0, max=1, step=0.01, unit_of_measurement="EUR/kWh", mode=selector.NumberSelectorMode.BOX)),
+})
+PROFIELEN = json.loads((Path(__file__).parent / "profielen.json").read_text(encoding="utf-8"))
+
+
+def profiel(hass: HomeAssistant, soort: str) -> dict:
+    """Suggesties uit het eerste profiel van `soort` (profielen.json, B6) waarvan de integratie in HA zit: per veld
+    de entiteit waarvan de unique_id op het patroon eindigt (van hetzelfde apparaat), plus de vaste waarden. Ook
+    uitgeschakelde entiteiten (bij Marstek staat RS485 standaard uit): de gebruiker moet ze dan inschakelen."""
+    entiteiten = list(er.async_get(hass).entities.values())
+    for p in PROFIELEN.get(soort, []):
+        eigen = [e for e in entiteiten if e.platform == p["platform"]]
+        if not eigen:
+            continue
+        uit: dict = {}
+        toestel = None
+        for veld, einde in p["velden"].items():
+            e = next((e for e in eigen if e.unique_id.endswith(einde) and toestel in (None, e.device_id)), None)
+            if e is not None:
+                uit[veld], toestel = e.entity_id, e.device_id
+        return uit | p.get("waarden", {}) if uit else {}
+    return {}
 
 
 # HomeWizard P1: einde van de unique_id -> veld (zelfde sleutels als de HomeWizard-integratie gebruikt).
@@ -121,7 +167,7 @@ class SefConfigFlow(ConfigFlow, domain=DOMAIN):
         if user_input is not None:
             meter = user_input.get("meter", "").strip()
             telwerken = [k for k in ("afname_1", "afname_2", "injectie_1", "injectie_2", "gas", "batterij_laden",
-                                     "batterij_ontladen") if user_input.get(k)]
+                                     "batterij_ontladen", "pv_productie") if user_input.get(k)]
             if meter and not METER_PATROON.fullmatch(meter):
                 fouten["meter"] = "meter_ongeldig"
             elif telwerken and not meter:
@@ -132,19 +178,44 @@ class SefConfigFlow(ConfigFlow, domain=DOMAIN):
                 fouten["base"] = "planner_drie"
             else:
                 # Opnieuw opgebouwd uit adres, sleutel en dit formulier: een leeggemaakt telwerk verdwijnt.
-                data = {**self._data, **{k: v for k, v in user_input.items() if v not in ("", None)}}
+                data = {**self._data, **{k: v for k, v in user_input.items() if v not in ("", None, [])}}
                 if meter:
                     data["meter"] = meter
-                if self.source == SOURCE_RECONFIGURE:
-                    return self.async_update_reload_and_abort(self._get_reconfigure_entry(), data=data)
-                return self.async_create_entry(title="SEF", data=data)
+                if data.get("batterij_soc"):
+                    self._data = data
+                    return await self.async_step_sturing()
+                return self._bewaar(data)
         if user_input is None and self.source == SOURCE_RECONFIGURE:
             user_input = dict(self._get_reconfigure_entry().data)
         elif user_input is None:
             # Enkel bij de eerste ingave: bij opnieuw configureren is een leeg veld een bewuste verwijdering.
-            user_input = _homewizard(self.hass)
+            user_input = _homewizard(self.hass) | {k: v for k, v in profiel(self.hass, "batterij").items()
+                                                   if k in _METER.schema}
         return self.async_show_form(step_id="meter", errors=fouten,
                                     data_schema=self.add_suggested_values_to_schema(_METER, user_input or {}))
+
+    async def async_step_sturing(self, user_input: dict | None = None) -> ConfigFlowResult:
+        """Sinds 0.23.0: de koppeling om de batterij automatisch te sturen. Alles leeg = enkel proefdraai."""
+        fouten: dict[str, str] = {}
+        if user_input is not None:
+            ingevuld = {k for k in KOPPELING if user_input.get(k)}
+            if ingevuld and ingevuld != set(KOPPELING):
+                fouten["base"] = "koppeling_onvolledig"
+            elif user_input.get("ontladen_net") and not user_input.get("batterij_waarde_ontladen"):
+                fouten["batterij_waarde_ontladen"] = "ontladen_waarde_nodig"
+            else:
+                basis = {k: v for k, v in self._data.items() if k not in _STURING.schema}
+                return self._bewaar(basis | {k: v for k, v in user_input.items() if v not in ("", None)})
+        if user_input is None:
+            vorige = dict(self._get_reconfigure_entry().data) if self.source == SOURCE_RECONFIGURE else {}
+            user_input = vorige if any(k in vorige for k in KOPPELING) else profiel(self.hass, "batterij")
+        return self.async_show_form(step_id="sturing", errors=fouten,
+                                    data_schema=self.add_suggested_values_to_schema(_STURING, user_input or {}))
+
+    def _bewaar(self, data: dict) -> ConfigFlowResult:
+        if self.source == SOURCE_RECONFIGURE:
+            return self.async_update_reload_and_abort(self._get_reconfigure_entry(), data=data)
+        return self.async_create_entry(title="SEF", data=data)
 
     async def async_step_reconfigure(self, user_input: dict | None = None) -> ConfigFlowResult:
         """Adres, sleutel en daarna de meterstap opnieuw, met de huidige waarden ingevuld. Een lege sleutel

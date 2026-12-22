@@ -25,6 +25,7 @@
           "gas": "Gas meter (m³)",
           "batterij_laden": "Battery: energy charged (kWh)",
           "batterij_ontladen": "Battery: energy discharged (kWh)",
+          "pv_productie": "Solar panels: inverter yield counters (kWh)",
           "batterij_soc": "Planner: battery state of charge (%)",
           "batterij_capaciteit": "Planner: usable capacity",
           "batterij_vermogen": "Planner: maximum charging power",
@@ -38,6 +39,24 @@
           "url": "SEF address",
           "sleutel": "New API key (empty = keep current)"
         }
+      },
+      "sturing": {
+        "title": "SEF: control the battery automatically (optional)",
+        "description": "Leave everything empty to use the planner in dry run only. With a Marstek (marstek_modbus) everything is filled in; enable the RS485 control mode entity there. Turn on automatic control yourself afterwards with SEF modus → automatisch. On an error, a pause or a reload of the integration SEF always releases the battery: mode to the release value and the switch off.",
+        "data": {
+          "batterij_modus": "Battery mode (select)",
+          "batterij_waarde_laden": "Value for charging",
+          "batterij_waarde_ontladen": "Value for discharging (only for discharging to the grid)",
+          "batterij_waarde_los": "Value for release (standby)",
+          "batterij_vermogen_laden": "Charge power (number)",
+          "batterij_vermogen_ontladen": "Discharge power (number, optional)",
+          "batterij_terugmelding": "Measured battery power",
+          "batterij_teken": "Sign of the measured power",
+          "batterij_schakelaar": "Switch that must be on first (optional)",
+          "batterij_min_soc": "Never discharge below (default 15 %)",
+          "ontladen_net": "Allow discharging to the grid (advanced)",
+          "batterij_slijtage": "Wear per kWh (default 0.05 EUR)"
+        }
       }
     },
     "error": {
@@ -47,7 +66,9 @@
       "meter_ongeldig": "Letters and digits only, 4 to 64 characters.",
       "meter_nodig": "A meter ID is required with meters.",
       "batterij_paar": "Enter both battery counters (charged and discharged), or neither.",
-      "planner_drie": "For the battery planner: enter state of charge, capacity and charging power, all three or none."
+      "planner_drie": "For the battery planner: enter state of charge, capacity and charging power, all three or none.",
+      "koppeling_onvolledig": "Give mode, charge value, release value, charge power and measured power, all five or none.",
+      "ontladen_waarde_nodig": "Discharging to the grid needs a value for discharging."
     },
     "abort": {
       "already_configured": "SEF is already configured.",
@@ -60,6 +81,12 @@
       "options": {
         "dag": "day (Belgian convention)",
         "nacht": "night"
+      }
+    },
+    "batterij_teken": {
+      "options": {
+        "laden_positief": "positive when charging",
+        "laden_negatief": "negative when charging"
       }
     }
   },
@@ -75,6 +102,53 @@
     "stilgevallen": {
       "title": "{naam} stalled since {sinds}",
       "description": "The {naam} has failed for more than a day: SEF or the network cannot be reached. Your readings are safe in Home Assistant, but after 10 days the integration can no longer fill the gap; you have {dagen} days left.\n\nDo this: check that Home Assistant has internet access and that energieplatform-vlaanderen.be opens. This issue disappears by itself once an upload succeeds."
+    },
+    "sturing_volgt_niet": {
+      "title": "The battery does not follow the control",
+      "description": "SEF asked {bevel}, but after 30 seconds the battery reported {gemeten}. SEF released the battery and tries again at the next block.\n\nDo this: check that the battery is connected and that the switch (Marstek: RS485 control mode) is enabled. This message disappears as soon as the battery follows a command."
+    },
+    "sturing_fout": {
+      "title": "Controlling the battery failed",
+      "description": "A command to the battery gave the error {fout}. SEF released the battery and tries again at the next block. See the log for details."
+    },
+    "manuele_ingreep": {
+      "title": "Control paused: battery changed manually",
+      "description": "{entiteit} was changed by something other than SEF (you, an automation or the battery's app). SEF does not control until the next block and restores nothing. To control it yourself for longer, turn on SEF pauze or set SEF modus to proefdraai."
+    },
+    "status_een_elektriciteitsaansluiting": {
+      "title": "One electricity connection needed",
+      "description": "Your file on the Energieplatform has no or more than one electricity connection; the integration works with exactly one. Upload a Fluvius export of your electricity: {url}"
+    },
+    "status_meetdata_opgeladen": {
+      "title": "Upload your Fluvius metering data",
+      "description": "Home Assistant fills in from your last Fluvius reading; without metering data it does not know where to start. Upload your export: {url}"
+    },
+    "status_meetdata_recent": {
+      "title": "Your last reading is older than 10 days",
+      "description": "Home Assistant keeps its short-term statistics for only 10 days and can no longer fill that gap. Upload a new Fluvius export: {url}"
+    },
+    "status_contract_onbekend": {
+      "title": "Select your current contract",
+      "description": "Without a current contract SEF cannot calculate your kWh price, so the price sensors stay empty. Select it: {url}"
+    },
+    "status_onbekend": {
+      "title": "SEF reports something this version does not know yet",
+      "description": "Code from SEF: `{code}`. Update the integration, or see what is missing at {url}"
+    }
+  },
+  "entity": {
+    "sensor": {
+      "status": {
+        "state": {
+          "in_orde": "All good",
+          "een_elektriciteitsaansluiting": "To do: one electricity connection in your file",
+          "meetdata_opgeladen": "To do: upload your Fluvius metering data",
+          "meetdata_recent": "To do: upload a new Fluvius export",
+          "contract_onbekend": "To do: select your current contract",
+          "onbekend": "To do: see the repair",
+          "sef_onbereikbaar": "SEF unreachable"
+        }
+      }
     }
   }
 }

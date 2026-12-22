@@ -136,3 +136,18 @@ def test_raming_voorbij_de_maandgrens_loopt_over_middernacht_en_staat_bij_het_ve
     assert goedkoopste_venster(vandaag, laat - timedelta(hours=1), 4)["raming"] is False
     # Een oudere server zonder het veld: nooit een raming.
     assert goedkoopste_venster(_dag("2026-11-20"), datetime.fromisoformat(_dag("2026-11-20")[0]["tijdstip"]), 4)["raming"] is False
+
+
+def test_nordpool_formaat_vandaag_en_morgen():
+    """B9: raw_today/raw_tomorrow per kwartier (start, end, value), raming erbij, geen nul voor een ontbrekende prijs."""
+    from datetime import date
+    from zoneinfo import ZoneInfo
+
+    from custom_components.sef.prijs import nordpool
+    kw = [{"tijdstip": "2026-12-05T23:30:00+01:00", "afname": "0.2"},
+          {"tijdstip": "2026-12-06T00:00:00+01:00", "afname": "0.3", "raming": True},
+          {"tijdstip": "2026-12-06T00:15:00+01:00", "afname": None}]
+    uit = nordpool(kw, "afname", date(2026, 12, 5), ZoneInfo("Europe/Brussels"))
+    assert uit["raw_today"] == [{"start": "2026-12-05T23:30:00+01:00", "end": "2026-12-05T23:45:00+01:00",
+                                 "value": 0.2, "raming": False}]
+    assert [(r["value"], r["raming"]) for r in uit["raw_tomorrow"]] == [(0.3, True)]

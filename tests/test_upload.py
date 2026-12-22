@@ -63,7 +63,7 @@ TELWERKEN = {"afname_1": "sensor.t1", "injectie_1": "sensor.e1"}
 def test_upload_sluit_aan_en_stopt_bij_het_laatste_volledige_kwartier(statistiek):
     client = NepClient("2026-10-06T07:45:00+00:00")
     asyncio.run(sef._upload(None, client, CONF, TELWERKEN))
-    assert statistiek["start"] == datetime(2026, 10, 6, 8, 0, tzinfo=timezone.utc)
+    assert statistiek["start"] == datetime(2026, 10, 5, 8, 0, tzinfo=timezone.utc)  # een dag terugblik
     assert statistiek["eind"] == datetime(2026, 10, 6, 8, 45, tzinfo=timezone.utc)
     assert (statistiek["periode"], statistiek["soorten"]) == ("5minute", {"change"})
     ((pad, body),) = client.posts
@@ -220,7 +220,7 @@ def test_batterij_gaat_verder_na_sef_in_kwh_en_eigen_aanvraag(statistiek, monkey
     gevraagd = _batterijrecorder(monkeypatch, datetime(2026, 10, 6, 8, 0, tzinfo=timezone.utc), 9)
     client = NepBatterij("2026-10-06T07:45:00+00:00")
     asyncio.run(sef._upload_batterij(None, client, BATTERIJ))
-    assert gevraagd["start"] == datetime(2026, 10, 6, 8, 0, tzinfo=timezone.utc)
+    assert gevraagd["start"] == datetime(2026, 10, 5, 8, 0, tzinfo=timezone.utc)  # een dag terugblik
     assert gevraagd["eenheden"] == {"energy": "kWh"}  # een telwerk in Wh rekent de recorder om
     ((pad, body),) = client.posts
     assert pad == "/mij/aansluitingen/7/meetwaarden"
@@ -237,9 +237,45 @@ def test_batterij_eerste_keer_vanaf_het_eerste_volledige_kwartier_nooit_valse_nu
     gevraagd = _batterijrecorder(monkeypatch, datetime(2026, 10, 6, 8, 5, tzinfo=timezone.utc), 8)
     client = NepBatterij(None)
     asyncio.run(sef._upload_batterij(None, client, BATTERIJ))
-    assert gevraagd["start"] == datetime(2026, 9, 26, 9, 15, tzinfo=timezone.utc)  # 08:45 - 10 d + 2 kwartieren
+    assert gevraagd["start"] == datetime(2026, 9, 25, 9, 15, tzinfo=timezone.utc)  # 08:45 - 10 d + 2 kwartieren - 1 d
     ((_, body),) = client.posts
     assert [m["tijdstip"][11:16] for m in body["metingen"]][::2] == ["08:15", "08:30"]
+
+
+def test_batterij_terugval_blokkeert_niet_en_telt_niet_dubbel(statistiek, monkeypatch):
+    """Het ontlaadtelwerk zakt om 08:05 met 1 kWh en springt om 08:20 terug: de upload loopt door, ook als elk
+    kwartier apart vertrekt, en waarschuwt één keer."""
+    class Recorder:
+        async def async_add_executor_job(self, functie, hass, start, eind, ids, periode, eenheden, soorten):
+            begin = datetime(2026, 10, 6, 8, 0, tzinfo=timezone.utc)
+            uit = [0.1, -1.0, 0.0, 0.0, 1.2, 0.1, 0.1, 0.1, 0.1]
+            rijen = [{"start": (begin + timedelta(minutes=5 * i)).timestamp(), "change": w} for i, w in enumerate(uit)]
+            rijen = [r for r in rijen if start.timestamp() <= r["start"] < eind.timestamp()]
+            return {"sensor.b_in": [{**r, "change": 0.0} for r in rijen], "sensor.b_uit": rijen}
+
+    monkeypatch.setattr(sef, "get_instance", lambda hass: Recorder())
+    meldingen = []  # geen caplog: CI draait met -p no:logging
+    monkeypatch.setattr(sef._LOGGER, "warning", lambda tekst, *args: meldingen.append(tekst % args))
+    verwacht = {"08:00": "0.100000", "08:15": "0.300000", "08:30": "0.300000"}
+
+    def ontladen(client):
+        return {m["tijdstip"][11:16]: m["kwh"] for _, body in client.posts for m in body["metingen"]
+                if m["richting"] == "batterij_ontladen"}
+
+    ineens = NepBatterij("2026-10-06T07:45:00+00:00")
+    asyncio.run(sef._upload_batterij(None, ineens, BATTERIJ))
+    assert ontladen(ineens) == verwacht
+    assert len(meldingen) == 1 and "sensor.b_uit zakte met 1.000" in meldingen[0]
+
+    meldingen.clear()
+    per_kwartier = {}
+    for minuut, laatste in ((17, "07:45"), (32, "08:00"), (47, "08:15")):
+        monkeypatch.setattr(sef.dt_util, "utcnow", lambda m=minuut: NU.replace(minute=m))
+        client = NepBatterij(f"2026-10-06T{laatste}:00+00:00")
+        asyncio.run(sef._upload_batterij(None, client, BATTERIJ))
+        per_kwartier.update(ontladen(client))
+    assert per_kwartier == verwacht
+    assert sum("zakte met" in m for m in meldingen) == 1
 
 
 def test_batterij_al_bij_of_geen_statistiek(statistiek, monkeypatch):
@@ -256,3 +292,33 @@ def test_configuratieschema_batterij_beide_of_geen():
     assert sef.CONFIG_SCHEMA({"sef": {**basis, "batterij_laden": "sensor.a", "batterij_ontladen": "sensor.b"}})
     with pytest.raises(Exception):
         sef.CONFIG_SCHEMA({"sef": {**basis, "batterij_laden": "sensor.a"}})
+
+
+PV = {**CONF, "pv_productie": ["sensor.sma_1", "sensor.sma_2"]}
+
+
+class NepPv(NepClient):
+    """SEF met een elektriciteitsaansluiting en een laatste productiekwartier (ADR-0195)."""
+
+    async def vraag(self, methode, pad, json=None):
+        if methode == "GET":
+            return {"aansluitingen": [{"id": 7, "energie": "elektriciteit", "laatste_meting": self.laatste,
+                                       "laatste_pvmeting": "2026-10-06T07:45:00+00:00"}]}
+        return await super().vraag(methode, pad, json)
+
+
+def test_pv_som_van_omvormers_eigen_aanvraag_en_nacht_geen_repair(statistiek, monkeypatch):
+    begin = datetime(2026, 10, 6, 8, 0, tzinfo=timezone.utc)
+    rijen = [{"start": (begin + timedelta(minutes=5 * i)).timestamp(), "change": 0.1} for i in range(6)]
+    _recorder(monkeypatch, {"sensor.sma_1": rijen, "sensor.sma_2": rijen})
+    client = NepPv("2026-10-06T07:45:00+00:00")
+    asyncio.run(sef._upload_pv(None, client, PV))
+    ((pad, body),) = client.posts
+    assert pad == "/mij/aansluitingen/7/meetwaarden"
+    assert [(m["tijdstip"][11:16], m["richting"], m["kwh"]) for m in body["metingen"]] == [
+        ("08:00", "pv_productie", "0.600000"), ("08:15", "pv_productie", "0.600000")]
+    # 's Nachts: geen enkel blok over uren is geen fout (omvormers slapen), gewoon niets sturen.
+    _recorder(monkeypatch, {})
+    nacht = NepPv("2026-10-06T07:45:00+00:00")
+    asyncio.run(sef._upload_pv(None, nacht, PV))
+    assert nacht.posts == []

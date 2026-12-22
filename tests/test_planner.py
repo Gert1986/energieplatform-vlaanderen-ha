@@ -127,3 +127,27 @@ def test_zon_na_de_ochtendpiek_vult_de_batterij_niet_voor_de_ochtend():
     zon, _ = zonruimte(uren, avond, D(10), D(10))
     b = beslis(prijzen, avond, **STANDAARD, zon=zon)
     assert (b["actie"], b["zon_kwh"]) == ("laden", D(0))
+
+
+def test_ontladen_naar_het_net_enkel_als_de_injectie_meer_opbrengt():
+    """B11: standaard uit; aan enkel als injectie x 0,85 - slijtage boven de duurste afname tot de laadkans ligt."""
+    kw = [{"tijdstip": (BEGIN + i * timedelta(minutes=15)).isoformat(), "afname": a, "injectie": j}
+          for i, (a, j) in enumerate([("0.30", "0.60"), ("0.35", "0.10"), ("0.10", "0.02"), ("0.30", "0.05")])]
+    nu = BEGIN + timedelta(minutes=1)
+    assert beslis(kw, nu, **STANDAARD)["actie"] != "ontladen"  # optie uit
+    b = beslis(kw, nu, **STANDAARD, ontladen_net=True)
+    assert (b["actie"], b["reden"]) == ("ontladen", "injectie duur")  # 0,60 x 0,85 - 0,05 = 0,46 > 0,35
+    assert beslis(kw, nu, **(STANDAARD | {"soc_pct": D("15")}), ontladen_net=True)["actie"] != "ontladen"
+    assert beslis(kw, nu, **STANDAARD, ontladen_net=True, slijtage=D("0.20"))["actie"] != "ontladen"
+
+
+def test_zon_uit_de_elia_voorspelling_geschaald_op_gisteren():
+    """B13: zonder eigen voorspelling het overschot van gisteren x verwachte factor tot `tot` / gemeten factor gisteren."""
+    from custom_components.sef.planner import zonruimte
+    nu = datetime.fromisoformat("2026-12-05T10:00:00+01:00")
+    elia = [{"tijdstip": "2026-12-04T12:00:00+01:00", "factor": "0.5"}, {"tijdstip": "2026-12-04T13:00:00+01:00", "factor": "0.5"},
+            {"tijdstip": "2026-12-05T11:00:00+01:00", "factor": "0.25"}, {"tijdstip": "2026-12-05T18:00:00+01:00", "factor": "0.25"}]
+    zon, bron = zonruimte(None, nu, D("8"), D("10"), elia)
+    assert bron == "elia" and zon(datetime.fromisoformat("2026-12-05T17:00:00+01:00")) == D("2")  # 8 x 0,25 / 1
+    assert zonruimte(None, nu, D("8"), D("10"), [])[1] == "gisteren"
+    assert zonruimte({"2026-12-05T11:00:00+01:00": 1000}, nu, D("8"), D("10"), elia)[1] == "voorspelling"  # eigen eerst
