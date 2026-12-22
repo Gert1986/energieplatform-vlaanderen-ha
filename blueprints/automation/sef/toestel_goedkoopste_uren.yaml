@@ -1,0 +1,61 @@
+blueprint:
+  name: "SEF: toestel starten op de goedkoopste uren"
+  description: >
+    Elke dag op het gekozen tijdstip zoekt Home Assistant de goedkoopste uren in je eigen contractprijzen en zet het
+    toestel dan aan. Werkt met elk contract (vast, dag/nacht of dynamisch). Zet het toestel zelf klaar, bv. een
+    vaatwasser die start zodra hij stroom krijgt. Vraagt Energieplatform Vlaanderen 0.29.0 of nieuwer.
+  domain: automation
+  source_url: https://github.com/Gert1986/energieplatform-vlaanderen-ha/blob/main/blueprints/automation/sef/toestel_goedkoopste_uren.yaml
+  homeassistant:
+    min_version: "2025.1.0"
+  input:
+    zoektijd:
+      name: Zoeken om
+      description: Bij een dynamisch contract zijn de prijzen van morgen er vanaf ongeveer 13 uur.
+      default: "21:00:00"
+      selector:
+        time:
+    duur:
+      name: Hoe lang duurt het programma?
+      default: {hours: 2, minutes: 0, seconds: 0}
+      selector:
+        duration:
+    klaar_om:
+      name: Ten laatste klaar om
+      default: "07:00:00"
+      selector:
+        time:
+    voorwaarde:
+      name: Extra voorwaarde (optioneel)
+      description: Bv. enkel als het toestel klaarstaat.
+      default: []
+      selector:
+        condition:
+    starten:
+      name: Wat moet er starten?
+      selector:
+        action:
+    achteraf:
+      name: Wat moet er gebeuren als de tijd om is? (optioneel)
+      default: []
+      selector:
+        action:
+mode: single
+triggers:
+  - trigger: time
+    at: !input zoektijd
+conditions: !input voorwaarde
+actions:
+  - action: sef.goedkoopste_blok
+    data:
+      duur: !input duur
+      klaar_om: !input klaar_om
+    response_variable: blok
+  - if: "{{ not blok.gevonden }}"
+    then:
+      - stop: "Geen goedkoopste uren gevonden: {{ blok.reden }}"
+        error: true
+  - delay: "{{ [((blok.begin | as_datetime) - now()).total_seconds(), 0] | max | int }}"
+  - sequence: !input starten
+  - delay: !input duur
+  - sequence: !input achteraf

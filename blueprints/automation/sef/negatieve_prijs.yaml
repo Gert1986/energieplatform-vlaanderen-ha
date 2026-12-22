@@ -1,0 +1,45 @@
+blueprint:
+  name: "SEF: iets doen als terugleveren geld kost"
+  description: >
+    Voert acties uit zolang de prijs voor teruglevering negatief is, bv. de boiler aan of de omvormer begrensd, en andere
+    acties zodra dat voorbij is. Vraagt Energieplatform Vlaanderen 0.28.0 of nieuwer.
+  domain: automation
+  source_url: https://github.com/Gert1986/energieplatform-vlaanderen-ha/blob/main/blueprints/automation/sef/negatieve_prijs.yaml
+  homeassistant:
+    min_version: "2025.1.0"
+  input:
+    signaal:
+      name: Signaal
+      default: binary_sensor.sef_negatieve_injectie
+      selector:
+        entity:
+          filter:
+            - integration: sef
+              domain: binary_sensor
+    begin:
+      name: Als het begint
+      selector:
+        action:
+    einde:
+      name: Als het voorbij is
+      description: Loopt ook als het signaal onbeschikbaar wordt, zodat een toestel niet blijft aanstaan.
+      default: []
+      selector:
+        action:
+mode: queued
+max: 5
+triggers:
+  - trigger: state
+    entity_id: !input signaal
+    to: "on"
+    id: begin
+  - trigger: state
+    entity_id: !input signaal
+    from: "on"
+    id: einde
+actions:
+  - if:
+      - condition: trigger
+        id: begin
+    then: !input begin
+    else: !input einde

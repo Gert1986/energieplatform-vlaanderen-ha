@@ -33,6 +33,7 @@ from homeassistant.helpers.event import async_call_later, async_track_time_chang
 from homeassistant.helpers.typing import ConfigType
 from homeassistant.util import dt as dt_util
 
+from .acties import registreer
 from .p1 import (BLOK, KANALEN, KWARTIER, TERUGBLIK, UUR, batterijrijen, gasrijen, in_stukken, kwartiergrens,
                  kwartierrijen, pvrijen, uurgrens, verreken_terugval)
 
@@ -84,6 +85,7 @@ CONFIG_SCHEMA = vol.Schema({DOMAIN: vol.Schema({
     vol.Inclusive("batterij_ontladen", "batterij"): cv.entity_id,
     # Zonnepanelen (ADR-0195, sinds 0.28.0): de AC-productietelwerken van de omvormers (kWh of Wh, total_increasing).
     vol.Optional("pv_productie"): vol.All(cv.ensure_list, [cv.entity_id]),
+    vol.Optional("toestellen"): vol.All(cv.ensure_list, [cv.entity_id]),  # kost per toestel (sinds 0.29.0), lokaal
 })}, extra=vol.ALLOW_EXTRA)
 
 
@@ -114,8 +116,9 @@ class SefClient:
 
 
 async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
-    """De kaarten (sinds 0.25.0) en een `sef:`-blok in de YAML, dat naar de config flow gaat (nieuw of bijwerken)."""
+    """De kaarten (sinds 0.25.0), de actie `sef.goedkoopste_blok` (sinds 0.29.0) en een `sef:`-blok in de YAML, dat naar de config flow gaat (nieuw of bijwerken)."""
     await _kaarten(hass)
+    registreer(hass)
     if DOMAIN in config:
         hass.async_create_task(hass.config_entries.flow.async_init(
             DOMAIN, context={"source": SOURCE_IMPORT}, data=dict(config[DOMAIN])))

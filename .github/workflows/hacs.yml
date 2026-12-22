@@ -1,5 +1,5 @@
 # HACS-validatie: kan HACS deze repo als aangepaste repository (type Integratie) inladen?
-# `brands` overgeslagen: enkel nodig voor de standaard HACS-winkel (logo in home-assistant/brands).
+# Zonder uitzonderingen sinds 0.29.0: het logo zit in `custom_components/sef/brand/`.
 name: HACS
 
 on:
@@ -14,4 +14,3 @@ jobs:
       - uses: hacs/action@main
         with:
           category: integration
-          ignore: brands

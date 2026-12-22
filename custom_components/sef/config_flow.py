@@ -52,6 +52,9 @@ _METER = vol.Schema({
     vol.Optional("batterij_ontladen"): _TELWERK,
     # Zonnepanelen (ADR-0195, sinds 0.28.0): de productietelwerken van alle omvormers.
     vol.Optional("pv_productie"): selector.EntitySelector(selector.EntitySelectorConfig(domain="sensor", multiple=True)),
+    # Kost per toestel (sinds 0.29.0): kWh-telwerken van stekkers en toestellen; blijft lokaal, vraagt geen P1-meter.
+    vol.Optional("toestellen"): selector.EntitySelector(selector.EntitySelectorConfig(
+        domain="sensor", device_class="energy", multiple=True)),
     # Batterijplanner (proefdraai): alle drie of geen; maximale laadtoestand optioneel (standaard 100 %).
     vol.Optional("batterij_soc"): _TELWERK,
     vol.Optional("batterij_capaciteit"): selector.NumberSelector(selector.NumberSelectorConfig(

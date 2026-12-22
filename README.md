@@ -7,9 +7,9 @@ van de rekenkern van het platform.
 
 **Documentatie en uitleg:** <https://energieplatform-vlaanderen.be/homeassistant.php> ·
 **Je account en sleutel:** <https://energieplatform-vlaanderen.be/mijn/homeassistant.php> ·
-**Installeren:** via HACS (aangepaste repository, zie [Installeren](#installeren)), of rechtstreeks:
+**Installeren:** via de Marketplace van Home Assistant of HACS (zie [Installeren](#installeren)), rechtstreeks:
 
-[![Openen in Home Assistant](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=Gert1986&repository=energieplatform-vlaanderen-ha&category=integration)
+[![Openen in Home Assistant](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=Gert1986&repository=energieplatform-vlaanderen-ha&category=integration)
 
 Doet vier dingen:
 
@@ -174,16 +174,18 @@ Download en uitleg ook op https://energieplatform-vlaanderen.be/homeassistant.ph
 
 ## Installeren
 
-1. **Met HACS:** de knop *Openen in Home Assistant* hierboven (ook op de website, na het aanmaken van je
-   sleutel) vraagt eenmalig het adres van je Home Assistant en opent daar HACS met deze repository al
-   ingevuld: *Downloaden*, herstart Home Assistant en ga verder bij punt 2. Met de hand:
-   *HACS → ⋮ (drie puntjes) → Aangepaste repositories*, plak
-   `https://github.com/Gert1986/energieplatform-vlaanderen-ha`, kies type *Integratie* en voeg toe. Zoek
-   daarna *Energieplatform Vlaanderen* in HACS, download en herstart Home Assistant. Een nieuwe versie
-   verschijnt dan vanzelf als update in HACS.
-   **Zonder HACS:** kopieer de map `custom_components/sef/` naar `/config/custom_components/sef/` (bv. met de
-   add-on *Samba share* of *Studio Code Server*), of pak de zip van
-   <https://energieplatform-vlaanderen.be/homeassistant.php> daar uit. Herstart Home Assistant.
+1. **Met één klik:** de knop *Openen in Home Assistant* hierboven (ook op de website, na het aanmaken van je
+   sleutel) vraagt eenmalig het adres van je Home Assistant en opent daar deze repository: *Downloaden*.
+   - **Home Assistant 2026.11 of nieuwer:** HACS zit ingebouwd als **Marketplace**. Voor een repository die nog niet in
+     de catalogus staat, vraagt ze een GitHub-aanmelding. Met de hand: *Marketplace → Add from link*, plak
+     `https://github.com/Gert1986/energieplatform-vlaanderen-ha`.
+   - **Ouder, met HACS:** *HACS → ⋮ (drie puntjes) → Aangepaste repositories*, plak dezelfde link, kies type
+     *Integratie*, zoek daarna *Energieplatform Vlaanderen* en download.
+   - **Zonder Marketplace of HACS:** kopieer de map `custom_components/sef/` naar `/config/custom_components/sef/`
+     (bv. met de add-on *Samba share* of *Studio Code Server*), of pak de zip van
+     <https://energieplatform-vlaanderen.be/homeassistant> daar uit.
+
+   Vraagt Home Assistant een herstart, doe die dan eerst.
 2. *Instellingen → Apparaten en diensten → Integratie toevoegen → Energieplatform Vlaanderen*. Eerst het adres (laat staan) en je
    Home Assistant-sleutel; SEF controleert hem meteen. Daarna optioneel de P1-meter (punten 3 en 4): laat
    alles leeg voor enkel de prijs- en waakhondsensoren. Later de meter, telwerken of sleutel wijzigen (sinds
@@ -192,7 +194,7 @@ Download en uitleg ook op https://energieplatform-vlaanderen.be/homeassistant.ph
    nooit: SEF weigert een ander ID (dat verschijnt dan als Repair). Komt je ingave uit de YAML, pas dan de
    YAML aan.
    Rechtstreeks: [![Integratie toevoegen](https://my.home-assistant.io/badges/config_flow_start.svg)](https://my.home-assistant.io/redirect/config_flow_start/?domain=sef)
-   (werkt pas na de herstart uit punt 1).
+   (werkt pas na punt 1).
 3. Met een HomeWizard P1-meter (sinds 0.21.0) staan het meter-ID en de telwerken al ingevuld, ook
    netvermogen en gas als die er zijn: nakijken volstaat. Anders zelf zoeken in
    *Instellingen → Ontwikkelhulpmiddelen → Statussen*, zoek op `energy_import_tariff` en `energy_export_tariff`. Het zijn kWh-tellers (`state_class: total_increasing`).
@@ -250,10 +252,13 @@ elk uur opgevraagd). P1- en batterijtoestemming zijn optioneel: die staan in `op
 
 ## Updates
 
-Een nieuwe versie verschijnt in HACS als update. Wat je daarbij mag verwachten:
+Een nieuwe versie verschijnt onder *Instellingen → Updates* (en in de Marketplace of HACS) en vraagt een herstart. Wat je
+daarbij mag verwachten:
 
 - **Entity-ID's blijven.** Geen enkele bestaande sensor krijgt een andere `unique_id`, dus je dashboards,
   automatiseringen en het Energy-dashboard blijven werken. Een naam of ID die je zelf wijzigde, blijft.
+- **Dat wordt getest.** Bij elke wijziging draait een test met de ingave van v0.21.1 en v0.28.0: elke entiteit van
+  toen moet nog bestaan, met dezelfde ID, eenheid, keuzes en attributen (sinds 0.29.0, `tests/test_contract.py`).
 - **Nieuwe sensoren komen er enkel bij.** Wat er was, verdwijnt niet zonder vermelding in de release notes.
 - **In elke taal dezelfde ID's.** De namen liggen vast in de integratie en hangen niet af van de taal van je
   Home Assistant: ook in een Engelse of Franse installatie heet het `sensor.sef_afnameprijs`.
@@ -325,6 +330,61 @@ Een kortere of langere cyclus: `sensor.sef_goedkoopste_1u` of `_4u`. Zet je `vaa
 het blok al begonnen is, dan is het tijdstip voorbij en wacht de vaatwasser op het volgende blok (misschien
 morgen). Na een herstart van Home Assistant midden in een blok toont de sensor het volgende blok.
 
+## Blueprints: automatiseringen zonder YAML (sinds 0.29.0)
+
+Klik op *Importeren*, kies je toestel en klaar. Ze sturen enkel wat jij kiest.
+
+| Blueprint | Wat ze doet | |
+|---|---|---|
+| Toestel in de goedkoopste uren | Zoekt elke dag het goedkoopste blok voor jouw duur, klaar vóór jouw uur, en start dan het toestel | [![Blueprint importeren](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2FGert1986%2Fenergieplatform-vlaanderen-ha%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Fsef%2Ftoestel_goedkoopste_uren.yaml) |
+| Toestel uit bij een dreigende piek | Zet een schakelaar uit als `binary_sensor.sef_piekrisico` aangaat, en daarna weer aan (hoogstens een uur later) | [![Blueprint importeren](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2FGert1986%2Fenergieplatform-vlaanderen-ha%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Fsef%2Fpiek_toestel_uit.yaml) |
+| Negatieve injectieprijs | Doet iets zolang terugleveren geld kost, en iets anders als dat voorbij is | [![Blueprint importeren](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2FGert1986%2Fenergieplatform-vlaanderen-ha%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Fsef%2Fnegatieve_prijs.yaml) |
+
+Een herstart van Home Assistant breekt een lopende automatisering af: het toestel wordt dan niet meer gestart, of niet
+meer uitgezet of teruggezet. Gebruik ze niet voor toestellen waarbij dat kwaad kan.
+
+## De goedkoopste uren zoeken: actie `sef.goedkoopste_blok` (sinds 0.29.0)
+
+Voor een andere duur dan 1, 2 of 4 uur, of met een uur waarop het klaar moet zijn. De actie rekent lokaal op de prijzen
+die er al zijn en geeft een antwoord terug; ze schakelt niets.
+
+```yaml
+- action: sef.goedkoopste_blok
+  data:
+    duur: "02:30:00"          # naar boven afgerond op een kwartier, hoogstens 24 uur
+    klaar_om: "07:00:00"      # optioneel: de eerstvolgende keer 7 uur
+    vanaf: "22:00:00"         # optioneel: niet vroeger beginnen
+    aaneengesloten: true      # false = de goedkoopste losse kwartieren (wagen, boiler): zie `blokken`
+    verbruik_kwh: 1.2         # optioneel: geeft ook `kost_eur`
+  response_variable: blok
+```
+
+Het antwoord: `gevonden`, `begin`, `einde`, `blokken`, `gemiddelde_prijs` (EUR/kWh), `prijs_bij_begin_venster` (wat het
+kost als je niet wacht), `raming`, `prijzen_tot` (tot wanneer de prijzen gekend zijn) en `volledig` (waar = de prijzen
+zijn gekend tot `klaar_om`, er komt dus niets beters meer). Niets gevonden: `gevonden: false` met `reden`
+`prijzen_onbekend` of `venster_te_kort`.
+
+## Kost per toestel (sinds 0.29.0)
+
+Heb je een slimme stekker of toestel met een kWh-teller? Kies die bij *⋮ → Opnieuw configureren* onder *Kost per
+toestel*, of in de YAML:
+
+```yaml
+sef:
+  # ...
+  toestellen:
+    - sensor.vaatwasser_energie
+```
+
+Per teller komt er een sensor bij, bv. `sensor.sef_kost_vaatwasser_energie`: wat het toestel **deze maand** kostte aan je
+eigen contractprijs van elk moment, met `vandaag_eur`, `gisteren_eur`, `vorige_maand_eur`, de kWh en je gemiddelde prijs als
+attributen. Alles blijft in je Home Assistant. Goed om te weten:
+
+- Het rekent alsof alle stroom van het net komt. Eigen zonnestroom, de vaste vergoeding en het capaciteitstarief zitten er
+  niet in: met zonnepanelen is de echte kost lager.
+- Stond Home Assistant uit of meldt een stekker zelden, dan telt alles sinds de vorige stand aan de prijs van nu.
+- Kies een teller in Wh, kWh of MWh, geen vermogen (W). Hernoem je de teller, dan begint er een nieuwe sensor.
+
 ## Energy-dashboard
 
 *Instellingen → Dashboards → Energie*, bij elk telwerk "Gebruik een entiteit met de huidige prijs":
@@ -384,6 +444,9 @@ laat die dan aan deze tools.
 
 > **Proefversie.** Deze voorbeelden volgen de documentatie van elk project, maar zijn nog niet bij een gebruiker
 > gedraaid. Werkt er een bij jou (of niet), meld het dan in een issue; dan zetten we het hier op *getest*.
+
+**EV Smart Charging** (laadpaal in de goedkoopste uren): kies `sensor.sef_afnameprijs` als prijssensor. Die integratie
+leest `raw_today` en `raw_tomorrow` met `start` en `value`, en dat formaat geven wij; samen gedraaid is het nog niet.
 
 **EMHASS** (`rest_command` in `configuration.yaml`; de lijst begint bij het lopende kwartier, zet in EMHASS
 `optimization_time_step: 15`):

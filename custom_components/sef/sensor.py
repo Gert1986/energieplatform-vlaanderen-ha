@@ -44,11 +44,11 @@ from homeassistant.components.recorder import get_instance
 from homeassistant.components.recorder.statistics import statistics_during_period
 from homeassistant.components.sensor import SensorDeviceClass, SensorEntity, SensorStateClass
 from homeassistant.config_entries import ConfigEntry
-from homeassistant.core import HomeAssistant, State, callback
+from homeassistant.core import Event, HomeAssistant, State, callback
 from homeassistant.helpers import issue_registry as ir
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
-from homeassistant.helpers.event import async_track_time_change
-from homeassistant.helpers.restore_state import RestoreEntity
+from homeassistant.helpers.event import async_track_state_change_event, async_track_time_change
+from homeassistant.helpers.restore_state import ExtraStoredData, RestoredExtraData, RestoreEntity
 from homeassistant.helpers.update_coordinator import CoordinatorEntity, DataUpdateCoordinator, UpdateFailed
 from homeassistant.util import dt as dt_util
 
@@ -56,6 +56,7 @@ from . import DOMAIN, SefFout
 from .p1 import kwartier_nu
 from .planner import RENDEMENT, beslis, zonruimte
 from .sturing import Sturing, gekoppeld
+from .toestel import Toestelkost
 from .piek import KWARTIER as PIEK_KWARTIER, drempel, kost_nieuwe_piek, kwartierstand, verwachte_piek, \
     vermogen_uit_telwerk
 from .prijs import KWARTIER, getal as _getal, goedkoopste_venster, horizon, nordpool, opbouw_attribuut, prijs_nu, rang
@@ -136,6 +137,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry, async_add_e
         planner.start(entry)
         sensoren += [SefBeslissing(planner), SefProefdraai(planner),
                      SefBatterijWaarde(planner, "laadvermogen", "W"), SefBatterijWaarde(planner, "doel", "%")]
+    sensoren += [SefToestelkost(prijs, bron) for bron in dict.fromkeys(conf.get("toestellen") or [])]
     async_add_entities(sensoren)
 
     bekend: set[str] = set()
@@ -1239,3 +1241,86 @@ class SefTerugverdienen(CoordinatorEntity, SensorEntity):
             "productie_kwh": o.get("totaal_productie_kwh"), "productie_verwacht_kwh": o.get("totaal_productie_verwacht_kwh"),
             "gemeten_maanden": o.get("gemeten_maanden"),
         }
+
+
+class SefToestelkost(CoordinatorEntity, SensorEntity, RestoreEntity):
+    """Wat een toestel deze maand kostte (sinds 0.29.0): elke toename van zijn kWh-telwerk maal je afnameprijs van dat
+    moment. Lokaal. Rekent alsof alles van het net komt: eigen zonnestroom en het capaciteitstarief zitten er niet in."""
+
+    _attr_native_unit_of_measurement = "EUR"
+    _attr_device_class = SensorDeviceClass.MONETARY
+    _attr_state_class = SensorStateClass.TOTAL
+    _attr_suggested_display_precision = 2
+    _attr_icon = "mdi:power-socket-eu"
+
+    def __init__(self, coordinator: DataUpdateCoordinator, bron: str) -> None:
+        super().__init__(coordinator)
+        self._bron = bron
+        naam = bron.split(".", 1)[1]
+        self._attr_unique_id = f"sef_toestel_{naam}"
+        self._attr_name = f"SEF kost {naam.replace('_', ' ')}"
+        self._kost = Toestelkost(dt_util.now().date())
+        self._gemeld = False
+
+    @property
+    def available(self) -> bool:
+        """Ook zonder SEF: wat al geteld is, blijft kloppen."""
+        return True
+
+    async def async_added_to_hass(self) -> None:
+        await super().async_added_to_hass()
+        if (bewaard := await self.async_get_last_extra_data()) is not None:
+            try:
+                self._kost = Toestelkost.herstel(bewaard.as_dict())
+            except (KeyError, TypeError, ValueError, ArithmeticError):
+                _LOGGER.warning("SEF: bewaarde kost van %s onleesbaar, opnieuw vanaf nul", self.entity_id)
+        self.async_on_remove(async_track_state_change_event(self.hass, [self._bron], self._gewijzigd))
+        self.async_on_remove(async_track_time_change(self.hass, self._middernacht, hour=0, minute=0, second=0))
+        self._meet(self.hass.states.get(self._bron))
+
+    @property
+    def extra_restore_state_data(self) -> ExtraStoredData:
+        return RestoredExtraData(self._kost.bewaar())
+
+    def _meet(self, state: State | None) -> None:
+        nu = dt_util.now()
+        self._kost.naar(nu.date())
+        eenheid = None if state is None else state.attributes.get("unit_of_measurement")
+        if (stand := _waarde(state)) is not None:
+            if eenheid not in ("Wh", "kWh", "MWh"):
+                if not self._gemeld:
+                    _LOGGER.warning("SEF: %s meldt %s; kost per toestel vraagt Wh, kWh of MWh", self._bron, eenheid)
+                self._gemeld = True
+                return
+            if eenheid == "MWh":
+                stand *= 1000
+            self._kost.meet(stand, _dec(prijs_nu(self.coordinator.data or {}, "afname", nu, kwartier_nu)), nu.date())
+
+    @callback
+    def _gewijzigd(self, event: Event) -> None:
+        self._meet(event.data["new_state"])
+        self.async_write_ha_state()
+
+    @callback
+    def _middernacht(self, _nu) -> None:
+        self._kost.naar(dt_util.now().date())
+        self.async_write_ha_state()
+
+    @property
+    def native_value(self) -> float:
+        return round(float(self._kost.eur_maand), 4)
+
+    @property
+    def last_reset(self) -> datetime:
+        return dt_util.start_of_local_day(self._kost.dag.replace(day=1))
+
+    @property
+    def extra_state_attributes(self) -> dict:
+        k = self._kost
+
+        def rond(w: Decimal | None) -> float | None:
+            return None if w is None else round(float(w), 4)
+        return {"telwerk": self._bron, "kwh_maand": rond(k.kwh_maand), "vandaag_eur": rond(k.eur_vandaag),
+                "kwh_vandaag": rond(k.kwh_vandaag), "gisteren_eur": rond(k.eur_gisteren),
+                "vorige_maand_eur": rond(k.eur_vorige_maand),
+                "gemiddelde_prijs": rond(k.eur_maand / k.kwh_maand) if k.kwh_maand else None}

@@ -6,16 +6,22 @@
     "frontend",
     "http"
   ],
+  "categories": [
+    "energy"
+  ],
   "codeowners": [
     "@Gert1986"
   ],
   "config_flow": true,
+  "connectivity": [
+    "cloud"
+  ],
   "dependencies": [
     "recorder"
   ],
-  "documentation": "https://energieplatform-vlaanderen.be/homeassistant.php",
+  "documentation": "https://energieplatform-vlaanderen.be/homeassistant",
   "iot_class": "cloud_polling",
   "issue_tracker": "https://github.com/Gert1986/energieplatform-vlaanderen-ha/issues",
   "requirements": [],
-  "version": "0.28.0"
+  "version": "0.29.0"
 }

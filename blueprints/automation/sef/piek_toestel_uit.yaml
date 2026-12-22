@@ -1,0 +1,59 @@
+blueprint:
+  name: "SEF: toestel even uit bij een dreigende maandpiek"
+  description: >
+    Zet een toestel uit als dit kwartier een nieuwe maandpiek dreigt te worden, en weer aan zodra het gevaar geweken is.
+    Doet niets als het toestel al uit stond. Kies enkel een toestel dat gerust even zonder stroom kan (boiler,
+    laadpaal), nooit een diepvries of medisch toestel. Herstart Home Assistant terwijl het toestel uit staat, dan zet je
+    het zelf weer aan. Vraagt Peak Guard: de telwerken van je P1-meter.
+  domain: automation
+  source_url: https://github.com/Gert1986/energieplatform-vlaanderen-ha/blob/main/blueprints/automation/sef/piek_toestel_uit.yaml
+  homeassistant:
+    min_version: "2025.1.0"
+  input:
+    toestel:
+      name: Toestel
+      selector:
+        entity:
+          filter:
+            - domain: switch
+    wachten:
+      name: Minstens uit gedurende
+      description: Tegen snel aan- en uitschakelen.
+      default: 5
+      selector:
+        number:
+          min: 1
+          max: 60
+          unit_of_measurement: minuten
+    piekrisico:
+      name: Piekrisico
+      default: binary_sensor.sef_piekrisico
+      selector:
+        entity:
+          filter:
+            - integration: sef
+              domain: binary_sensor
+mode: single
+max_exceeded: silent
+triggers:
+  - trigger: state
+    entity_id: !input piekrisico
+    to: "on"
+conditions:
+  - condition: state
+    entity_id: !input toestel
+    state: "on"
+actions:
+  - action: switch.turn_off
+    target:
+      entity_id: !input toestel
+  - delay:
+      minutes: !input wachten
+  # Ook verder als Peak Guard onbeschikbaar wordt, en na hoogstens een uur.
+  - wait_template: "{{ not is_state(piek, 'on') }}"
+    timeout: "01:00:00"
+  - action: switch.turn_on
+    target:
+      entity_id: !input toestel
+variables:
+  piek: !input piekrisico

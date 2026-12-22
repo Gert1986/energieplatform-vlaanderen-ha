@@ -1,5 +1,8 @@
 {
   "name": "Energieplatform Vlaanderen",
   "homeassistant": "2025.1.0",
-  "render_readme": true
+  "render_readme": true,
+  "country": [
+    "BE"
+  ]
 }

@@ -26,6 +26,7 @@
           "batterij_laden": "Battery: energy charged (kWh)",
           "batterij_ontladen": "Battery: energy discharged (kWh)",
           "pv_productie": "Solar panels: inverter yield counters (kWh)",
+          "toestellen": "Cost per appliance: kWh meters (plugs, appliances)",
           "batterij_soc": "Planner: battery state of charge (%)",
           "batterij_capaciteit": "Planner: usable capacity",
           "batterij_vermogen": "Planner: maximum charging power",
@@ -147,6 +148,34 @@
           "contract_onbekend": "To do: select your current contract",
           "onbekend": "To do: see the repair",
           "sef_onbereikbaar": "SEF unreachable"
+        }
+      }
+    }
+  },
+  "services": {
+    "goedkoopste_blok": {
+      "name": "Find cheapest block",
+      "description": "Finds the cheapest hours between two times in your own prices and returns start, end and average price.",
+      "fields": {
+        "duur": {
+          "name": "Duration",
+          "description": "How long the appliance needs power, rounded up to a quarter of an hour."
+        },
+        "vanaf": {
+          "name": "From",
+          "description": "Start no earlier than. Empty = now."
+        },
+        "klaar_om": {
+          "name": "Ready by",
+          "description": "Finished no later than (the next occurrence). Empty = as far as prices are known."
+        },
+        "aaneengesloten": {
+          "name": "Contiguous",
+          "description": "Off = the cheapest separate quarters, e.g. for a car or water heater."
+        },
+        "verbruik_kwh": {
+          "name": "Consumption",
+          "description": "Optional: the answer then also contains the estimated cost."
         }
       }
     }

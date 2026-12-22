@@ -26,6 +26,7 @@
           "batterij_laden": "Batterij: geladen energie (kWh)",
           "batterij_ontladen": "Batterij: ontladen energie (kWh)",
           "pv_productie": "Zonnepanelen: productietelwerken van de omvormers (kWh)",
+          "toestellen": "Kost per toestel: kWh-telwerken (stekkers, toestellen)",
           "batterij_soc": "Planner: laadtoestand batterij (%)",
           "batterij_capaciteit": "Planner: bruikbare capaciteit",
           "batterij_vermogen": "Planner: maximaal laadvermogen",
@@ -147,6 +148,34 @@
           "contract_onbekend": "Doe dit: duid je huidige contract aan",
           "onbekend": "Doe dit: zie de melding",
           "sef_onbereikbaar": "SEF niet bereikbaar"
+        }
+      }
+    }
+  },
+  "services": {
+    "goedkoopste_blok": {
+      "name": "Goedkoopste blok zoeken",
+      "description": "Zoekt in je eigen prijzen de goedkoopste uren tussen twee tijdstippen en geeft begin, einde en gemiddelde prijs terug.",
+      "fields": {
+        "duur": {
+          "name": "Duur",
+          "description": "Hoe lang het toestel stroom nodig heeft, naar boven afgerond op een kwartier."
+        },
+        "vanaf": {
+          "name": "Vanaf",
+          "description": "Ten vroegste beginnen om. Leeg = nu."
+        },
+        "klaar_om": {
+          "name": "Klaar om",
+          "description": "Ten laatste klaar om (de eerstvolgende keer). Leeg = zo ver als de prijzen gekend zijn."
+        },
+        "aaneengesloten": {
+          "name": "Aan een stuk",
+          "description": "Uit = de goedkoopste losse kwartieren, bv. voor een wagen of boiler."
+        },
+        "verbruik_kwh": {
+          "name": "Verbruik",
+          "description": "Optioneel: dan staat ook de geschatte kost in het antwoord."
         }
       }
     }

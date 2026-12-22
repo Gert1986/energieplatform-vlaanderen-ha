@@ -79,6 +79,38 @@ def goedkoopste_venster(kwartieren: list[dict], nu: datetime, aantal: int) -> di
             "raming": any(t in geraamd for t, _ in h[i:i + aantal])}
 
 
+def zoek_blok(kwartieren: list[dict], nu: datetime, aantal: int, *, vanaf: datetime | None = None,
+              tot: datetime | None = None, aaneen: bool = True) -> dict:
+    """Voor de actie `sef.goedkoopste_blok` (sinds 0.29.0): de goedkoopste `aantal` kwartieren tussen `vanaf` en `tot`,
+    aan een stuk of verspreid. Bij gelijke prijs de vroegste. Begint `vanaf` later dan nu, dan enkel volledige kwartieren
+    erna; anders telt het lopende kwartier mee (`begin` ligt dan net voorbij: nu starten).
+    `prijzen_tot`: tot wanneer de prijzen gekend zijn; `volledig`: dat is tot aan `tot`, dus er komt niets beters meer."""
+    begin = nu if vanaf is None or vanaf <= nu else vanaf
+    alles = horizon(kwartieren, begin)
+    h = [(t, p) for t, p in alles if (begin == nu or t >= begin) and (tot is None or t + KWARTIER <= tot)]
+    einde = alles[-1][0] + KWARTIER if alles else None
+    basis = {"prijzen_tot": einde, "volledig": tot is not None and einde is not None and einde > tot - KWARTIER}
+    if len(h) < aantal or h[0][0] >= begin + KWARTIER:
+        te_kort = tot is not None and tot - begin < aantal * KWARTIER
+        return basis | {"gevonden": False, "reden": "venster_te_kort" if te_kort else "prijzen_onbekend"}
+    if aaneen:
+        _, i = min((sum(p for _, p in h[i:i + aantal]), i) for i in range(len(h) - aantal + 1))
+        gekozen = h[i:i + aantal]
+    else:
+        gekozen = sorted(sorted(h, key=lambda r: (r[1], r[0]))[:aantal])
+    blokken: list[dict] = []
+    for t, p in gekozen:
+        if blokken and blokken[-1]["einde"] == t:
+            blokken[-1]["einde"] = t + KWARTIER
+        else:
+            blokken.append({"begin": t, "einde": t + KWARTIER})
+    geraamd = {datetime.fromisoformat(k["tijdstip"]) for k in kwartieren if k.get("raming")}
+    return basis | {"gevonden": True, "begin": blokken[0]["begin"], "einde": blokken[-1]["einde"], "blokken": blokken,
+                    "gemiddelde_prijs": sum(p for _, p in gekozen) / aantal,
+                    "prijs_bij_begin_venster": sum(p for _, p in h[:aantal]) / aantal,
+                    "raming": any(t in geraamd for t, _ in gekozen)}
+
+
 def nordpool(kwartieren: list[dict], richting: str, vandaag: date, tz) -> dict:
     """Sinds 0.26.0 (B9): `raw_today` en `raw_tomorrow` zoals de Nord Pool-integratie ze geeft (lijst van `start`,
     `end`, `value` in EUR/kWh, per kwartier), zodat EMHASS, evcc en Predbat onze prijs lezen zonder template. Met

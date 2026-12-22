@@ -22,7 +22,10 @@ from homeassistant.loader import async_get_integration
 from . import DOMAIN, STANDAARD_URL, SefFout
 from .p1 import KANALEN
 
-GEHEIM = {"sleutel", "meter", *KANALEN, "vermogen", "gas", "batterij_laden", "batterij_ontladen", "batterij_soc"}
+GEHEIM = {"sleutel", "meter", *KANALEN, "vermogen", "gas", "batterij_laden", "batterij_ontladen", "batterij_soc",
+          # Sinds 0.29.0: een entity-ID kan een serienummer bevatten (bv. de omvormers van SMA).
+          "pv_productie", "toestellen", "batterij_modus", "batterij_vermogen_laden", "batterij_vermogen_ontladen",
+          "batterij_terugmelding", "batterij_schakelaar"}
 
 
 def samenvatting(data: dict | None) -> dict:

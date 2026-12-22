@@ -1,0 +1,29 @@
+# De actie sef.goedkoopste_blok (sinds 0.29.0, acties.py). Namen en uitleg staan in translations/.
+goedkoopste_blok:
+  fields:
+    duur:
+      required: true
+      example: "02:30:00"
+      selector:
+        duration:
+    vanaf:
+      example: "22:00:00"
+      selector:
+        time:
+    klaar_om:
+      example: "07:00:00"
+      selector:
+        time:
+    aaneengesloten:
+      default: true
+      selector:
+        boolean:
+    verbruik_kwh:
+      example: 1.2
+      selector:
+        number:
+          min: 0
+          max: 1000
+          step: 0.1
+          unit_of_measurement: kWh
+          mode: box
