@@ -322,3 +322,37 @@ def test_pv_som_van_omvormers_eigen_aanvraag_en_nacht_geen_repair(statistiek, mo
     nacht = NepPv("2026-10-06T07:45:00+00:00")
     asyncio.run(sef._upload_pv(None, nacht, PV))
     assert nacht.posts == []
+
+
+def test_pv_historiek_per_uur_som_nacht_en_gat(monkeypatch):
+    """Sinds 0.31.0: uurstatistiek van alle omvormers; de nacht is 0, een gat met inhaal blijft onbekend."""
+    begin = datetime(2024, 6, 1, 18, tzinfo=timezone.utc)
+
+    def reeks(uren):
+        return [{"start": (begin + timedelta(hours=u)).timestamp(), "change": w} for u, w in uren.items()]
+
+    een = {0: 1.0, 1: 0.3, 10: 0.2, 11: 1.0, 12: 2.0, 15: 6.0, 16: 1.5}  # 2-9: nacht; 13-14: verbinding weg, 15 = inhaal
+    twee = {u: 0.5 for u in range(17)}
+    twee[16] = -3.0  # telwerk teruggezet
+    _recorder(monkeypatch, {"sensor.sma_1": reeks(een), "sensor.sma_2": reeks(twee)})
+    client = NepPv("2026-10-06T07:45:00+00:00")
+    uit = asyncio.run(sef.pv_historiek(None, client, PV))
+    ((pad, body),) = client.posts
+    assert pad == "/mij/aansluitingen/7/pv-historiek" and body["bron_resolutie_min"] == 60
+    per_uur = {round((datetime.fromisoformat(m["tijdstip"]) - begin).total_seconds() / 3600): m["kwh"]
+               for m in body["metingen"]}
+    assert sorted(per_uur) == list(range(13))
+    assert (per_uur[0], per_uur[5], per_uur[10]) == ("1.500000", "0.500000", "0.700000")
+    assert uit["uren"] == 13 and uit["vanaf"].startswith("2024-06-01T18")
+
+
+def test_pv_historiek_in_stukken_en_zonder_statistiek(monkeypatch):
+    begin = datetime(2024, 1, 1, tzinfo=timezone.utc)
+    rijen = [{"start": (begin + timedelta(hours=i)).timestamp(), "change": 0.1} for i in range(1000)]
+    _recorder(monkeypatch, {"sensor.sma_1": rijen, "sensor.sma_2": rijen})
+    client = NepPv("2026-10-06T07:45:00+00:00")
+    asyncio.run(sef.pv_historiek(None, client, PV))
+    assert [len(b["metingen"]) for _, b in client.posts] == [720, 280]
+    _recorder(monkeypatch, {"sensor.sma_1": rijen})
+    with pytest.raises(ValueError, match="sensor.sma_2"):
+        asyncio.run(sef.pv_historiek(None, NepPv("2026-10-06T07:45:00+00:00"), PV))

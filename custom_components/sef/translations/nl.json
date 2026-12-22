@@ -182,6 +182,16 @@
           "description": "Optioneel: dan staat ook de geschatte kost in het antwoord."
         }
       }
+    },
+    "pv_historiek": {
+      "name": "Historiek zonnepanelen opladen",
+      "description": "Stuurt één keer de productie van je omvormers per uur, zo ver als Home Assistant ze bewaart, naar je dossier op Energieplatform Vlaanderen. De PV-stroom moet daar aan staan. Opnieuw starten kan geen kwaad.",
+      "fields": {
+        "vanaf": {
+          "name": "Vanaf",
+          "description": "Oudste dag. Leeg = alles wat Home Assistant bewaart."
+        }
+      }
     }
   }
 }

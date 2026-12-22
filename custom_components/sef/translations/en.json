@@ -182,6 +182,16 @@
           "description": "Optional: the answer then also contains the estimated cost."
         }
       }
+    },
+    "pv_historiek": {
+      "name": "Upload solar history",
+      "description": "Sends the hourly production of your inverters once, as far back as Home Assistant keeps it, to your file on Energieplatform Vlaanderen. The PV stream must be enabled there. Running it again does no harm.",
+      "fields": {
+        "vanaf": {
+          "name": "From",
+          "description": "Oldest day. Empty = everything Home Assistant keeps."
+        }
+      }
     }
   }
 }

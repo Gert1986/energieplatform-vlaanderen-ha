@@ -17,7 +17,8 @@ import json
 import logging
 import re
 from collections import Counter
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
+from decimal import Decimal
 from pathlib import Path
 
 import aiohttp
@@ -38,11 +39,12 @@ from homeassistant.util import dt as dt_util
 from . import gezondheid
 from .acties import registreer
 from .p1 import (BLOK, KANALEN, KWARTIER, TERUGBLIK, UUR, batterijrijen, gasrijen, in_stukken, kwartiergrens,
-                 kwartierrijen, pvrijen, uurgrens, verreken_terugval)
+                 kwartierrijen, pvrijen, pvuurrijen, uurgrens, verreken_terugval)
 
 _LOGGER = logging.getLogger(__name__)
 DOMAIN = "sef"
 PLATFORMS = ["sensor", "binary_sensor", "select", "switch"]  # in die volgorde: de andere lenen wat sensor maakt
+PV_UREN_PER_AANVRAAG = 720  # 30 dagen; SEF aanvaardt er 750
 MAX_DAGEN_TERUG = 10  # zoals SEF en de bewaartermijn van de korte-termijnstatistieken
 STANDAARD_URL = "https://energieplatform-vlaanderen.be"
 METER_PATROON = re.compile(r"[0-9A-Za-z]{4,64}")
@@ -411,7 +413,7 @@ async def _upload_batterij(hass: HomeAssistant, client: SefClient, conf: dict) -
 async def _upload_pv(hass: HomeAssistant, client: SefClient, conf: dict) -> None:
     """De productie van de zonnepanelen per kwartier (ADR-0195), som van alle omvormers, in eigen aanvragen.
     Gaat verder na het laatste productiekwartier in SEF (`laatste_pvmeting`), anders hoogstens 10 dagen terug.
-    Oudere historiek komt uit de omvormer zelf (`extra/sma_historiek.py`), niet uit HA."""
+    Oudere historiek: `pv_historiek` (uurstatistiek van HA) of de omvormer zelf (`extra/sma_historiek.py`)."""
     aansluiting = await _aansluiting(client, "elektriciteit")
     nu = dt_util.utcnow()
     oudste = kwartiergrens(nu - timedelta(days=MAX_DAGEN_TERUG)) + 2 * KWARTIER
@@ -427,3 +429,26 @@ async def _upload_pv(hass: HomeAssistant, client: SefClient, conf: dict) -> None
         uitslag = await client.vraag("POST", f"/mij/aansluitingen/{aansluiting['id']}/meetwaarden",
                                      json={"meter": conf["meter"], "metingen": stuk})
         _LOGGER.debug("SEF PV-upload: %s", {k: uitslag.get(k) for k in ("status", "pv")})
+
+
+async def pv_historiek(hass: HomeAssistant, client: SefClient, conf: dict, vanaf: datetime | None = None) -> dict:
+    """De actie `sef.pv_historiek` (sinds 0.31.0, SEF ADR-0199): de uurstatistiek van de productietelwerken, die HA
+    onbeperkt bewaart, naar SEF. Enkel als de gebruiker ze start. Herhalen mag: SEF slaat dezelfde uren één keer op en
+    een uur vervangt nooit een gemeten kwartier. Geeft aantallen en de periode terug."""
+    aansluiting = await _aansluiting(client, "elektriciteit")
+    entiteiten = set(conf["pv_productie"])
+    tot = uurgrens(dt_util.utcnow())
+    ruw = await get_instance(hass).async_add_executor_job(
+        statistics_during_period, hass, vanaf or datetime(2000, 1, 1, tzinfo=timezone.utc), tot, entiteiten, "hour",
+        {"energy": "kWh"}, {"change"})
+    uren = {e: {dt_util.utc_from_timestamp(r["start"]): r["change"] for r in ruw.get(e, [])
+                if r.get("change") is not None} for e in entiteiten}
+    if leeg := sorted(e for e, u in uren.items() if not u):
+        raise ValueError(f"Geen uurstatistiek voor {', '.join(leeg)}: is dat een telwerk in kWh (total_increasing)?")
+    rijen = pvuurrijen(uren, tot=tot)
+    for stuk in in_stukken(rijen, PV_UREN_PER_AANVRAAG):
+        await client.vraag("POST", f"/mij/aansluitingen/{aansluiting['id']}/pv-historiek",
+                           json={"bron_resolutie_min": 60, "metingen": stuk})
+    return {"uren": len(rijen), "vanaf": rijen[0]["tijdstip"] if rijen else None,
+            "tot": rijen[-1]["tijdstip"] if rijen else None,
+            "kwh": round(float(sum(Decimal(r["kwh"]) for r in rijen)), 1)}

@@ -23,6 +23,7 @@ MAX_KWH = Decimal("25")   # per kwartier, zoals SEF
 MAX_M3 = Decimal("10")    # per uur, zoals SEF (een G6-gasmeter)
 MAX_BATTERIJ_KWH = Decimal("10")  # per kwartier, zoals SEF: vangt een teller die Wh als kWh meldt
 MAX_PV_KWH = Decimal("10")  # per kwartier, ruimste grens van SEF (zonder omvormervermogen; ADR-0195)
+PV_STIL_UUR_KWH = Decimal("0.5")  # een gat waarvan de inhaal kleiner is, was de nacht (uurhistoriek, 0.31.0)
 PV_STIL_KWH = Decimal("0.001")  # per 5 minuten: de omvormer produceerde niets meer (avond)
 MAX_TERUGVAL = Decimal("10")  # kWh of m³: een kleinere daling van het telwerk wordt verrekend, een grotere stopt
 TERUGBLIK = timedelta(days=1)  # zo lang telt een terugval mee bij de volgende uploads
@@ -202,6 +203,38 @@ def pvrijen(blokken: dict[str, dict[datetime, float]], *, vanaf: datetime, tot: 
             rijen.append({"tijdstip": q.isoformat(), "richting": "pv_productie", "kwh": format(kwh, "f")})
         q += KWARTIER
     return rijen
+
+
+def _pv_uren(uren: dict[datetime, float]) -> dict[datetime, Decimal]:
+    """Per uur van het eerste tot het laatste uur de productie van één omvormer, of geen sleutel = onbekend. Na een gat
+    telt HA alles wat intussen geproduceerd werd in het eerste uur erna: is dat hoogstens `PV_STIL_UUR_KWH`, dan was
+    het gat de nacht (0); anders zijn het gat en dat uur onbekend. Een negatief uur (telwerk teruggezet) ook."""
+    uit: dict[datetime, Decimal] = {}
+    vorig = None
+    for t in sorted(uren):
+        kwh = Decimal(repr(uren[t]))
+        gat = vorig is not None and t - vorig > UUR
+        if kwh >= 0 and not (gat and kwh > PV_STIL_UUR_KWH):
+            if gat:
+                q = vorig + UUR
+                while q < t:
+                    uit[q] = Decimal(0)
+                    q += UUR
+            uit[t] = kwh
+        vorig = t
+    return uit
+
+
+def pvuurrijen(uren: dict[str, dict[datetime, float]], *, tot: datetime) -> list[dict]:
+    """Rijen `{tijdstip, kwh}` per uur vóór `tot` (SEF ADR-0199): de som van alle omvormers (`uren`: entiteit -> begin
+    van het uur -> kWh, de `change` van de uurstatistiek). Een uur telt enkel als elke omvormer het dekt: een
+    onvolledige som is nooit een meting."""
+    if not uren or any(not u for u in uren.values()):
+        return []
+    per = [_pv_uren(u) for u in uren.values()]
+    samen = sorted(t for t in set.intersection(*(set(p) for p in per)) if t + UUR <= tot)
+    return [{"tijdstip": t.isoformat(),
+             "kwh": format(sum((p[t] for p in per), Decimal(0)).quantize(Decimal("0.000001")), "f")} for t in samen]
 
 
 def in_stukken(rijen: list[dict], grootte: int = MAX_RIJEN) -> list[list[dict]]:

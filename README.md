@@ -71,7 +71,9 @@ Doet vier dingen:
    **PV-stroom** aan (Instellingen → P1-meter). Dan meet *Mijn investeringen* wat je panelen echt besparen en
    verschijnt per investering `sensor.sef_nog_terug_te_verdienen_<soort>` (wat nog terug te verdienen is, met de
    verwachte datum als attribuut). Een omvormer die 's nachts slaapt, geeft geen melding. Oudere historiek dan
-   10 dagen haal je één keer uit de omvormers zelf met `extra/sma_historiek.py` (SMA Webconnect, enkel lezen,
+   10 dagen laad je één keer op met de actie `sef.pv_historiek` (sinds 0.31.0, Ontwikkelhulpmiddelen → Acties): de
+   productie per uur, voor elk merk omvormer en zo ver als Home Assistant ze bewaart. Per kwartier kan het bij SMA
+   uit de omvormers zelf met `extra/sma_historiek.py` (SMA Webconnect, enkel lezen,
    op je thuisnetwerk; standaard een droge run die toont hoe ver de logger terugreikt).
 
    **Thuisbatterij** (optioneel, sleutels `batterij_laden` en `batterij_ontladen`, sinds 0.10.0): vier

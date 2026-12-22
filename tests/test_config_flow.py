@@ -866,3 +866,19 @@ async def test_terugverdiensensor_per_actieve_investering(recorder_mock, enable_
     assert staat.state == "4210.55"
     assert staat.attributes["terugverdiend_in"] == "2029-04-01" and staat.attributes["gemeten_maanden"] == 3
     assert hass.states.get("sensor.sef_nog_terug_te_verdienen_thuisbatterij") is None
+
+
+async def test_actie_pv_historiek_vraagt_productietelwerken(recorder_mock, enable_custom_integrations, hass, nep_sef):
+    """Sinds 0.31.0: de actie bestaat, en zonder `pv_productie` zegt ze wat er ontbreekt."""
+    from homeassistant.exceptions import ServiceValidationError
+    await hass.config_entries.flow.async_init(sef.DOMAIN, context={"source": config_entries.SOURCE_IMPORT},
+                                              data={"sleutel": "sef_goed", "tarief_1": "dag", "enkelvoudig": False})
+    await hass.async_block_till_done()
+    with pytest.raises(ServiceValidationError, match="pv_productie"):
+        await hass.services.async_call(sef.DOMAIN, "pv_historiek", {}, blocking=True)
+    (entry,) = hass.config_entries.async_entries(sef.DOMAIN)
+    hass.data[sef.DOMAIN][entry.entry_id]["conf"]["pv_productie"] = ["sensor.sma"]
+    with patch.object(sef, "pv_historiek", return_value={"uren": 24}) as historiek:
+        antwoord = await hass.services.async_call(sef.DOMAIN, "pv_historiek", {"vanaf": "2024-01-01"}, blocking=True,
+                                                  return_response=True)
+    assert antwoord == {"uren": 24} and historiek.call_args.args[3].date().isoformat() == "2024-01-01"

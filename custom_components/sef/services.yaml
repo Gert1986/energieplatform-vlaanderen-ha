@@ -27,3 +27,10 @@ goedkoopste_blok:
           step: 0.1
           unit_of_measurement: kWh
           mode: box
+# De actie sef.pv_historiek (sinds 0.31.0, acties.py): oude zonneproductie per uur naar SEF.
+pv_historiek:
+  fields:
+    vanaf:
+      example: "2023-01-01"
+      selector:
+        date:
