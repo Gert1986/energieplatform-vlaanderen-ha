@@ -55,6 +55,8 @@ _METER = vol.Schema({
     # Kost per toestel (sinds 0.29.0): kWh-telwerken van stekkers en toestellen; blijft lokaal, vraagt geen P1-meter.
     vol.Optional("toestellen"): selector.EntitySelector(selector.EntitySelectorConfig(
         domain="sensor", device_class="energy", multiple=True)),
+    # Technisch rapport naar SEF (sinds 0.30.0, SEF ADR-0169): zonder default, dus standaard uit.
+    vol.Optional("gezondheidsrapport"): bool,
     # Batterijplanner (proefdraai): alle drie of geen; maximale laadtoestand optioneel (standaard 100 %).
     vol.Optional("batterij_soc"): _TELWERK,
     vol.Optional("batterij_capaciteit"): selector.NumberSelector(selector.NumberSelectorConfig(

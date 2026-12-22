@@ -27,10 +27,14 @@
           "batterij_ontladen": "Battery: energy discharged (kWh)",
           "pv_productie": "Solar panels: inverter yield counters (kWh)",
           "toestellen": "Cost per appliance: kWh meters (plugs, appliances)",
+          "gezondheidsrapport": "Send a technical report to Energieplatform Vlaanderen",
           "batterij_soc": "Planner: battery state of charge (%)",
           "batterij_capaciteit": "Planner: usable capacity",
           "batterij_vermogen": "Planner: maximum charging power",
           "batterij_max_soc": "Planner: charge up to (default 100 %)"
+        },
+        "data_description": {
+          "gezondheidsrapport": "Off by default. Every 6 hours: versions, which features you use, the planner mode, per task the day of the last success and error codes, and the number of open repairs. Mijn Energieplatform → Home Assistant then shows what is failing. Never readings, prices, names or times. Kept for 90 days; turn it off and it is deleted."
         }
       },
       "reconfigure": {

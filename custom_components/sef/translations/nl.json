@@ -27,10 +27,14 @@
           "batterij_ontladen": "Batterij: ontladen energie (kWh)",
           "pv_productie": "Zonnepanelen: productietelwerken van de omvormers (kWh)",
           "toestellen": "Kost per toestel: kWh-telwerken (stekkers, toestellen)",
+          "gezondheidsrapport": "Technisch rapport naar Energieplatform Vlaanderen sturen",
           "batterij_soc": "Planner: laadtoestand batterij (%)",
           "batterij_capaciteit": "Planner: bruikbare capaciteit",
           "batterij_vermogen": "Planner: maximaal laadvermogen",
           "batterij_max_soc": "Planner: laden tot (standaard 100 %)"
+        },
+        "data_description": {
+          "gezondheidsrapport": "Standaard uit. Elke 6 uur: versies, welke functies je gebruikt, de modus van de planner, per taak de dag van het laatste succes en foutcodes, en het aantal open reparaties. Zo zie je op Mijn Energieplatform → Home Assistant wat er hapert. Nooit meetwaarden, prijzen, namen of tijdstippen. 90 dagen bewaard; zet je het uit, dan wordt het gewist."
         }
       },
       "reconfigure": {

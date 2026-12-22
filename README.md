@@ -385,6 +385,19 @@ attributen. Alles blijft in je Home Assistant. Goed om te weten:
 - Stond Home Assistant uit of meldt een stekker zelden, dan telt alles sinds de vorige stand aan de prijs van nu.
 - Kies een teller in Wh, kWh of MWh, geen vermogen (W). Hernoem je de teller, dan begint er een nieuwe sensor.
 
+## Technisch rapport: zien wat hapert (sinds 0.30.0, standaard uit)
+
+Zet je bij *⋮ → Opnieuw configureren* (of met `gezondheidsrapport: true` in de YAML) het technische rapport aan, dan stuurt
+de integratie elke 6 uur een kort rapport naar je dossier. Op *Mijn Energieplatform → Home Assistant* zie je dan welke taak
+hapert en wat je kunt doen, en het helpt ons fouten te vinden die de server nooit ziet.
+
+- **Wel:** de versie van de integratie en van Home Assistant, welke functies je gebruikt, de modus van de planner, per taak de
+  dag van het laatste succes en tellers per foutcode, het aantal open reparaties en hoe vaak de batterij werd losgelaten.
+- **Nooit:** meetwaarden, prijzen, laadtoestand, vermogens, namen, entity-ID's, serienummers, tijdstippen of het adres van je
+  Home Assistant. Alles wat vertrekt staat in één functie: `maak_rapport` in `gezondheid.py`.
+- **Bewaard:** het laatste rapport en tellers per dag, 90 dagen. Zet je het uit of verwijder je de integratie, dan wordt het bij
+  ons gewist.
+
 ## Energy-dashboard
 
 *Instellingen → Dashboards → Energie*, bij elk telwerk "Gebruik een entiteit met de huidige prijs":

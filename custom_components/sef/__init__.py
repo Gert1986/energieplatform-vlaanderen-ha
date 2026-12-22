@@ -16,6 +16,7 @@ from __future__ import annotations
 import json
 import logging
 import re
+from collections import Counter
 from datetime import datetime, timedelta
 from pathlib import Path
 
@@ -30,9 +31,11 @@ from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers import issue_registry as ir
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.event import async_call_later, async_track_time_change
+from homeassistant.helpers.storage import Store
 from homeassistant.helpers.typing import ConfigType
 from homeassistant.util import dt as dt_util
 
+from . import gezondheid
 from .acties import registreer
 from .p1 import (BLOK, KANALEN, KWARTIER, TERUGBLIK, UUR, batterijrijen, gasrijen, in_stukken, kwartiergrens,
                  kwartierrijen, pvrijen, uurgrens, verreken_terugval)
@@ -85,6 +88,7 @@ CONFIG_SCHEMA = vol.Schema({DOMAIN: vol.Schema({
     vol.Inclusive("batterij_ontladen", "batterij"): cv.entity_id,
     # Zonnepanelen (ADR-0195, sinds 0.28.0): de AC-productietelwerken van de omvormers (kWh of Wh, total_increasing).
     vol.Optional("pv_productie"): vol.All(cv.ensure_list, [cv.entity_id]),
+    vol.Optional("gezondheidsrapport"): cv.boolean,  # sinds 0.30.0, SEF ADR-0169: standaard uit
     vol.Optional("toestellen"): vol.All(cv.ensure_list, [cv.entity_id]),  # kost per toestel (sinds 0.29.0), lokaal
 })}, extra=vol.ALLOW_EXTRA)
 
@@ -147,9 +151,12 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     conf = {**STANDAARD, **entry.data}
     client = SefClient(async_get_clientsession(hass), conf["url"], conf["sleutel"])
     uploads: dict[str, dict] = {}
-    hass.data.setdefault(DOMAIN, {})[entry.entry_id] = {"client": client, "conf": conf, "uploads": uploads}
+    tellers: dict[str, Counter] = {}  # fouten per taak sinds het vorige gezondheidsrapport (gezondheid.py)
+    hass.data.setdefault(DOMAIN, {})[entry.entry_id] = {"client": client, "conf": conf, "uploads": uploads,
+                                                         "tellers": tellers}
     for platform in PLATFORMS:  # na elkaar, niet tegelijk: zie PLATFORMS
         await hass.config_entries.async_forward_entry_setups(entry, [platform])
+    await gezondheid.start(hass, entry)
 
     telwerken = {k: conf[k] for k in KANALEN if k in conf}
     batterij = "batterij_laden" in conf and "batterij_ontladen" in conf
@@ -158,27 +165,38 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         _LOGGER.info("SEF: geen meter of telwerken ingesteld, enkel prijs- en waakhondsensoren")
         return True
     if telwerken:
-        kwartier = _taak(hass, uploads, "sef_p1", "P1-upload", lambda: _upload(hass, client, conf, telwerken))
+        kwartier = _taak(hass, uploads, "sef_p1", "P1-upload", lambda: _upload(hass, client, conf, telwerken),
+                         tellers)
         # Twee minuten na elk kwartier: de 5-minutenstatistiek van het laatste blok is dan klaar.
         entry.async_on_unload(async_track_time_change(hass, kwartier, minute=[2, 17, 32, 47], second=0))
         entry.async_on_unload(async_call_later(hass, 60, kwartier))
     if "gas" in conf:
         # Eigen taak en Repair: een fout aan de gaskant stopt de elektriciteit niet (ADR-0064 §6).
-        uur = _taak(hass, uploads, "sef_p1_gas", "P1-gasupload", lambda: _upload_gas(hass, client, conf))
+        uur = _taak(hass, uploads, "sef_p1_gas", "P1-gasupload", lambda: _upload_gas(hass, client, conf), tellers)
         entry.async_on_unload(async_track_time_change(hass, uur, minute=7, second=0))
         entry.async_on_unload(async_call_later(hass, 90, uur))
     if batterij:
         # Eigen taak en aanvragen: zonder batterijtoestemming in SEF (403) gaan de netkwartieren gewoon door.
         batterijtaak = _taak(hass, uploads, "sef_batterij", "batterij-upload",
-                             lambda: _upload_batterij(hass, client, conf))
+                             lambda: _upload_batterij(hass, client, conf), tellers)
         entry.async_on_unload(async_track_time_change(hass, batterijtaak, minute=[4, 19, 34, 49], second=0))
         entry.async_on_unload(async_call_later(hass, 120, batterijtaak))
     if pv:
         # Eigen taak en toestemming: zonder PV-toestemming in SEF (403) lopen de andere uploads door.
-        pvtaak = _taak(hass, uploads, "sef_pv", "PV-upload", lambda: _upload_pv(hass, client, conf))
+        pvtaak = _taak(hass, uploads, "sef_pv", "PV-upload", lambda: _upload_pv(hass, client, conf), tellers)
         entry.async_on_unload(async_track_time_change(hass, pvtaak, minute=[6, 21, 36, 51], second=0))
         entry.async_on_unload(async_call_later(hass, 150, pvtaak))
     return True
+
+
+async def async_remove_entry(hass: HomeAssistant, entry: ConfigEntry) -> None:
+    """Integratie verwijderd: ook het gezondheidsrapport bij SEF wissen, als het aan stond. Lukt dat niet, dan wist SEF het
+    zelf na 90 dagen."""
+    opslag: Store = Store(hass, 1, f"{DOMAIN}.gezondheid")
+    if await opslag.async_load():
+        conf = {**STANDAARD, **entry.data}
+        await gezondheid.wis(SefClient(async_get_clientsession(hass), conf["url"], conf["sleutel"]))
+        await opslag.async_remove()
 
 
 async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
@@ -199,7 +217,7 @@ def tijdelijk(fout: SefFout) -> bool:
     return fout.status in (408, 429) or fout.status >= 500
 
 
-def _taak(hass: HomeAssistant, uploads: dict, taak_id: str, naam: str, upload):
+def _taak(hass: HomeAssistant, uploads: dict, taak_id: str, naam: str, upload, tellers: dict | None = None):
     """Een tijdsgebonden upload die nooit twee keer tegelijk loopt. Een fout die
     de gebruiker moet oplossen (SEF weigert, telwerk zonder statistiek of met een onmogelijke waarde) wordt
     een Repair met `taak_id` als id, die bij de volgende geslaagde upload
@@ -256,6 +274,8 @@ def _taak(hass: HomeAssistant, uploads: dict, taak_id: str, naam: str, upload):
             repair("telwerkfout", fout=str(fout))
         finally:
             bezig = False
+            if tellers is not None and status["fout"]:
+                tellers.setdefault(naam, Counter())[gezondheid.code(status["fout"])] += 1
 
     return taak
 

@@ -65,6 +65,7 @@ class Sturing:
         self.pauze_altijd = False
         self.pauze_blok: str | None = None  # manuele ingreep of batterij die niet volgt: tot de actie wisselt
         self.melding = ""
+        self.losgelaten = 0  # failsafes sinds het vorige gezondheidsrapport (gezondheid.py)
         self.actief = False  # enkel in *automatisch*: buiten die modus raakt de integratie de batterij nooit aan
 
     # --- uitvoeren ---------------------------------------------------------------------------------------------
@@ -113,6 +114,8 @@ class Sturing:
                     await self._roep(stap[0], stap[1], stap[2], **stap[3])
                 except Exception:  # noqa: BLE001 - loslaten moet altijd verder; de fout staat in het logboek
                     _LOGGER.exception("SEF sturing: loslaten via %s mislukt", stap[2])
+        if reden in ("fout", "batterij volgt niet"):
+            self.losgelaten += 1
         if reden and was[0] != LOS:
             _LOGGER.warning("SEF sturing: batterij losgelaten (%s)", reden)
 
