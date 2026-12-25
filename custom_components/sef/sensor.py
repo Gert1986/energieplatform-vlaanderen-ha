@@ -57,6 +57,7 @@ from .p1 import kwartier_nu
 from .planner import RENDEMENT, beslis, zonruimte
 from .sturing import Sturing, gekoppeld
 from .toestel import Toestelkost
+from . import referentie
 from .piek import KWARTIER as PIEK_KWARTIER, drempel, kost_nieuwe_piek, kwartierstand, verwachte_piek, \
     vermogen_uit_telwerk
 from .prijs import KWARTIER, getal as _getal, goedkoopste_venster, horizon, nordpool, opbouw_attribuut, prijs_nu, rang
@@ -152,6 +153,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry, async_add_e
 
     nieuwe_investeringen()
     entry.async_on_unload(investeringen.async_add_listener(nieuwe_investeringen))
+    referentie.start(hass, entry, gegevens, async_add_entities)
 
 
 async def _investeringen(hass: HomeAssistant, client, gegevens: dict) -> DataUpdateCoordinator:

@@ -323,6 +323,9 @@ OPVRAGINGEN = {"SEF prijs": _velden("/mij/prijs", 900.0), "SEF waakhond": _velde
                "SEF status": {"gelukt": True, "fout": None, "interval_s": 3600.0, "velden": ["punten"],
                               "kwartieren": 0, "waarschuwingen": []},
                # Sinds 0.28.0 (ADR-0195), ook 404 bij de nep-SEF: geen investeringen, geen fout.
+               # Sinds 0.32.0 (ADR-0201), ook 404 bij de nep-SEF.
+               "SEF referenties": {"gelukt": True, "fout": None, "interval_s": 3600.0, "velden": ["referenties"],
+                                   "kwartieren": 0, "waarschuwingen": []},
                "SEF investeringen": {"gelukt": True, "fout": None, "interval_s": 21600.0, "velden": [],
                                      "kwartieren": 0, "waarschuwingen": []}}
 

@@ -1,1 +1,5700 @@
-{"0.21.1":{"batterij":{"data":{"afname_1":"sensor.a1","afname_2":"sensor.a2","batterij_capaciteit":5.12,"batterij_laden":"sensor.bl","batterij_ontladen":"sensor.bo","batterij_soc":"sensor.soc","batterij_vermogen":2500.0,"enkelvoudig":false,"gas":"sensor.gas","injectie_1":"sensor.i1","injectie_2":"sensor.i2","meter":"abcd1234","sleutel":"sef_goed","tarief_1":"dag","url":"https://x","vermogen":"sensor.w"},"entiteiten":{"binary_sensor.sef_duur_nu":{"attributen":[],"device_class":null,"eenheid":null,"opties":null,"state_class":null,"unique_id":"sef_duur_nu"},"binary_sensor.sef_goedkoop_nu":{"attributen":[],"device_class":null,"eenheid":null,"opties":null,"state_class":null,"unique_id":"sef_goedkoop_nu"},"binary_sensor.sef_piekrisico":{"attributen":[],"device_class":null,"eenheid":null,"opties":null,"state_class":null,"unique_id":"sef_piekrisico"},"select.sef_modus":{"attributen":[],"device_class":null,"eenheid":null,"opties":["monitor","proefdraai"],"state_class":null,"unique_id":"sef_modus"},"sensor.sef_afnameprijs":{"attributen":["contract","contracttype","kwartieren","waarschuwingen","zone"],"device_class":null,"eenheid":"EUR/kWh","opties":null,"state_class":"measurement","unique_id":"sef_afnameprijs"},"sensor.sef_beslissing":{"attributen":["actie","detail","modus","vermogen_w"],"device_class":null,"eenheid":null,"opties":null,"state_class":null,"unique_id":"sef_beslissing"},"sensor.sef_besparing_elektriciteit":{"attributen":["beste_contract","beste_contracttype","huidig_contract","periode_tot","periode_van","reden","vergeleken_op"],"device_class":"monetary","eenheid":"EUR","opties":null,"state_class":null,"unique_id":"sef_besparing_elektriciteit"},"sensor.sef_besparing_gas":{"attributen":["beste_contract","beste_contracttype","huidig_contract","periode_tot","periode_van","reden","vergeleken_op"],"device_class":"monetary","eenheid":"EUR","opties":null,"state_class":null,"unique_id":"sef_besparing_gas"},"sensor.sef_beursprijs_all_in":{"attributen":["kwartieren"],"device_class":null,"eenheid":"EUR/kWh","opties":null,"state_class":"measurement","unique_id":"sef_beursprijs_allin"},"sensor.sef_capaciteitstarief":{"attributen":["gemiddelde_piek_kw","maanden","tarief_eur_kw_jaar"],"device_class":"monetary","eenheid":"EUR","opties":null,"state_class":null,"unique_id":"sef_capaciteitstarief"},"sensor.sef_contract_elektriciteit":{"attributen":["contractdatum","contracttype","leverancier","prijsbron","product","tariefkaart_url","vreg_id"],"device_class":null,"eenheid":null,"opties":null,"state_class":null,"unique_id":"sef_contract_elektriciteit"},"sensor.sef_contract_elektriciteit_dagen_tot_einde":{"attributen":["contract","tot","van"],"device_class":"duration","eenheid":"d","opties":null,"state_class":null,"unique_id":"sef_contract_einde_elektriciteit"},"sensor.sef_contract_gas":{"attributen":[],"device_class":null,"eenheid":null,"opties":null,"state_class":null,"unique_id":"sef_contract_gas"},"sensor.sef_contract_gas_dagen_tot_einde":{"attributen":["contract","tot","van"],"device_class":"duration","eenheid":"d","opties":null,"state_class":null,"unique_id":"sef_contract_einde_gas"},"sensor.sef_gasprijs":{"attributen":[],"device_class":null,"eenheid":"EUR/m³","opties":null,"state_class":"measurement","unique_id":"sef_gasprijs"},"sensor.sef_gemiddelde_prijs_elektriciteit":{"attributen":["beste_contract","beste_gemiddelde_prijs","contract","periode_tot","periode_van","reden","vergeleken_op"],"device_class":null,"eenheid":"c€/kWh","opties":null,"state_class":null,"unique_id":"sef_gemiddelde_prijs_elektriciteit"},"sensor.sef_gemiddelde_prijs_gas":{"attributen":["beste_contract","beste_gemiddelde_prijs","contract","periode_tot","periode_van","reden","vergeleken_op"],"device_class":null,"eenheid":"c€/kWh","opties":null,"state_class":null,"unique_id":"sef_gemiddelde_prijs_gas"},"sensor.sef_goedkoopste_1u":{"attributen":["einde","gemiddelde_prijs","raming"],"device_class":"timestamp","eenheid":null,"opties":null,"state_class":null,"unique_id":"sef_goedkoopste_1u"},"sensor.sef_goedkoopste_2u":{"attributen":["einde","gemiddelde_prijs","raming"],"device_class":"timestamp","eenheid":null,"opties":null,"state_class":null,"unique_id":"sef_goedkoopste_2u"},"sensor.sef_goedkoopste_4u":{"attributen":["einde","gemiddelde_prijs","raming"],"device_class":"timestamp","eenheid":null,"opties":null,"state_class":null,"unique_id":"sef_goedkoopste_4u"},"sensor.sef_hoogste_piek":{"attributen":["kost_eur","maand"],"device_class":"power","eenheid":"kW","opties":null,"state_class":null,"unique_id":"sef_hoogste_piek"},"sensor.sef_injectieprijs":{"attributen":["contract","contracttype","kwartieren","waarschuwingen","zone"],"device_class":null,"eenheid":"EUR/kWh","opties":null,"state_class":"measurement","unique_id":"sef_injectieprijs"},"sensor.sef_jaarschatting_elektriciteit":{"attributen":["aangeraden_voorschot","contract","graaddagen","graaddagen_normaal","normaal_kost","normaal_reden","normaal_saldo","reden","referentie","referentie_jaren","saldo","tot","van","voorschot_jaar","waarschuwingen"],"device_class":"monetary","eenheid":"EUR","opties":null,"state_class":null,"unique_id":"sef_jaarschatting_elektriciteit"},"sensor.sef_jaarschatting_gas":{"attributen":["aangeraden_voorschot","contract","graaddagen","graaddagen_normaal","normaal_kost","normaal_reden","normaal_saldo","reden","referentie","referentie_jaren","saldo","tot","van","voorschot_jaar","waarschuwingen"],"device_class":"monetary","eenheid":"EUR","opties":null,"state_class":null,"unique_id":"sef_jaarschatting_gas"},"sensor.sef_kost_deze_maand_elektriciteit":{"attributen":["contract","laatste_14_dagen_kost","reden","tot","van","verschil","voorschot_maand","voorschot_tot_nu","vorige_maand_kost","vorige_maand_verschil","waarschuwingen","zelfde_dagen_vorig_jaar_kost"],"device_class":"monetary","eenheid":"EUR","opties":null,"state_class":null,"unique_id":"sef_kost_maand_elektriciteit"},"sensor.sef_kost_deze_maand_gas":{"attributen":["contract","laatste_14_dagen_kost","reden","tot","van","verschil","voorschot_maand","voorschot_tot_nu","vorige_maand_kost","vorige_maand_verschil","waarschuwingen","zelfde_dagen_vorig_jaar_kost"],"device_class":"monetary","eenheid":"EUR","opties":null,"state_class":null,"unique_id":"sef_kost_maand_gas"},"sensor.sef_kost_nieuwe_piek":{"attributen":[],"device_class":"monetary","eenheid":"EUR","opties":null,"state_class":null,"unique_id":"sef_kost_nieuwe_piek"},"sensor.sef_kost_sinds_afrekening_elektriciteit":{"attributen":["reden","tot","van","verschil","voorschot"],"device_class":"monetary","eenheid":"EUR","opties":null,"state_class":null,"unique_id":"sef_kost_sinds_afrekening_elektriciteit"},"sensor.sef_kost_sinds_afrekening_gas":{"attributen":["reden","tot","van","verschil","voorschot"],"device_class":"monetary","eenheid":"EUR","opties":null,"state_class":null,"unique_id":"sef_kost_sinds_afrekening_gas"},"sensor.sef_kwartiervermogen":{"attributen":[],"device_class":"power","eenheid":"kW","opties":null,"state_class":"measurement","unique_id":"sef_kwartiervermogen"},"sensor.sef_maandpiek":{"attributen":["kost_eur","maanden","ondergrens_kw","tarief_eur_kw_jaar"],"device_class":"power","eenheid":"kW","opties":null,"state_class":"measurement","unique_id":"sef_maandpiek"},"sensor.sef_piekruimte":{"attributen":[],"device_class":"power","eenheid":"kW","opties":null,"state_class":"measurement","unique_id":"sef_piekruimte"},"sensor.sef_prijsrang":{"attributen":["horizon_tot","prijsniveaus"],"device_class":null,"eenheid":"%","opties":null,"state_class":"measurement","unique_id":"sef_prijsrang"},"sensor.sef_spotprijs":{"attributen":["kwartieren","waarschuwingen"],"device_class":null,"eenheid":"EUR/MWh","opties":null,"state_class":"measurement","unique_id":"sef_spotprijs"},"sensor.sef_verwachte_kwartierpiek":{"attributen":[],"device_class":"power","eenheid":"kW","opties":null,"state_class":"measurement","unique_id":"sef_verwachte_kwartierpiek"},"sensor.sef_voorschot_saldo_elektriciteit":{"attributen":["aangeraden_voorschot","normaal_saldo","reden","voorschot_maand"],"device_class":"monetary","eenheid":"EUR","opties":null,"state_class":null,"unique_id":"sef_voorschot_saldo_elektriciteit"},"sensor.sef_voorschot_saldo_gas":{"attributen":["aangeraden_voorschot","normaal_saldo","reden","voorschot_maand"],"device_class":"monetary","eenheid":"EUR","opties":null,"state_class":null,"unique_id":"sef_voorschot_saldo_gas"}}},"p1_gas":{"data":{"afname_1":"sensor.a1","afname_2":"sensor.a2","enkelvoudig":false,"gas":"sensor.gas","injectie_1":"sensor.i1","injectie_2":"sensor.i2","meter":"abcd1234","sleutel":"sef_goed","tarief_1":"dag","url":"https://x"},"entiteiten":{"binary_sensor.sef_duur_nu":{"attributen":[],"device_class":null,"eenheid":null,"opties":null,"state_class":null,"unique_id":"sef_duur_nu"},"binary_sensor.sef_goedkoop_nu":{"attributen":[],"device_class":null,"eenheid":null,"opties":null,"state_class":null,"unique_id":"sef_goedkoop_nu"},"binary_sensor.sef_piekrisico":{"attributen":[],"device_class":null,"eenheid":null,"opties":null,"state_class":null,"unique_id":"sef_piekrisico"},"sensor.sef_afnameprijs":{"attributen":["contract","contracttype","kwartieren","waarschuwingen","zone"],"device_class":null,"eenheid":"EUR/kWh","opties":null,"state_class":"measurement","unique_id":"sef_afnameprijs"},"sensor.sef_besparing_elektriciteit":{"attributen":["beste_contract","beste_contracttype","huidig_contract","periode_tot","periode_van","reden","vergeleken_op"],"device_class":"monetary","eenheid":"EUR","opties":null,"state_class":null,"unique_id":"sef_besparing_elektriciteit"},"sensor.sef_besparing_gas":{"attributen":["beste_contract","beste_contracttype","huidig_contract","periode_tot","periode_van","reden","vergeleken_op"],"device_class":"monetary","eenheid":"EUR","opties":null,"state_class":null,"unique_id":"sef_besparing_gas"},"sensor.sef_beursprijs_all_in":{"attributen":["kwartieren"],"device_class":null,"eenheid":"EUR/kWh","opties":null,"state_class":"measurement","unique_id":"sef_beursprijs_allin"},"sensor.sef_capaciteitstarief":{"attributen":["gemiddelde_piek_kw","maanden","tarief_eur_kw_jaar"],"device_class":"monetary","eenheid":"EUR","opties":null,"state_class":null,"unique_id":"sef_capaciteitstarief"},"sensor.sef_contract_elektriciteit":{"attributen":["contractdatum","contracttype","leverancier","prijsbron","product","tariefkaart_url","vreg_id"],"device_class":null,"eenheid":null,"opties":null,"state_class":null,"unique_id":"sef_contract_elektriciteit"},"sensor.sef_contract_elektriciteit_dagen_tot_einde":{"attributen":["contract","tot","van"],"device_class":"duration","eenheid":"d","opties":null,"state_class":null,"unique_id":"sef_contract_einde_elektriciteit"},"sensor.sef_contract_gas":{"attributen":[],"device_class":null,"eenheid":null,"opties":null,"state_class":null,"unique_id":"sef_contract_gas"},"sensor.sef_contract_gas_dagen_tot_einde":{"attributen":["contract","tot","van"],"device_class":"duration","eenheid":"d","opties":null,"state_class":null,"unique_id":"sef_contract_einde_gas"},"sensor.sef_gasprijs":{"attributen":[],"device_class":null,"eenheid":"EUR/m³","opties":null,"state_class":"measurement","unique_id":"sef_gasprijs"},"sensor.sef_gemiddelde_prijs_elektriciteit":{"attributen":["beste_contract","beste_gemiddelde_prijs","contract","periode_tot","periode_van","reden","vergeleken_op"],"device_class":null,"eenheid":"c€/kWh","opties":null,"state_class":null,"unique_id":"sef_gemiddelde_prijs_elektriciteit"},"sensor.sef_gemiddelde_prijs_gas":{"attributen":["beste_contract","beste_gemiddelde_prijs","contract","periode_tot","periode_van","reden","vergeleken_op"],"device_class":null,"eenheid":"c€/kWh","opties":null,"state_class":null,"unique_id":"sef_gemiddelde_prijs_gas"},"sensor.sef_goedkoopste_1u":{"attributen":["einde","gemiddelde_prijs","raming"],"device_class":"timestamp","eenheid":null,"opties":null,"state_class":null,"unique_id":"sef_goedkoopste_1u"},"sensor.sef_goedkoopste_2u":{"attributen":["einde","gemiddelde_prijs","raming"],"device_class":"timestamp","eenheid":null,"opties":null,"state_class":null,"unique_id":"sef_goedkoopste_2u"},"sensor.sef_goedkoopste_4u":{"attributen":["einde","gemiddelde_prijs","raming"],"device_class":"timestamp","eenheid":null,"opties":null,"state_class":null,"unique_id":"sef_goedkoopste_4u"},"sensor.sef_hoogste_piek":{"attributen":["kost_eur","maand"],"device_class":"power","eenheid":"kW","opties":null,"state_class":null,"unique_id":"sef_hoogste_piek"},"sensor.sef_injectieprijs":{"attributen":["contract","contracttype","kwartieren","waarschuwingen","zone"],"device_class":null,"eenheid":"EUR/kWh","opties":null,"state_class":"measurement","unique_id":"sef_injectieprijs"},"sensor.sef_jaarschatting_elektriciteit":{"attributen":["aangeraden_voorschot","contract","graaddagen","graaddagen_normaal","normaal_kost","normaal_reden","normaal_saldo","reden","referentie","referentie_jaren","saldo","tot","van","voorschot_jaar","waarschuwingen"],"device_class":"monetary","eenheid":"EUR","opties":null,"state_class":null,"unique_id":"sef_jaarschatting_elektriciteit"},"sensor.sef_jaarschatting_gas":{"attributen":["aangeraden_voorschot","contract","graaddagen","graaddagen_normaal","normaal_kost","normaal_reden","normaal_saldo","reden","referentie","referentie_jaren","saldo","tot","van","voorschot_jaar","waarschuwingen"],"device_class":"monetary","eenheid":"EUR","opties":null,"state_class":null,"unique_id":"sef_jaarschatting_gas"},"sensor.sef_kost_deze_maand_elektriciteit":{"attributen":["contract","laatste_14_dagen_kost","reden","tot","van","verschil","voorschot_maand","voorschot_tot_nu","vorige_maand_kost","vorige_maand_verschil","waarschuwingen","zelfde_dagen_vorig_jaar_kost"],"device_class":"monetary","eenheid":"EUR","opties":null,"state_class":null,"unique_id":"sef_kost_maand_elektriciteit"},"sensor.sef_kost_deze_maand_gas":{"attributen":["contract","laatste_14_dagen_kost","reden","tot","van","verschil","voorschot_maand","voorschot_tot_nu","vorige_maand_kost","vorige_maand_verschil","waarschuwingen","zelfde_dagen_vorig_jaar_kost"],"device_class":"monetary","eenheid":"EUR","opties":null,"state_class":null,"unique_id":"sef_kost_maand_gas"},"sensor.sef_kost_nieuwe_piek":{"attributen":[],"device_class":"monetary","eenheid":"EUR","opties":null,"state_class":null,"unique_id":"sef_kost_nieuwe_piek"},"sensor.sef_kost_sinds_afrekening_elektriciteit":{"attributen":["reden","tot","van","verschil","voorschot"],"device_class":"monetary","eenheid":"EUR","opties":null,"state_class":null,"unique_id":"sef_kost_sinds_afrekening_elektriciteit"},"sensor.sef_kost_sinds_afrekening_gas":{"attributen":["reden","tot","van","verschil","voorschot"],"device_class":"monetary","eenheid":"EUR","opties":null,"state_class":null,"unique_id":"sef_kost_sinds_afrekening_gas"},"sensor.sef_kwartiervermogen":{"attributen":[],"device_class":"power","eenheid":"kW","opties":null,"state_class":"measurement","unique_id":"sef_kwartiervermogen"},"sensor.sef_maandpiek":{"attributen":["kost_eur","maanden","ondergrens_kw","tarief_eur_kw_jaar"],"device_class":"power","eenheid":"kW","opties":null,"state_class":"measurement","unique_id":"sef_maandpiek"},"sensor.sef_piekruimte":{"attributen":[],"device_class":"power","eenheid":"kW","opties":null,"state_class":"measurement","unique_id":"sef_piekruimte"},"sensor.sef_prijsrang":{"attributen":["horizon_tot","prijsniveaus"],"device_class":null,"eenheid":"%","opties":null,"state_class":"measurement","unique_id":"sef_prijsrang"},"sensor.sef_spotprijs":{"attributen":["kwartieren","waarschuwingen"],"device_class":null,"eenheid":"EUR/MWh","opties":null,"state_class":"measurement","unique_id":"sef_spotprijs"},"sensor.sef_verwachte_kwartierpiek":{"attributen":[],"device_class":"power","eenheid":"kW","opties":null,"state_class":"measurement","unique_id":"sef_verwachte_kwartierpiek"},"sensor.sef_voorschot_saldo_elektriciteit":{"attributen":["aangeraden_voorschot","normaal_saldo","reden","voorschot_maand"],"device_class":"monetary","eenheid":"EUR","opties":null,"state_class":null,"unique_id":"sef_voorschot_saldo_elektriciteit"},"sensor.sef_voorschot_saldo_gas":{"attributen":["aangeraden_voorschot","normaal_saldo","reden","voorschot_maand"],"device_class":"monetary","eenheid":"EUR","opties":null,"state_class":null,"unique_id":"sef_voorschot_saldo_gas"}}},"prijs":{"data":{"sleutel":"sef_goed","url":"https://x"},"entiteiten":{"binary_sensor.sef_duur_nu":{"attributen":[],"device_class":null,"eenheid":null,"opties":null,"state_class":null,"unique_id":"sef_duur_nu"},"binary_sensor.sef_goedkoop_nu":{"attributen":[],"device_class":null,"eenheid":null,"opties":null,"state_class":null,"unique_id":"sef_goedkoop_nu"},"sensor.sef_afnameprijs":{"attributen":["contract","contracttype","kwartieren","waarschuwingen","zone"],"device_class":null,"eenheid":"EUR/kWh","opties":null,"state_class":"measurement","unique_id":"sef_afnameprijs"},"sensor.sef_besparing_elektriciteit":{"attributen":["beste_contract","beste_contracttype","huidig_contract","periode_tot","periode_van","reden","vergeleken_op"],"device_class":"monetary","eenheid":"EUR","opties":null,"state_class":null,"unique_id":"sef_besparing_elektriciteit"},"sensor.sef_beursprijs_all_in":{"attributen":["kwartieren"],"device_class":null,"eenheid":"EUR/kWh","opties":null,"state_class":"measurement","unique_id":"sef_beursprijs_allin"},"sensor.sef_capaciteitstarief":{"attributen":["gemiddelde_piek_kw","maanden","tarief_eur_kw_jaar"],"device_class":"monetary","eenheid":"EUR","opties":null,"state_class":null,"unique_id":"sef_capaciteitstarief"},"sensor.sef_contract_elektriciteit":{"attributen":["contractdatum","contracttype","leverancier","prijsbron","product","tariefkaart_url","vreg_id"],"device_class":null,"eenheid":null,"opties":null,"state_class":null,"unique_id":"sef_contract_elektriciteit"},"sensor.sef_contract_elektriciteit_dagen_tot_einde":{"attributen":["contract","tot","van"],"device_class":"duration","eenheid":"d","opties":null,"state_class":null,"unique_id":"sef_contract_einde_elektriciteit"},"sensor.sef_gemiddelde_prijs_elektriciteit":{"attributen":["beste_contract","beste_gemiddelde_prijs","contract","periode_tot","periode_van","reden","vergeleken_op"],"device_class":null,"eenheid":"c€/kWh","opties":null,"state_class":null,"unique_id":"sef_gemiddelde_prijs_elektriciteit"},"sensor.sef_goedkoopste_1u":{"attributen":["einde","gemiddelde_prijs","raming"],"device_class":"timestamp","eenheid":null,"opties":null,"state_class":null,"unique_id":"sef_goedkoopste_1u"},"sensor.sef_goedkoopste_2u":{"attributen":["einde","gemiddelde_prijs","raming"],"device_class":"timestamp","eenheid":null,"opties":null,"state_class":null,"unique_id":"sef_goedkoopste_2u"},"sensor.sef_goedkoopste_4u":{"attributen":["einde","gemiddelde_prijs","raming"],"device_class":"timestamp","eenheid":null,"opties":null,"state_class":null,"unique_id":"sef_goedkoopste_4u"},"sensor.sef_hoogste_piek":{"attributen":["kost_eur","maand"],"device_class":"power","eenheid":"kW","opties":null,"state_class":null,"unique_id":"sef_hoogste_piek"},"sensor.sef_injectieprijs":{"attributen":["contract","contracttype","kwartieren","waarschuwingen","zone"],"device_class":null,"eenheid":"EUR/kWh","opties":null,"state_class":"measurement","unique_id":"sef_injectieprijs"},"sensor.sef_jaarschatting_elektriciteit":{"attributen":["aangeraden_voorschot","contract","graaddagen","graaddagen_normaal","normaal_kost","normaal_reden","normaal_saldo","reden","referentie","referentie_jaren","saldo","tot","van","voorschot_jaar","waarschuwingen"],"device_class":"monetary","eenheid":"EUR","opties":null,"state_class":null,"unique_id":"sef_jaarschatting_elektriciteit"},"sensor.sef_jaarschatting_gas":{"attributen":["aangeraden_voorschot","contract","graaddagen","graaddagen_normaal","normaal_kost","normaal_reden","normaal_saldo","reden","referentie","referentie_jaren","saldo","tot","van","voorschot_jaar","waarschuwingen"],"device_class":"monetary","eenheid":"EUR","opties":null,"state_class":null,"unique_id":"sef_jaarschatting_gas"},"sensor.sef_kost_deze_maand_elektriciteit":{"attributen":["contract","laatste_14_dagen_kost","reden","tot","van","verschil","voorschot_maand","voorschot_tot_nu","vorige_maand_kost","vorige_maand_verschil","waarschuwingen","zelfde_dagen_vorig_jaar_kost"],"device_class":"monetary","eenheid":"EUR","opties":null,"state_class":null,"unique_id":"sef_kost_maand_elektriciteit"},"sensor.sef_kost_deze_maand_gas":{"attributen":["contract","laatste_14_dagen_kost","reden","tot","van","verschil","voorschot_maand","voorschot_tot_nu","vorige_maand_kost","vorige_maand_verschil","waarschuwingen","zelfde_dagen_vorig_jaar_kost"],"device_class":"monetary","eenheid":"EUR","opties":null,"state_class":null,"unique_id":"sef_kost_maand_gas"},"sensor.sef_kost_sinds_afrekening_elektriciteit":{"attributen":["reden","tot","van","verschil","voorschot"],"device_class":"monetary","eenheid":"EUR","opties":null,"state_class":null,"unique_id":"sef_kost_sinds_afrekening_elektriciteit"},"sensor.sef_kost_sinds_afrekening_gas":{"attributen":["reden","tot","van","verschil","voorschot"],"device_class":"monetary","eenheid":"EUR","opties":null,"state_class":null,"unique_id":"sef_kost_sinds_afrekening_gas"},"sensor.sef_maandpiek":{"attributen":["kost_eur","maanden","ondergrens_kw","tarief_eur_kw_jaar"],"device_class":"power","eenheid":"kW","opties":null,"state_class":"measurement","unique_id":"sef_maandpiek"},"sensor.sef_prijsrang":{"attributen":["horizon_tot","prijsniveaus"],"device_class":null,"eenheid":"%","opties":null,"state_class":"measurement","unique_id":"sef_prijsrang"},"sensor.sef_spotprijs":{"attributen":["kwartieren","waarschuwingen"],"device_class":null,"eenheid":"EUR/MWh","opties":null,"state_class":"measurement","unique_id":"sef_spotprijs"},"sensor.sef_voorschot_saldo_elektriciteit":{"attributen":["aangeraden_voorschot","normaal_saldo","reden","voorschot_maand"],"device_class":"monetary","eenheid":"EUR","opties":null,"state_class":null,"unique_id":"sef_voorschot_saldo_elektriciteit"},"sensor.sef_voorschot_saldo_gas":{"attributen":["aangeraden_voorschot","normaal_saldo","reden","voorschot_maand"],"device_class":"monetary","eenheid":"EUR","opties":null,"state_class":null,"unique_id":"sef_voorschot_saldo_gas"}}}},"0.28.0":{"batterij":{"data":{"afname_1":"sensor.a1","afname_2":"sensor.a2","batterij_capaciteit":5.12,"batterij_laden":"sensor.bl","batterij_ontladen":"sensor.bo","batterij_soc":"sensor.soc","batterij_vermogen":2500.0,"enkelvoudig":false,"gas":"sensor.gas","injectie_1":"sensor.i1","injectie_2":"sensor.i2","meter":"abcd1234","sleutel":"sef_goed","tarief_1":"dag","url":"https://x","vermogen":"sensor.w"},"entiteiten":{"binary_sensor.sef_batterij_laden":{"attributen":[],"device_class":null,"eenheid":null,"opties":null,"state_class":null,"unique_id":"sef_batterij_laden"},"binary_sensor.sef_batterij_vasthouden":{"attributen":[],"device_class":null,"eenheid":null,"opties":null,"state_class":null,"unique_id":"sef_batterij_vasthouden"},"binary_sensor.sef_duur_nu":{"attributen":[],"device_class":null,"eenheid":null,"opties":null,"state_class":null,"unique_id":"sef_duur_nu"},"binary_sensor.sef_gegevens_actueel":{"attributen":["reden"],"device_class":null,"eenheid":null,"opties":null,"state_class":null,"unique_id":"sef_gegevens_actueel"},"binary_sensor.sef_goedkoop_nu":{"attributen":[],"device_class":null,"eenheid":null,"opties":null,"state_class":null,"unique_id":"sef_goedkoop_nu"},"binary_sensor.sef_negatieve_afname":{"attributen":[],"device_class":null,"eenheid":null,"opties":null,"state_class":null,"unique_id":"sef_negatieve_afname"},"binary_sensor.sef_negatieve_injectie":{"attributen":[],"device_class":null,"eenheid":null,"opties":null,"state_class":null,"unique_id":"sef_negatieve_injectie"},"binary_sensor.sef_piekrisico":{"attributen":[],"device_class":null,"eenheid":null,"opties":null,"state_class":null,"unique_id":"sef_piekrisico"},"select.sef_modus":{"attributen":[],"device_class":null,"eenheid":null,"opties":["monitor","proefdraai"],"state_class":null,"unique_id":"sef_modus"},"sensor.sef_afnameprijs":{"attributen":["contract","contracttype","kwartieren","raw_today","raw_tomorrow","waarschuwingen","zone"],"device_class":null,"eenheid":"EUR/kWh","opties":null,"state_class":"measurement","unique_id":"sef_afnameprijs"},"sensor.sef_batterij_doel":{"attributen":[],"device_class":null,"eenheid":"%","opties":null,"state_class":"measurement","unique_id":"sef_batterij_doel"},"sensor.sef_batterij_laadvermogen":{"attributen":[],"device_class":"power","eenheid":"W","opties":null,"state_class":"measurement","unique_id":"sef_batterij_laadvermogen"},"sensor.sef_beslissing":{"attributen":["actie","bron_zon","detail","laden_nu_w","modus","vermogen_w","zon_kwh"],"device_class":null,"eenheid":null,"opties":null,"state_class":null,"unique_id":"sef_beslissing"},"sensor.sef_besparing_elektriciteit":{"attributen":["beste_contract","beste_contracttype","huidig_contract","periode_tot","periode_van","reden","vergeleken_op"],"device_class":"monetary","eenheid":"EUR","opties":null,"state_class":null,"unique_id":"sef_besparing_elektriciteit"},"sensor.sef_besparing_gas":{"attributen":["beste_contract","beste_contracttype","huidig_contract","periode_tot","periode_van","reden","vergeleken_op"],"device_class":"monetary","eenheid":"EUR","opties":null,"state_class":null,"unique_id":"sef_besparing_gas"},"sensor.sef_beursprijs_all_in":{"attributen":["kwartieren"],"device_class":null,"eenheid":"EUR/kWh","opties":null,"state_class":"measurement","unique_id":"sef_beursprijs_allin"},"sensor.sef_capaciteitstarief":{"attributen":["gemiddelde_piek_kw","maanden","tarief_eur_kw_jaar"],"device_class":"monetary","eenheid":"EUR","opties":null,"state_class":null,"unique_id":"sef_capaciteitstarief"},"sensor.sef_contract_elektriciteit":{"attributen":["contractdatum","contracttype","leverancier","prijsbron","product","tariefkaart_url","vreg_id"],"device_class":null,"eenheid":null,"opties":null,"state_class":null,"unique_id":"sef_contract_elektriciteit"},"sensor.sef_contract_elektriciteit_dagen_tot_einde":{"attributen":["contract","tot","van"],"device_class":"duration","eenheid":"d","opties":null,"state_class":null,"unique_id":"sef_contract_einde_elektriciteit"},"sensor.sef_contract_gas":{"attributen":[],"device_class":null,"eenheid":null,"opties":null,"state_class":null,"unique_id":"sef_contract_gas"},"sensor.sef_contract_gas_dagen_tot_einde":{"attributen":["contract","tot","van"],"device_class":"duration","eenheid":"d","opties":null,"state_class":null,"unique_id":"sef_contract_einde_gas"},"sensor.sef_gasprijs":{"attributen":[],"device_class":null,"eenheid":"EUR/m³","opties":null,"state_class":"measurement","unique_id":"sef_gasprijs"},"sensor.sef_gemiddelde_prijs_elektriciteit":{"attributen":["beste_contract","beste_gemiddelde_prijs","contract","periode_tot","periode_van","reden","vergeleken_op"],"device_class":null,"eenheid":"c€/kWh","opties":null,"state_class":null,"unique_id":"sef_gemiddelde_prijs_elektriciteit"},"sensor.sef_gemiddelde_prijs_gas":{"attributen":["beste_contract","beste_gemiddelde_prijs","contract","periode_tot","periode_van","reden","vergeleken_op"],"device_class":null,"eenheid":"c€/kWh","opties":null,"state_class":null,"unique_id":"sef_gemiddelde_prijs_gas"},"sensor.sef_goedkoopste_1u":{"attributen":["einde","gemiddelde_prijs","raming"],"device_class":"timestamp","eenheid":null,"opties":null,"state_class":null,"unique_id":"sef_goedkoopste_1u"},"sensor.sef_goedkoopste_2u":{"attributen":["einde","gemiddelde_prijs","raming"],"device_class":"timestamp","eenheid":null,"opties":null,"state_class":null,"unique_id":"sef_goedkoopste_2u"},"sensor.sef_goedkoopste_4u":{"attributen":["einde","gemiddelde_prijs","raming"],"device_class":"timestamp","eenheid":null,"opties":null,"state_class":null,"unique_id":"sef_goedkoopste_4u"},"sensor.sef_hoogste_piek":{"attributen":["kost_eur","maand"],"device_class":"power","eenheid":"kW","opties":null,"state_class":null,"unique_id":"sef_hoogste_piek"},"sensor.sef_injectieprijs":{"attributen":["contract","contracttype","kwartieren","raw_today","raw_tomorrow","waarschuwingen","zone"],"device_class":null,"eenheid":"EUR/kWh","opties":null,"state_class":"measurement","unique_id":"sef_injectieprijs"},"sensor.sef_jaarschatting_elektriciteit":{"attributen":["aangeraden_voorschot","contract","graaddagen","graaddagen_normaal","normaal_kost","normaal_reden","normaal_saldo","reden","referentie","referentie_jaren","saldo","tot","van","voorschot_jaar","waarschuwingen"],"device_class":"monetary","eenheid":"EUR","opties":null,"state_class":null,"unique_id":"sef_jaarschatting_elektriciteit"},"sensor.sef_jaarschatting_gas":{"attributen":["aangeraden_voorschot","contract","graaddagen","graaddagen_normaal","normaal_kost","normaal_reden","normaal_saldo","reden","referentie","referentie_jaren","saldo","tot","van","voorschot_jaar","waarschuwingen"],"device_class":"monetary","eenheid":"EUR","opties":null,"state_class":null,"unique_id":"sef_jaarschatting_gas"},"sensor.sef_kost_deze_maand_elektriciteit":{"attributen":["contract","laatste_14_dagen_kost","reden","tot","van","verschil","voorschot_maand","voorschot_tot_nu","vorige_maand_kost","vorige_maand_verschil","waarschuwingen","zelfde_dagen_vorig_jaar_kost"],"device_class":"monetary","eenheid":"EUR","opties":null,"state_class":null,"unique_id":"sef_kost_maand_elektriciteit"},"sensor.sef_kost_deze_maand_gas":{"attributen":["contract","laatste_14_dagen_kost","reden","tot","van","verschil","voorschot_maand","voorschot_tot_nu","vorige_maand_kost","vorige_maand_verschil","waarschuwingen","zelfde_dagen_vorig_jaar_kost"],"device_class":"monetary","eenheid":"EUR","opties":null,"state_class":null,"unique_id":"sef_kost_maand_gas"},"sensor.sef_kost_nieuwe_piek":{"attributen":[],"device_class":"monetary","eenheid":"EUR","opties":null,"state_class":null,"unique_id":"sef_kost_nieuwe_piek"},"sensor.sef_kost_sinds_afrekening_elektriciteit":{"attributen":["reden","tot","van","verschil","voorschot"],"device_class":"monetary","eenheid":"EUR","opties":null,"state_class":null,"unique_id":"sef_kost_sinds_afrekening_elektriciteit"},"sensor.sef_kost_sinds_afrekening_gas":{"attributen":["reden","tot","van","verschil","voorschot"],"device_class":"monetary","eenheid":"EUR","opties":null,"state_class":null,"unique_id":"sef_kost_sinds_afrekening_gas"},"sensor.sef_kwartiervermogen":{"attributen":[],"device_class":"power","eenheid":"kW","opties":null,"state_class":"measurement","unique_id":"sef_kwartiervermogen"},"sensor.sef_maandpiek":{"attributen":["kost_eur","maanden","ondergrens_kw","tarief_eur_kw_jaar"],"device_class":"power","eenheid":"kW","opties":null,"state_class":"measurement","unique_id":"sef_maandpiek"},"sensor.sef_piekruimte":{"attributen":[],"device_class":"power","eenheid":"kW","opties":null,"state_class":"measurement","unique_id":"sef_piekruimte"},"sensor.sef_prijsrang":{"attributen":["horizon_tot","prijsniveaus"],"device_class":null,"eenheid":"%","opties":null,"state_class":"measurement","unique_id":"sef_prijsrang"},"sensor.sef_proefdraai":{"attributen":["datum","gemiddelde_laadprijs","gisteren","laadkwartieren","model","prijs_ontladen_kwh_model"],"device_class":null,"eenheid":"kwartieren","opties":null,"state_class":"measurement","unique_id":"sef_proefdraai"},"sensor.sef_spotprijs":{"attributen":["kwartieren","waarschuwingen"],"device_class":null,"eenheid":"EUR/MWh","opties":null,"state_class":"measurement","unique_id":"sef_spotprijs"},"sensor.sef_status":{"attributen":["blokkades","optioneel_open","stap"],"device_class":"enum","eenheid":null,"opties":["in_orde","een_elektriciteitsaansluiting","meetdata_opgeladen","meetdata_recent","contract_onbekend","onbekend","sef_onbereikbaar"],"state_class":null,"unique_id":"sef_status"},"sensor.sef_verwachte_kwartierpiek":{"attributen":[],"device_class":"power","eenheid":"kW","opties":null,"state_class":"measurement","unique_id":"sef_verwachte_kwartierpiek"},"sensor.sef_voorschot_saldo_elektriciteit":{"attributen":["aangeraden_voorschot","normaal_saldo","reden","voorschot_maand"],"device_class":"monetary","eenheid":"EUR","opties":null,"state_class":null,"unique_id":"sef_voorschot_saldo_elektriciteit"},"sensor.sef_voorschot_saldo_gas":{"attributen":["aangeraden_voorschot","normaal_saldo","reden","voorschot_maand"],"device_class":"monetary","eenheid":"EUR","opties":null,"state_class":null,"unique_id":"sef_voorschot_saldo_gas"},"sensor.sef_vrij_vermogen":{"attributen":[],"device_class":"power","eenheid":"W","opties":null,"state_class":"measurement","unique_id":"sef_vrij_vermogen"}}},"p1_gas":{"data":{"afname_1":"sensor.a1","afname_2":"sensor.a2","enkelvoudig":false,"gas":"sensor.gas","injectie_1":"sensor.i1","injectie_2":"sensor.i2","meter":"abcd1234","sleutel":"sef_goed","tarief_1":"dag","url":"https://x"},"entiteiten":{"binary_sensor.sef_duur_nu":{"attributen":[],"device_class":null,"eenheid":null,"opties":null,"state_class":null,"unique_id":"sef_duur_nu"},"binary_sensor.sef_gegevens_actueel":{"attributen":["reden"],"device_class":null,"eenheid":null,"opties":null,"state_class":null,"unique_id":"sef_gegevens_actueel"},"binary_sensor.sef_goedkoop_nu":{"attributen":[],"device_class":null,"eenheid":null,"opties":null,"state_class":null,"unique_id":"sef_goedkoop_nu"},"binary_sensor.sef_negatieve_afname":{"attributen":[],"device_class":null,"eenheid":null,"opties":null,"state_class":null,"unique_id":"sef_negatieve_afname"},"binary_sensor.sef_negatieve_injectie":{"attributen":[],"device_class":null,"eenheid":null,"opties":null,"state_class":null,"unique_id":"sef_negatieve_injectie"},"binary_sensor.sef_piekrisico":{"attributen":[],"device_class":null,"eenheid":null,"opties":null,"state_class":null,"unique_id":"sef_piekrisico"},"sensor.sef_afnameprijs":{"attributen":["contract","contracttype","kwartieren","raw_today","raw_tomorrow","waarschuwingen","zone"],"device_class":null,"eenheid":"EUR/kWh","opties":null,"state_class":"measurement","unique_id":"sef_afnameprijs"},"sensor.sef_besparing_elektriciteit":{"attributen":["beste_contract","beste_contracttype","huidig_contract","periode_tot","periode_van","reden","vergeleken_op"],"device_class":"monetary","eenheid":"EUR","opties":null,"state_class":null,"unique_id":"sef_besparing_elektriciteit"},"sensor.sef_besparing_gas":{"attributen":["beste_contract","beste_contracttype","huidig_contract","periode_tot","periode_van","reden","vergeleken_op"],"device_class":"monetary","eenheid":"EUR","opties":null,"state_class":null,"unique_id":"sef_besparing_gas"},"sensor.sef_beursprijs_all_in":{"attributen":["kwartieren"],"device_class":null,"eenheid":"EUR/kWh","opties":null,"state_class":"measurement","unique_id":"sef_beursprijs_allin"},"sensor.sef_capaciteitstarief":{"attributen":["gemiddelde_piek_kw","maanden","tarief_eur_kw_jaar"],"device_class":"monetary","eenheid":"EUR","opties":null,"state_class":null,"unique_id":"sef_capaciteitstarief"},"sensor.sef_contract_elektriciteit":{"attributen":["contractdatum","contracttype","leverancier","prijsbron","product","tariefkaart_url","vreg_id"],"device_class":null,"eenheid":null,"opties":null,"state_class":null,"unique_id":"sef_contract_elektriciteit"},"sensor.sef_contract_elektriciteit_dagen_tot_einde":{"attributen":["contract","tot","van"],"device_class":"duration","eenheid":"d","opties":null,"state_class":null,"unique_id":"sef_contract_einde_elektriciteit"},"sensor.sef_contract_gas":{"attributen":[],"device_class":null,"eenheid":null,"opties":null,"state_class":null,"unique_id":"sef_contract_gas"},"sensor.sef_contract_gas_dagen_tot_einde":{"attributen":["contract","tot","van"],"device_class":"duration","eenheid":"d","opties":null,"state_class":null,"unique_id":"sef_contract_einde_gas"},"sensor.sef_gasprijs":{"attributen":[],"device_class":null,"eenheid":"EUR/m³","opties":null,"state_class":"measurement","unique_id":"sef_gasprijs"},"sensor.sef_gemiddelde_prijs_elektriciteit":{"attributen":["beste_contract","beste_gemiddelde_prijs","contract","periode_tot","periode_van","reden","vergeleken_op"],"device_class":null,"eenheid":"c€/kWh","opties":null,"state_class":null,"unique_id":"sef_gemiddelde_prijs_elektriciteit"},"sensor.sef_gemiddelde_prijs_gas":{"attributen":["beste_contract","beste_gemiddelde_prijs","contract","periode_tot","periode_van","reden","vergeleken_op"],"device_class":null,"eenheid":"c€/kWh","opties":null,"state_class":null,"unique_id":"sef_gemiddelde_prijs_gas"},"sensor.sef_goedkoopste_1u":{"attributen":["einde","gemiddelde_prijs","raming"],"device_class":"timestamp","eenheid":null,"opties":null,"state_class":null,"unique_id":"sef_goedkoopste_1u"},"sensor.sef_goedkoopste_2u":{"attributen":["einde","gemiddelde_prijs","raming"],"device_class":"timestamp","eenheid":null,"opties":null,"state_class":null,"unique_id":"sef_goedkoopste_2u"},"sensor.sef_goedkoopste_4u":{"attributen":["einde","gemiddelde_prijs","raming"],"device_class":"timestamp","eenheid":null,"opties":null,"state_class":null,"unique_id":"sef_goedkoopste_4u"},"sensor.sef_hoogste_piek":{"attributen":["kost_eur","maand"],"device_class":"power","eenheid":"kW","opties":null,"state_class":null,"unique_id":"sef_hoogste_piek"},"sensor.sef_injectieprijs":{"attributen":["contract","contracttype","kwartieren","raw_today","raw_tomorrow","waarschuwingen","zone"],"device_class":null,"eenheid":"EUR/kWh","opties":null,"state_class":"measurement","unique_id":"sef_injectieprijs"},"sensor.sef_jaarschatting_elektriciteit":{"attributen":["aangeraden_voorschot","contract","graaddagen","graaddagen_normaal","normaal_kost","normaal_reden","normaal_saldo","reden","referentie","referentie_jaren","saldo","tot","van","voorschot_jaar","waarschuwingen"],"device_class":"monetary","eenheid":"EUR","opties":null,"state_class":null,"unique_id":"sef_jaarschatting_elektriciteit"},"sensor.sef_jaarschatting_gas":{"attributen":["aangeraden_voorschot","contract","graaddagen","graaddagen_normaal","normaal_kost","normaal_reden","normaal_saldo","reden","referentie","referentie_jaren","saldo","tot","van","voorschot_jaar","waarschuwingen"],"device_class":"monetary","eenheid":"EUR","opties":null,"state_class":null,"unique_id":"sef_jaarschatting_gas"},"sensor.sef_kost_deze_maand_elektriciteit":{"attributen":["contract","laatste_14_dagen_kost","reden","tot","van","verschil","voorschot_maand","voorschot_tot_nu","vorige_maand_kost","vorige_maand_verschil","waarschuwingen","zelfde_dagen_vorig_jaar_kost"],"device_class":"monetary","eenheid":"EUR","opties":null,"state_class":null,"unique_id":"sef_kost_maand_elektriciteit"},"sensor.sef_kost_deze_maand_gas":{"attributen":["contract","laatste_14_dagen_kost","reden","tot","van","verschil","voorschot_maand","voorschot_tot_nu","vorige_maand_kost","vorige_maand_verschil","waarschuwingen","zelfde_dagen_vorig_jaar_kost"],"device_class":"monetary","eenheid":"EUR","opties":null,"state_class":null,"unique_id":"sef_kost_maand_gas"},"sensor.sef_kost_nieuwe_piek":{"attributen":[],"device_class":"monetary","eenheid":"EUR","opties":null,"state_class":null,"unique_id":"sef_kost_nieuwe_piek"},"sensor.sef_kost_sinds_afrekening_elektriciteit":{"attributen":["reden","tot","van","verschil","voorschot"],"device_class":"monetary","eenheid":"EUR","opties":null,"state_class":null,"unique_id":"sef_kost_sinds_afrekening_elektriciteit"},"sensor.sef_kost_sinds_afrekening_gas":{"attributen":["reden","tot","van","verschil","voorschot"],"device_class":"monetary","eenheid":"EUR","opties":null,"state_class":null,"unique_id":"sef_kost_sinds_afrekening_gas"},"sensor.sef_kwartiervermogen":{"attributen":[],"device_class":"power","eenheid":"kW","opties":null,"state_class":"measurement","unique_id":"sef_kwartiervermogen"},"sensor.sef_maandpiek":{"attributen":["kost_eur","maanden","ondergrens_kw","tarief_eur_kw_jaar"],"device_class":"power","eenheid":"kW","opties":null,"state_class":"measurement","unique_id":"sef_maandpiek"},"sensor.sef_piekruimte":{"attributen":[],"device_class":"power","eenheid":"kW","opties":null,"state_class":"measurement","unique_id":"sef_piekruimte"},"sensor.sef_prijsrang":{"attributen":["horizon_tot","prijsniveaus"],"device_class":null,"eenheid":"%","opties":null,"state_class":"measurement","unique_id":"sef_prijsrang"},"sensor.sef_spotprijs":{"attributen":["kwartieren","waarschuwingen"],"device_class":null,"eenheid":"EUR/MWh","opties":null,"state_class":"measurement","unique_id":"sef_spotprijs"},"sensor.sef_status":{"attributen":["blokkades","optioneel_open","stap"],"device_class":"enum","eenheid":null,"opties":["in_orde","een_elektriciteitsaansluiting","meetdata_opgeladen","meetdata_recent","contract_onbekend","onbekend","sef_onbereikbaar"],"state_class":null,"unique_id":"sef_status"},"sensor.sef_verwachte_kwartierpiek":{"attributen":[],"device_class":"power","eenheid":"kW","opties":null,"state_class":"measurement","unique_id":"sef_verwachte_kwartierpiek"},"sensor.sef_voorschot_saldo_elektriciteit":{"attributen":["aangeraden_voorschot","normaal_saldo","reden","voorschot_maand"],"device_class":"monetary","eenheid":"EUR","opties":null,"state_class":null,"unique_id":"sef_voorschot_saldo_elektriciteit"},"sensor.sef_voorschot_saldo_gas":{"attributen":["aangeraden_voorschot","normaal_saldo","reden","voorschot_maand"],"device_class":"monetary","eenheid":"EUR","opties":null,"state_class":null,"unique_id":"sef_voorschot_saldo_gas"},"sensor.sef_vrij_vermogen":{"attributen":[],"device_class":"power","eenheid":"W","opties":null,"state_class":"measurement","unique_id":"sef_vrij_vermogen"}}},"prijs":{"data":{"sleutel":"sef_goed","url":"https://x"},"entiteiten":{"binary_sensor.sef_duur_nu":{"attributen":[],"device_class":null,"eenheid":null,"opties":null,"state_class":null,"unique_id":"sef_duur_nu"},"binary_sensor.sef_gegevens_actueel":{"attributen":["reden"],"device_class":null,"eenheid":null,"opties":null,"state_class":null,"unique_id":"sef_gegevens_actueel"},"binary_sensor.sef_goedkoop_nu":{"attributen":[],"device_class":null,"eenheid":null,"opties":null,"state_class":null,"unique_id":"sef_goedkoop_nu"},"binary_sensor.sef_negatieve_afname":{"attributen":[],"device_class":null,"eenheid":null,"opties":null,"state_class":null,"unique_id":"sef_negatieve_afname"},"binary_sensor.sef_negatieve_injectie":{"attributen":[],"device_class":null,"eenheid":null,"opties":null,"state_class":null,"unique_id":"sef_negatieve_injectie"},"sensor.sef_afnameprijs":{"attributen":["contract","contracttype","kwartieren","raw_today","raw_tomorrow","waarschuwingen","zone"],"device_class":null,"eenheid":"EUR/kWh","opties":null,"state_class":"measurement","unique_id":"sef_afnameprijs"},"sensor.sef_besparing_elektriciteit":{"attributen":["beste_contract","beste_contracttype","huidig_contract","periode_tot","periode_van","reden","vergeleken_op"],"device_class":"monetary","eenheid":"EUR","opties":null,"state_class":null,"unique_id":"sef_besparing_elektriciteit"},"sensor.sef_beursprijs_all_in":{"attributen":["kwartieren"],"device_class":null,"eenheid":"EUR/kWh","opties":null,"state_class":"measurement","unique_id":"sef_beursprijs_allin"},"sensor.sef_capaciteitstarief":{"attributen":["gemiddelde_piek_kw","maanden","tarief_eur_kw_jaar"],"device_class":"monetary","eenheid":"EUR","opties":null,"state_class":null,"unique_id":"sef_capaciteitstarief"},"sensor.sef_contract_elektriciteit":{"attributen":["contractdatum","contracttype","leverancier","prijsbron","product","tariefkaart_url","vreg_id"],"device_class":null,"eenheid":null,"opties":null,"state_class":null,"unique_id":"sef_contract_elektriciteit"},"sensor.sef_contract_elektriciteit_dagen_tot_einde":{"attributen":["contract","tot","van"],"device_class":"duration","eenheid":"d","opties":null,"state_class":null,"unique_id":"sef_contract_einde_elektriciteit"},"sensor.sef_gemiddelde_prijs_elektriciteit":{"attributen":["beste_contract","beste_gemiddelde_prijs","contract","periode_tot","periode_van","reden","vergeleken_op"],"device_class":null,"eenheid":"c€/kWh","opties":null,"state_class":null,"unique_id":"sef_gemiddelde_prijs_elektriciteit"},"sensor.sef_goedkoopste_1u":{"attributen":["einde","gemiddelde_prijs","raming"],"device_class":"timestamp","eenheid":null,"opties":null,"state_class":null,"unique_id":"sef_goedkoopste_1u"},"sensor.sef_goedkoopste_2u":{"attributen":["einde","gemiddelde_prijs","raming"],"device_class":"timestamp","eenheid":null,"opties":null,"state_class":null,"unique_id":"sef_goedkoopste_2u"},"sensor.sef_goedkoopste_4u":{"attributen":["einde","gemiddelde_prijs","raming"],"device_class":"timestamp","eenheid":null,"opties":null,"state_class":null,"unique_id":"sef_goedkoopste_4u"},"sensor.sef_hoogste_piek":{"attributen":["kost_eur","maand"],"device_class":"power","eenheid":"kW","opties":null,"state_class":null,"unique_id":"sef_hoogste_piek"},"sensor.sef_injectieprijs":{"attributen":["contract","contracttype","kwartieren","raw_today","raw_tomorrow","waarschuwingen","zone"],"device_class":null,"eenheid":"EUR/kWh","opties":null,"state_class":"measurement","unique_id":"sef_injectieprijs"},"sensor.sef_jaarschatting_elektriciteit":{"attributen":["aangeraden_voorschot","contract","graaddagen","graaddagen_normaal","normaal_kost","normaal_reden","normaal_saldo","reden","referentie","referentie_jaren","saldo","tot","van","voorschot_jaar","waarschuwingen"],"device_class":"monetary","eenheid":"EUR","opties":null,"state_class":null,"unique_id":"sef_jaarschatting_elektriciteit"},"sensor.sef_jaarschatting_gas":{"attributen":["aangeraden_voorschot","contract","graaddagen","graaddagen_normaal","normaal_kost","normaal_reden","normaal_saldo","reden","referentie","referentie_jaren","saldo","tot","van","voorschot_jaar","waarschuwingen"],"device_class":"monetary","eenheid":"EUR","opties":null,"state_class":null,"unique_id":"sef_jaarschatting_gas"},"sensor.sef_kost_deze_maand_elektriciteit":{"attributen":["contract","laatste_14_dagen_kost","reden","tot","van","verschil","voorschot_maand","voorschot_tot_nu","vorige_maand_kost","vorige_maand_verschil","waarschuwingen","zelfde_dagen_vorig_jaar_kost"],"device_class":"monetary","eenheid":"EUR","opties":null,"state_class":null,"unique_id":"sef_kost_maand_elektriciteit"},"sensor.sef_kost_deze_maand_gas":{"attributen":["contract","laatste_14_dagen_kost","reden","tot","van","verschil","voorschot_maand","voorschot_tot_nu","vorige_maand_kost","vorige_maand_verschil","waarschuwingen","zelfde_dagen_vorig_jaar_kost"],"device_class":"monetary","eenheid":"EUR","opties":null,"state_class":null,"unique_id":"sef_kost_maand_gas"},"sensor.sef_kost_sinds_afrekening_elektriciteit":{"attributen":["reden","tot","van","verschil","voorschot"],"device_class":"monetary","eenheid":"EUR","opties":null,"state_class":null,"unique_id":"sef_kost_sinds_afrekening_elektriciteit"},"sensor.sef_kost_sinds_afrekening_gas":{"attributen":["reden","tot","van","verschil","voorschot"],"device_class":"monetary","eenheid":"EUR","opties":null,"state_class":null,"unique_id":"sef_kost_sinds_afrekening_gas"},"sensor.sef_maandpiek":{"attributen":["kost_eur","maanden","ondergrens_kw","tarief_eur_kw_jaar"],"device_class":"power","eenheid":"kW","opties":null,"state_class":"measurement","unique_id":"sef_maandpiek"},"sensor.sef_prijsrang":{"attributen":["horizon_tot","prijsniveaus"],"device_class":null,"eenheid":"%","opties":null,"state_class":"measurement","unique_id":"sef_prijsrang"},"sensor.sef_spotprijs":{"attributen":["kwartieren","waarschuwingen"],"device_class":null,"eenheid":"EUR/MWh","opties":null,"state_class":"measurement","unique_id":"sef_spotprijs"},"sensor.sef_status":{"attributen":["blokkades","optioneel_open","stap"],"device_class":"enum","eenheid":null,"opties":["in_orde","een_elektriciteitsaansluiting","meetdata_opgeladen","meetdata_recent","contract_onbekend","onbekend","sef_onbereikbaar"],"state_class":null,"unique_id":"sef_status"},"sensor.sef_voorschot_saldo_elektriciteit":{"attributen":["aangeraden_voorschot","normaal_saldo","reden","voorschot_maand"],"device_class":"monetary","eenheid":"EUR","opties":null,"state_class":null,"unique_id":"sef_voorschot_saldo_elektriciteit"},"sensor.sef_voorschot_saldo_gas":{"attributen":["aangeraden_voorschot","normaal_saldo","reden","voorschot_maand"],"device_class":"monetary","eenheid":"EUR","opties":null,"state_class":null,"unique_id":"sef_voorschot_saldo_gas"}}},"sturing":{"data":{"afname_1":"sensor.a1","afname_2":"sensor.a2","batterij_capaciteit":5.12,"batterij_laden":"sensor.bl","batterij_modus":"select.m","batterij_ontladen":"sensor.bo","batterij_soc":"sensor.soc","batterij_teken":"laden_positief","batterij_terugmelding":"sensor.t","batterij_vermogen":2500.0,"batterij_vermogen_laden":"number.l","batterij_vermogen_ontladen":"number.o","batterij_waarde_laden":"charge","batterij_waarde_los":"standby","batterij_waarde_ontladen":"discharge","enkelvoudig":false,"gas":"sensor.gas","injectie_1":"sensor.i1","injectie_2":"sensor.i2","meter":"abcd1234","ontladen_net":false,"pv_productie":["sensor.pv"],"sleutel":"sef_goed","tarief_1":"dag","url":"https://x","vermogen":"sensor.w"},"entiteiten":{"binary_sensor.sef_batterij_laden":{"attributen":[],"device_class":null,"eenheid":null,"opties":null,"state_class":null,"unique_id":"sef_batterij_laden"},"binary_sensor.sef_batterij_vasthouden":{"attributen":[],"device_class":null,"eenheid":null,"opties":null,"state_class":null,"unique_id":"sef_batterij_vasthouden"},"binary_sensor.sef_duur_nu":{"attributen":[],"device_class":null,"eenheid":null,"opties":null,"state_class":null,"unique_id":"sef_duur_nu"},"binary_sensor.sef_gegevens_actueel":{"attributen":["reden"],"device_class":null,"eenheid":null,"opties":null,"state_class":null,"unique_id":"sef_gegevens_actueel"},"binary_sensor.sef_goedkoop_nu":{"attributen":[],"device_class":null,"eenheid":null,"opties":null,"state_class":null,"unique_id":"sef_goedkoop_nu"},"binary_sensor.sef_negatieve_afname":{"attributen":[],"device_class":null,"eenheid":null,"opties":null,"state_class":null,"unique_id":"sef_negatieve_afname"},"binary_sensor.sef_negatieve_injectie":{"attributen":[],"device_class":null,"eenheid":null,"opties":null,"state_class":null,"unique_id":"sef_negatieve_injectie"},"binary_sensor.sef_piekrisico":{"attributen":[],"device_class":null,"eenheid":null,"opties":null,"state_class":null,"unique_id":"sef_piekrisico"},"select.sef_modus":{"attributen":[],"device_class":null,"eenheid":null,"opties":["monitor","proefdraai","automatisch"],"state_class":null,"unique_id":"sef_modus"},"select.sef_pauzeduur":{"attributen":[],"device_class":null,"eenheid":null,"opties":["1 uur","tot morgen","altijd"],"state_class":null,"unique_id":"sef_pauzeduur"},"sensor.sef_afnameprijs":{"attributen":["contract","contracttype","kwartieren","raw_today","raw_tomorrow","waarschuwingen","zone"],"device_class":null,"eenheid":"EUR/kWh","opties":null,"state_class":"measurement","unique_id":"sef_afnameprijs"},"sensor.sef_batterij_doel":{"attributen":[],"device_class":null,"eenheid":"%","opties":null,"state_class":"measurement","unique_id":"sef_batterij_doel"},"sensor.sef_batterij_laadvermogen":{"attributen":[],"device_class":"power","eenheid":"W","opties":null,"state_class":"measurement","unique_id":"sef_batterij_laadvermogen"},"sensor.sef_beslissing":{"attributen":["actie","bron_zon","detail","laden_nu_w","modus","vermogen_w","zon_kwh"],"device_class":null,"eenheid":null,"opties":null,"state_class":null,"unique_id":"sef_beslissing"},"sensor.sef_besparing_elektriciteit":{"attributen":["beste_contract","beste_contracttype","huidig_contract","periode_tot","periode_van","reden","vergeleken_op"],"device_class":"monetary","eenheid":"EUR","opties":null,"state_class":null,"unique_id":"sef_besparing_elektriciteit"},"sensor.sef_besparing_gas":{"attributen":["beste_contract","beste_contracttype","huidig_contract","periode_tot","periode_van","reden","vergeleken_op"],"device_class":"monetary","eenheid":"EUR","opties":null,"state_class":null,"unique_id":"sef_besparing_gas"},"sensor.sef_beursprijs_all_in":{"attributen":["kwartieren"],"device_class":null,"eenheid":"EUR/kWh","opties":null,"state_class":"measurement","unique_id":"sef_beursprijs_allin"},"sensor.sef_capaciteitstarief":{"attributen":["gemiddelde_piek_kw","maanden","tarief_eur_kw_jaar"],"device_class":"monetary","eenheid":"EUR","opties":null,"state_class":null,"unique_id":"sef_capaciteitstarief"},"sensor.sef_contract_elektriciteit":{"attributen":["contractdatum","contracttype","leverancier","prijsbron","product","tariefkaart_url","vreg_id"],"device_class":null,"eenheid":null,"opties":null,"state_class":null,"unique_id":"sef_contract_elektriciteit"},"sensor.sef_contract_elektriciteit_dagen_tot_einde":{"attributen":["contract","tot","van"],"device_class":"duration","eenheid":"d","opties":null,"state_class":null,"unique_id":"sef_contract_einde_elektriciteit"},"sensor.sef_contract_gas":{"attributen":[],"device_class":null,"eenheid":null,"opties":null,"state_class":null,"unique_id":"sef_contract_gas"},"sensor.sef_contract_gas_dagen_tot_einde":{"attributen":["contract","tot","van"],"device_class":"duration","eenheid":"d","opties":null,"state_class":null,"unique_id":"sef_contract_einde_gas"},"sensor.sef_gasprijs":{"attributen":[],"device_class":null,"eenheid":"EUR/m³","opties":null,"state_class":"measurement","unique_id":"sef_gasprijs"},"sensor.sef_gemiddelde_prijs_elektriciteit":{"attributen":["beste_contract","beste_gemiddelde_prijs","contract","periode_tot","periode_van","reden","vergeleken_op"],"device_class":null,"eenheid":"c€/kWh","opties":null,"state_class":null,"unique_id":"sef_gemiddelde_prijs_elektriciteit"},"sensor.sef_gemiddelde_prijs_gas":{"attributen":["beste_contract","beste_gemiddelde_prijs","contract","periode_tot","periode_van","reden","vergeleken_op"],"device_class":null,"eenheid":"c€/kWh","opties":null,"state_class":null,"unique_id":"sef_gemiddelde_prijs_gas"},"sensor.sef_goedkoopste_1u":{"attributen":["einde","gemiddelde_prijs","raming"],"device_class":"timestamp","eenheid":null,"opties":null,"state_class":null,"unique_id":"sef_goedkoopste_1u"},"sensor.sef_goedkoopste_2u":{"attributen":["einde","gemiddelde_prijs","raming"],"device_class":"timestamp","eenheid":null,"opties":null,"state_class":null,"unique_id":"sef_goedkoopste_2u"},"sensor.sef_goedkoopste_4u":{"attributen":["einde","gemiddelde_prijs","raming"],"device_class":"timestamp","eenheid":null,"opties":null,"state_class":null,"unique_id":"sef_goedkoopste_4u"},"sensor.sef_hoogste_piek":{"attributen":["kost_eur","maand"],"device_class":"power","eenheid":"kW","opties":null,"state_class":null,"unique_id":"sef_hoogste_piek"},"sensor.sef_injectieprijs":{"attributen":["contract","contracttype","kwartieren","raw_today","raw_tomorrow","waarschuwingen","zone"],"device_class":null,"eenheid":"EUR/kWh","opties":null,"state_class":"measurement","unique_id":"sef_injectieprijs"},"sensor.sef_jaarschatting_elektriciteit":{"attributen":["aangeraden_voorschot","contract","graaddagen","graaddagen_normaal","normaal_kost","normaal_reden","normaal_saldo","reden","referentie","referentie_jaren","saldo","tot","van","voorschot_jaar","waarschuwingen"],"device_class":"monetary","eenheid":"EUR","opties":null,"state_class":null,"unique_id":"sef_jaarschatting_elektriciteit"},"sensor.sef_jaarschatting_gas":{"attributen":["aangeraden_voorschot","contract","graaddagen","graaddagen_normaal","normaal_kost","normaal_reden","normaal_saldo","reden","referentie","referentie_jaren","saldo","tot","van","voorschot_jaar","waarschuwingen"],"device_class":"monetary","eenheid":"EUR","opties":null,"state_class":null,"unique_id":"sef_jaarschatting_gas"},"sensor.sef_kost_deze_maand_elektriciteit":{"attributen":["contract","laatste_14_dagen_kost","reden","tot","van","verschil","voorschot_maand","voorschot_tot_nu","vorige_maand_kost","vorige_maand_verschil","waarschuwingen","zelfde_dagen_vorig_jaar_kost"],"device_class":"monetary","eenheid":"EUR","opties":null,"state_class":null,"unique_id":"sef_kost_maand_elektriciteit"},"sensor.sef_kost_deze_maand_gas":{"attributen":["contract","laatste_14_dagen_kost","reden","tot","van","verschil","voorschot_maand","voorschot_tot_nu","vorige_maand_kost","vorige_maand_verschil","waarschuwingen","zelfde_dagen_vorig_jaar_kost"],"device_class":"monetary","eenheid":"EUR","opties":null,"state_class":null,"unique_id":"sef_kost_maand_gas"},"sensor.sef_kost_nieuwe_piek":{"attributen":[],"device_class":"monetary","eenheid":"EUR","opties":null,"state_class":null,"unique_id":"sef_kost_nieuwe_piek"},"sensor.sef_kost_sinds_afrekening_elektriciteit":{"attributen":["reden","tot","van","verschil","voorschot"],"device_class":"monetary","eenheid":"EUR","opties":null,"state_class":null,"unique_id":"sef_kost_sinds_afrekening_elektriciteit"},"sensor.sef_kost_sinds_afrekening_gas":{"attributen":["reden","tot","van","verschil","voorschot"],"device_class":"monetary","eenheid":"EUR","opties":null,"state_class":null,"unique_id":"sef_kost_sinds_afrekening_gas"},"sensor.sef_kwartiervermogen":{"attributen":[],"device_class":"power","eenheid":"kW","opties":null,"state_class":"measurement","unique_id":"sef_kwartiervermogen"},"sensor.sef_maandpiek":{"attributen":["kost_eur","maanden","ondergrens_kw","tarief_eur_kw_jaar"],"device_class":"power","eenheid":"kW","opties":null,"state_class":"measurement","unique_id":"sef_maandpiek"},"sensor.sef_piekruimte":{"attributen":[],"device_class":"power","eenheid":"kW","opties":null,"state_class":"measurement","unique_id":"sef_piekruimte"},"sensor.sef_prijsrang":{"attributen":["horizon_tot","prijsniveaus"],"device_class":null,"eenheid":"%","opties":null,"state_class":"measurement","unique_id":"sef_prijsrang"},"sensor.sef_proefdraai":{"attributen":["datum","gemiddelde_laadprijs","gisteren","laadkwartieren","model","prijs_ontladen_kwh_model"],"device_class":null,"eenheid":"kwartieren","opties":null,"state_class":"measurement","unique_id":"sef_proefdraai"},"sensor.sef_spotprijs":{"attributen":["kwartieren","waarschuwingen"],"device_class":null,"eenheid":"EUR/MWh","opties":null,"state_class":"measurement","unique_id":"sef_spotprijs"},"sensor.sef_status":{"attributen":["blokkades","optioneel_open","stap"],"device_class":"enum","eenheid":null,"opties":["in_orde","een_elektriciteitsaansluiting","meetdata_opgeladen","meetdata_recent","contract_onbekend","onbekend","sef_onbereikbaar"],"state_class":null,"unique_id":"sef_status"},"sensor.sef_verwachte_kwartierpiek":{"attributen":[],"device_class":"power","eenheid":"kW","opties":null,"state_class":"measurement","unique_id":"sef_verwachte_kwartierpiek"},"sensor.sef_voorschot_saldo_elektriciteit":{"attributen":["aangeraden_voorschot","normaal_saldo","reden","voorschot_maand"],"device_class":"monetary","eenheid":"EUR","opties":null,"state_class":null,"unique_id":"sef_voorschot_saldo_elektriciteit"},"sensor.sef_voorschot_saldo_gas":{"attributen":["aangeraden_voorschot","normaal_saldo","reden","voorschot_maand"],"device_class":"monetary","eenheid":"EUR","opties":null,"state_class":null,"unique_id":"sef_voorschot_saldo_gas"},"sensor.sef_vrij_vermogen":{"attributen":[],"device_class":"power","eenheid":"W","opties":null,"state_class":"measurement","unique_id":"sef_vrij_vermogen"},"switch.sef_pauze":{"attributen":["tot"],"device_class":null,"eenheid":null,"opties":null,"state_class":null,"unique_id":"sef_pauze"}}}}}
+{
+ "0.21.1": {
+  "batterij": {
+   "data": {
+    "afname_1": "sensor.a1",
+    "afname_2": "sensor.a2",
+    "batterij_capaciteit": 5.12,
+    "batterij_laden": "sensor.bl",
+    "batterij_ontladen": "sensor.bo",
+    "batterij_soc": "sensor.soc",
+    "batterij_vermogen": 2500.0,
+    "enkelvoudig": false,
+    "gas": "sensor.gas",
+    "injectie_1": "sensor.i1",
+    "injectie_2": "sensor.i2",
+    "meter": "abcd1234",
+    "sleutel": "sef_goed",
+    "tarief_1": "dag",
+    "url": "https://x",
+    "vermogen": "sensor.w"
+   },
+   "entiteiten": {
+    "binary_sensor.sef_duur_nu": {
+     "attributen": [],
+     "device_class": null,
+     "eenheid": null,
+     "opties": null,
+     "state_class": null,
+     "unique_id": "sef_duur_nu"
+    },
+    "binary_sensor.sef_goedkoop_nu": {
+     "attributen": [],
+     "device_class": null,
+     "eenheid": null,
+     "opties": null,
+     "state_class": null,
+     "unique_id": "sef_goedkoop_nu"
+    },
+    "binary_sensor.sef_piekrisico": {
+     "attributen": [],
+     "device_class": null,
+     "eenheid": null,
+     "opties": null,
+     "state_class": null,
+     "unique_id": "sef_piekrisico"
+    },
+    "select.sef_modus": {
+     "attributen": [],
+     "device_class": null,
+     "eenheid": null,
+     "opties": [
+      "monitor",
+      "proefdraai"
+     ],
+     "state_class": null,
+     "unique_id": "sef_modus"
+    },
+    "sensor.sef_afnameprijs": {
+     "attributen": [
+      "contract",
+      "contracttype",
+      "kwartieren",
+      "waarschuwingen",
+      "zone"
+     ],
+     "device_class": null,
+     "eenheid": "EUR/kWh",
+     "opties": null,
+     "state_class": "measurement",
+     "unique_id": "sef_afnameprijs"
+    },
+    "sensor.sef_beslissing": {
+     "attributen": [
+      "actie",
+      "detail",
+      "modus",
+      "vermogen_w"
+     ],
+     "device_class": null,
+     "eenheid": null,
+     "opties": null,
+     "state_class": null,
+     "unique_id": "sef_beslissing"
+    },
+    "sensor.sef_besparing_elektriciteit": {
+     "attributen": [
+      "beste_contract",
+      "beste_contracttype",
+      "huidig_contract",
+      "periode_tot",
+      "periode_van",
+      "reden",
+      "vergeleken_op"
+     ],
+     "device_class": "monetary",
+     "eenheid": "EUR",
+     "opties": null,
+     "state_class": null,
+     "unique_id": "sef_besparing_elektriciteit"
+    },
+    "sensor.sef_besparing_gas": {
+     "attributen": [
+      "beste_contract",
+      "beste_contracttype",
+      "huidig_contract",
+      "periode_tot",
+      "periode_van",
+      "reden",
+      "vergeleken_op"
+     ],
+     "device_class": "monetary",
+     "eenheid": "EUR",
+     "opties": null,
+     "state_class": null,
+     "unique_id": "sef_besparing_gas"
+    },
+    "sensor.sef_beursprijs_all_in": {
+     "attributen": [
+      "kwartieren"
+     ],
+     "device_class": null,
+     "eenheid": "EUR/kWh",
+     "opties": null,
+     "state_class": "measurement",
+     "unique_id": "sef_beursprijs_allin"
+    },
+    "sensor.sef_capaciteitstarief": {
+     "attributen": [
+      "gemiddelde_piek_kw",
+      "maanden",
+      "tarief_eur_kw_jaar"
+     ],
+     "device_class": "monetary",
+     "eenheid": "EUR",
+     "opties": null,
+     "state_class": null,
+     "unique_id": "sef_capaciteitstarief"
+    },
+    "sensor.sef_contract_elektriciteit": {
+     "attributen": [
+      "contractdatum",
+      "contracttype",
+      "leverancier",
+      "prijsbron",
+      "product",
+      "tariefkaart_url",
+      "vreg_id"
+     ],
+     "device_class": null,
+     "eenheid": null,
+     "opties": null,
+     "state_class": null,
+     "unique_id": "sef_contract_elektriciteit"
+    },
+    "sensor.sef_contract_elektriciteit_dagen_tot_einde": {
+     "attributen": [
+      "contract",
+      "tot",
+      "van"
+     ],
+     "device_class": "duration",
+     "eenheid": "d",
+     "opties": null,
+     "state_class": null,
+     "unique_id": "sef_contract_einde_elektriciteit"
+    },
+    "sensor.sef_contract_gas": {
+     "attributen": [],
+     "device_class": null,
+     "eenheid": null,
+     "opties": null,
+     "state_class": null,
+     "unique_id": "sef_contract_gas"
+    },
+    "sensor.sef_contract_gas_dagen_tot_einde": {
+     "attributen": [
+      "contract",
+      "tot",
+      "van"
+     ],
+     "device_class": "duration",
+     "eenheid": "d",
+     "opties": null,
+     "state_class": null,
+     "unique_id": "sef_contract_einde_gas"
+    },
+    "sensor.sef_gasprijs": {
+     "attributen": [],
+     "device_class": null,
+     "eenheid": "EUR/m³",
+     "opties": null,
+     "state_class": "measurement",
+     "unique_id": "sef_gasprijs"
+    },
+    "sensor.sef_gemiddelde_prijs_elektriciteit": {
+     "attributen": [
+      "beste_contract",
+      "beste_gemiddelde_prijs",
+      "contract",
+      "periode_tot",
+      "periode_van",
+      "reden",
+      "vergeleken_op"
+     ],
+     "device_class": null,
+     "eenheid": "c€/kWh",
+     "opties": null,
+     "state_class": null,
+     "unique_id": "sef_gemiddelde_prijs_elektriciteit"
+    },
+    "sensor.sef_gemiddelde_prijs_gas": {
+     "attributen": [
+      "beste_contract",
+      "beste_gemiddelde_prijs",
+      "contract",
+      "periode_tot",
+      "periode_van",
+      "reden",
+      "vergeleken_op"
+     ],
+     "device_class": null,
+     "eenheid": "c€/kWh",
+     "opties": null,
+     "state_class": null,
+     "unique_id": "sef_gemiddelde_prijs_gas"
+    },
+    "sensor.sef_goedkoopste_1u": {
+     "attributen": [
+      "einde",
+      "gemiddelde_prijs",
+      "raming"
+     ],
+     "device_class": "timestamp",
+     "eenheid": null,
+     "opties": null,
+     "state_class": null,
+     "unique_id": "sef_goedkoopste_1u"
+    },
+    "sensor.sef_goedkoopste_2u": {
+     "attributen": [
+      "einde",
+      "gemiddelde_prijs",
+      "raming"
+     ],
+     "device_class": "timestamp",
+     "eenheid": null,
+     "opties": null,
+     "state_class": null,
+     "unique_id": "sef_goedkoopste_2u"
+    },
+    "sensor.sef_goedkoopste_4u": {
+     "attributen": [
+      "einde",
+      "gemiddelde_prijs",
+      "raming"
+     ],
+     "device_class": "timestamp",
+     "eenheid": null,
+     "opties": null,
+     "state_class": null,
+     "unique_id": "sef_goedkoopste_4u"
+    },
+    "sensor.sef_hoogste_piek": {
+     "attributen": [
+      "kost_eur",
+      "maand"
+     ],
+     "device_class": "power",
+     "eenheid": "kW",
+     "opties": null,
+     "state_class": null,
+     "unique_id": "sef_hoogste_piek"
+    },
+    "sensor.sef_injectieprijs": {
+     "attributen": [
+      "contract",
+      "contracttype",
+      "kwartieren",
+      "waarschuwingen",
+      "zone"
+     ],
+     "device_class": null,
+     "eenheid": "EUR/kWh",
+     "opties": null,
+     "state_class": "measurement",
+     "unique_id": "sef_injectieprijs"
+    },
+    "sensor.sef_jaarschatting_elektriciteit": {
+     "attributen": [
+      "aangeraden_voorschot",
+      "contract",
+      "graaddagen",
+      "graaddagen_normaal",
+      "normaal_kost",
+      "normaal_reden",
+      "normaal_saldo",
+      "reden",
+      "referentie",
+      "referentie_jaren",
+      "saldo",
+      "tot",
+      "van",
+      "voorschot_jaar",
+      "waarschuwingen"
+     ],
+     "device_class": "monetary",
+     "eenheid": "EUR",
+     "opties": null,
+     "state_class": null,
+     "unique_id": "sef_jaarschatting_elektriciteit"
+    },
+    "sensor.sef_jaarschatting_gas": {
+     "attributen": [
+      "aangeraden_voorschot",
+      "contract",
+      "graaddagen",
+      "graaddagen_normaal",
+      "normaal_kost",
+      "normaal_reden",
+      "normaal_saldo",
+      "reden",
+      "referentie",
+      "referentie_jaren",
+      "saldo",
+      "tot",
+      "van",
+      "voorschot_jaar",
+      "waarschuwingen"
+     ],
+     "device_class": "monetary",
+     "eenheid": "EUR",
+     "opties": null,
+     "state_class": null,
+     "unique_id": "sef_jaarschatting_gas"
+    },
+    "sensor.sef_kost_deze_maand_elektriciteit": {
+     "attributen": [
+      "contract",
+      "laatste_14_dagen_kost",
+      "reden",
+      "tot",
+      "van",
+      "verschil",
+      "voorschot_maand",
+      "voorschot_tot_nu",
+      "vorige_maand_kost",
+      "vorige_maand_verschil",
+      "waarschuwingen",
+      "zelfde_dagen_vorig_jaar_kost"
+     ],
+     "device_class": "monetary",
+     "eenheid": "EUR",
+     "opties": null,
+     "state_class": null,
+     "unique_id": "sef_kost_maand_elektriciteit"
+    },
+    "sensor.sef_kost_deze_maand_gas": {
+     "attributen": [
+      "contract",
+      "laatste_14_dagen_kost",
+      "reden",
+      "tot",
+      "van",
+      "verschil",
+      "voorschot_maand",
+      "voorschot_tot_nu",
+      "vorige_maand_kost",
+      "vorige_maand_verschil",
+      "waarschuwingen",
+      "zelfde_dagen_vorig_jaar_kost"
+     ],
+     "device_class": "monetary",
+     "eenheid": "EUR",
+     "opties": null,
+     "state_class": null,
+     "unique_id": "sef_kost_maand_gas"
+    },
+    "sensor.sef_kost_nieuwe_piek": {
+     "attributen": [],
+     "device_class": "monetary",
+     "eenheid": "EUR",
+     "opties": null,
+     "state_class": null,
+     "unique_id": "sef_kost_nieuwe_piek"
+    },
+    "sensor.sef_kost_sinds_afrekening_elektriciteit": {
+     "attributen": [
+      "reden",
+      "tot",
+      "van",
+      "verschil",
+      "voorschot"
+     ],
+     "device_class": "monetary",
+     "eenheid": "EUR",
+     "opties": null,
+     "state_class": null,
+     "unique_id": "sef_kost_sinds_afrekening_elektriciteit"
+    },
+    "sensor.sef_kost_sinds_afrekening_gas": {
+     "attributen": [
+      "reden",
+      "tot",
+      "van",
+      "verschil",
+      "voorschot"
+     ],
+     "device_class": "monetary",
+     "eenheid": "EUR",
+     "opties": null,
+     "state_class": null,
+     "unique_id": "sef_kost_sinds_afrekening_gas"
+    },
+    "sensor.sef_kwartiervermogen": {
+     "attributen": [],
+     "device_class": "power",
+     "eenheid": "kW",
+     "opties": null,
+     "state_class": "measurement",
+     "unique_id": "sef_kwartiervermogen"
+    },
+    "sensor.sef_maandpiek": {
+     "attributen": [
+      "kost_eur",
+      "maanden",
+      "ondergrens_kw",
+      "tarief_eur_kw_jaar"
+     ],
+     "device_class": "power",
+     "eenheid": "kW",
+     "opties": null,
+     "state_class": "measurement",
+     "unique_id": "sef_maandpiek"
+    },
+    "sensor.sef_piekruimte": {
+     "attributen": [],
+     "device_class": "power",
+     "eenheid": "kW",
+     "opties": null,
+     "state_class": "measurement",
+     "unique_id": "sef_piekruimte"
+    },
+    "sensor.sef_prijsrang": {
+     "attributen": [
+      "horizon_tot",
+      "prijsniveaus"
+     ],
+     "device_class": null,
+     "eenheid": "%",
+     "opties": null,
+     "state_class": "measurement",
+     "unique_id": "sef_prijsrang"
+    },
+    "sensor.sef_spotprijs": {
+     "attributen": [
+      "kwartieren",
+      "waarschuwingen"
+     ],
+     "device_class": null,
+     "eenheid": "EUR/MWh",
+     "opties": null,
+     "state_class": "measurement",
+     "unique_id": "sef_spotprijs"
+    },
+    "sensor.sef_verwachte_kwartierpiek": {
+     "attributen": [],
+     "device_class": "power",
+     "eenheid": "kW",
+     "opties": null,
+     "state_class": "measurement",
+     "unique_id": "sef_verwachte_kwartierpiek"
+    },
+    "sensor.sef_voorschot_saldo_elektriciteit": {
+     "attributen": [
+      "aangeraden_voorschot",
+      "normaal_saldo",
+      "reden",
+      "voorschot_maand"
+     ],
+     "device_class": "monetary",
+     "eenheid": "EUR",
+     "opties": null,
+     "state_class": null,
+     "unique_id": "sef_voorschot_saldo_elektriciteit"
+    },
+    "sensor.sef_voorschot_saldo_gas": {
+     "attributen": [
+      "aangeraden_voorschot",
+      "normaal_saldo",
+      "reden",
+      "voorschot_maand"
+     ],
+     "device_class": "monetary",
+     "eenheid": "EUR",
+     "opties": null,
+     "state_class": null,
+     "unique_id": "sef_voorschot_saldo_gas"
+    }
+   }
+  },
+  "p1_gas": {
+   "data": {
+    "afname_1": "sensor.a1",
+    "afname_2": "sensor.a2",
+    "enkelvoudig": false,
+    "gas": "sensor.gas",
+    "injectie_1": "sensor.i1",
+    "injectie_2": "sensor.i2",
+    "meter": "abcd1234",
+    "sleutel": "sef_goed",
+    "tarief_1": "dag",
+    "url": "https://x"
+   },
+   "entiteiten": {
+    "binary_sensor.sef_duur_nu": {
+     "attributen": [],
+     "device_class": null,
+     "eenheid": null,
+     "opties": null,
+     "state_class": null,
+     "unique_id": "sef_duur_nu"
+    },
+    "binary_sensor.sef_goedkoop_nu": {
+     "attributen": [],
+     "device_class": null,
+     "eenheid": null,
+     "opties": null,
+     "state_class": null,
+     "unique_id": "sef_goedkoop_nu"
+    },
+    "binary_sensor.sef_piekrisico": {
+     "attributen": [],
+     "device_class": null,
+     "eenheid": null,
+     "opties": null,
+     "state_class": null,
+     "unique_id": "sef_piekrisico"
+    },
+    "sensor.sef_afnameprijs": {
+     "attributen": [
+      "contract",
+      "contracttype",
+      "kwartieren",
+      "waarschuwingen",
+      "zone"
+     ],
+     "device_class": null,
+     "eenheid": "EUR/kWh",
+     "opties": null,
+     "state_class": "measurement",
+     "unique_id": "sef_afnameprijs"
+    },
+    "sensor.sef_besparing_elektriciteit": {
+     "attributen": [
+      "beste_contract",
+      "beste_contracttype",
+      "huidig_contract",
+      "periode_tot",
+      "periode_van",
+      "reden",
+      "vergeleken_op"
+     ],
+     "device_class": "monetary",
+     "eenheid": "EUR",
+     "opties": null,
+     "state_class": null,
+     "unique_id": "sef_besparing_elektriciteit"
+    },
+    "sensor.sef_besparing_gas": {
+     "attributen": [
+      "beste_contract",
+      "beste_contracttype",
+      "huidig_contract",
+      "periode_tot",
+      "periode_van",
+      "reden",
+      "vergeleken_op"
+     ],
+     "device_class": "monetary",
+     "eenheid": "EUR",
+     "opties": null,
+     "state_class": null,
+     "unique_id": "sef_besparing_gas"
+    },
+    "sensor.sef_beursprijs_all_in": {
+     "attributen": [
+      "kwartieren"
+     ],
+     "device_class": null,
+     "eenheid": "EUR/kWh",
+     "opties": null,
+     "state_class": "measurement",
+     "unique_id": "sef_beursprijs_allin"
+    },
+    "sensor.sef_capaciteitstarief": {
+     "attributen": [
+      "gemiddelde_piek_kw",
+      "maanden",
+      "tarief_eur_kw_jaar"
+     ],
+     "device_class": "monetary",
+     "eenheid": "EUR",
+     "opties": null,
+     "state_class": null,
+     "unique_id": "sef_capaciteitstarief"
+    },
+    "sensor.sef_contract_elektriciteit": {
+     "attributen": [
+      "contractdatum",
+      "contracttype",
+      "leverancier",
+      "prijsbron",
+      "product",
+      "tariefkaart_url",
+      "vreg_id"
+     ],
+     "device_class": null,
+     "eenheid": null,
+     "opties": null,
+     "state_class": null,
+     "unique_id": "sef_contract_elektriciteit"
+    },
+    "sensor.sef_contract_elektriciteit_dagen_tot_einde": {
+     "attributen": [
+      "contract",
+      "tot",
+      "van"
+     ],
+     "device_class": "duration",
+     "eenheid": "d",
+     "opties": null,
+     "state_class": null,
+     "unique_id": "sef_contract_einde_elektriciteit"
+    },
+    "sensor.sef_contract_gas": {
+     "attributen": [],
+     "device_class": null,
+     "eenheid": null,
+     "opties": null,
+     "state_class": null,
+     "unique_id": "sef_contract_gas"
+    },
+    "sensor.sef_contract_gas_dagen_tot_einde": {
+     "attributen": [
+      "contract",
+      "tot",
+      "van"
+     ],
+     "device_class": "duration",
+     "eenheid": "d",
+     "opties": null,
+     "state_class": null,
+     "unique_id": "sef_contract_einde_gas"
+    },
+    "sensor.sef_gasprijs": {
+     "attributen": [],
+     "device_class": null,
+     "eenheid": "EUR/m³",
+     "opties": null,
+     "state_class": "measurement",
+     "unique_id": "sef_gasprijs"
+    },
+    "sensor.sef_gemiddelde_prijs_elektriciteit": {
+     "attributen": [
+      "beste_contract",
+      "beste_gemiddelde_prijs",
+      "contract",
+      "periode_tot",
+      "periode_van",
+      "reden",
+      "vergeleken_op"
+     ],
+     "device_class": null,
+     "eenheid": "c€/kWh",
+     "opties": null,
+     "state_class": null,
+     "unique_id": "sef_gemiddelde_prijs_elektriciteit"
+    },
+    "sensor.sef_gemiddelde_prijs_gas": {
+     "attributen": [
+      "beste_contract",
+      "beste_gemiddelde_prijs",
+      "contract",
+      "periode_tot",
+      "periode_van",
+      "reden",
+      "vergeleken_op"
+     ],
+     "device_class": null,
+     "eenheid": "c€/kWh",
+     "opties": null,
+     "state_class": null,
+     "unique_id": "sef_gemiddelde_prijs_gas"
+    },
+    "sensor.sef_goedkoopste_1u": {
+     "attributen": [
+      "einde",
+      "gemiddelde_prijs",
+      "raming"
+     ],
+     "device_class": "timestamp",
+     "eenheid": null,
+     "opties": null,
+     "state_class": null,
+     "unique_id": "sef_goedkoopste_1u"
+    },
+    "sensor.sef_goedkoopste_2u": {
+     "attributen": [
+      "einde",
+      "gemiddelde_prijs",
+      "raming"
+     ],
+     "device_class": "timestamp",
+     "eenheid": null,
+     "opties": null,
+     "state_class": null,
+     "unique_id": "sef_goedkoopste_2u"
+    },
+    "sensor.sef_goedkoopste_4u": {
+     "attributen": [
+      "einde",
+      "gemiddelde_prijs",
+      "raming"
+     ],
+     "device_class": "timestamp",
+     "eenheid": null,
+     "opties": null,
+     "state_class": null,
+     "unique_id": "sef_goedkoopste_4u"
+    },
+    "sensor.sef_hoogste_piek": {
+     "attributen": [
+      "kost_eur",
+      "maand"
+     ],
+     "device_class": "power",
+     "eenheid": "kW",
+     "opties": null,
+     "state_class": null,
+     "unique_id": "sef_hoogste_piek"
+    },
+    "sensor.sef_injectieprijs": {
+     "attributen": [
+      "contract",
+      "contracttype",
+      "kwartieren",
+      "waarschuwingen",
+      "zone"
+     ],
+     "device_class": null,
+     "eenheid": "EUR/kWh",
+     "opties": null,
+     "state_class": "measurement",
+     "unique_id": "sef_injectieprijs"
+    },
+    "sensor.sef_jaarschatting_elektriciteit": {
+     "attributen": [
+      "aangeraden_voorschot",
+      "contract",
+      "graaddagen",
+      "graaddagen_normaal",
+      "normaal_kost",
+      "normaal_reden",
+      "normaal_saldo",
+      "reden",
+      "referentie",
+      "referentie_jaren",
+      "saldo",
+      "tot",
+      "van",
+      "voorschot_jaar",
+      "waarschuwingen"
+     ],
+     "device_class": "monetary",
+     "eenheid": "EUR",
+     "opties": null,
+     "state_class": null,
+     "unique_id": "sef_jaarschatting_elektriciteit"
+    },
+    "sensor.sef_jaarschatting_gas": {
+     "attributen": [
+      "aangeraden_voorschot",
+      "contract",
+      "graaddagen",
+      "graaddagen_normaal",
+      "normaal_kost",
+      "normaal_reden",
+      "normaal_saldo",
+      "reden",
+      "referentie",
+      "referentie_jaren",
+      "saldo",
+      "tot",
+      "van",
+      "voorschot_jaar",
+      "waarschuwingen"
+     ],
+     "device_class": "monetary",
+     "eenheid": "EUR",
+     "opties": null,
+     "state_class": null,
+     "unique_id": "sef_jaarschatting_gas"
+    },
+    "sensor.sef_kost_deze_maand_elektriciteit": {
+     "attributen": [
+      "contract",
+      "laatste_14_dagen_kost",
+      "reden",
+      "tot",
+      "van",
+      "verschil",
+      "voorschot_maand",
+      "voorschot_tot_nu",
+      "vorige_maand_kost",
+      "vorige_maand_verschil",
+      "waarschuwingen",
+      "zelfde_dagen_vorig_jaar_kost"
+     ],
+     "device_class": "monetary",
+     "eenheid": "EUR",
+     "opties": null,
+     "state_class": null,
+     "unique_id": "sef_kost_maand_elektriciteit"
+    },
+    "sensor.sef_kost_deze_maand_gas": {
+     "attributen": [
+      "contract",
+      "laatste_14_dagen_kost",
+      "reden",
+      "tot",
+      "van",
+      "verschil",
+      "voorschot_maand",
+      "voorschot_tot_nu",
+      "vorige_maand_kost",
+      "vorige_maand_verschil",
+      "waarschuwingen",
+      "zelfde_dagen_vorig_jaar_kost"
+     ],
+     "device_class": "monetary",
+     "eenheid": "EUR",
+     "opties": null,
+     "state_class": null,
+     "unique_id": "sef_kost_maand_gas"
+    },
+    "sensor.sef_kost_nieuwe_piek": {
+     "attributen": [],
+     "device_class": "monetary",
+     "eenheid": "EUR",
+     "opties": null,
+     "state_class": null,
+     "unique_id": "sef_kost_nieuwe_piek"
+    },
+    "sensor.sef_kost_sinds_afrekening_elektriciteit": {
+     "attributen": [
+      "reden",
+      "tot",
+      "van",
+      "verschil",
+      "voorschot"
+     ],
+     "device_class": "monetary",
+     "eenheid": "EUR",
+     "opties": null,
+     "state_class": null,
+     "unique_id": "sef_kost_sinds_afrekening_elektriciteit"
+    },
+    "sensor.sef_kost_sinds_afrekening_gas": {
+     "attributen": [
+      "reden",
+      "tot",
+      "van",
+      "verschil",
+      "voorschot"
+     ],
+     "device_class": "monetary",
+     "eenheid": "EUR",
+     "opties": null,
+     "state_class": null,
+     "unique_id": "sef_kost_sinds_afrekening_gas"
+    },
+    "sensor.sef_kwartiervermogen": {
+     "attributen": [],
+     "device_class": "power",
+     "eenheid": "kW",
+     "opties": null,
+     "state_class": "measurement",
+     "unique_id": "sef_kwartiervermogen"
+    },
+    "sensor.sef_maandpiek": {
+     "attributen": [
+      "kost_eur",
+      "maanden",
+      "ondergrens_kw",
+      "tarief_eur_kw_jaar"
+     ],
+     "device_class": "power",
+     "eenheid": "kW",
+     "opties": null,
+     "state_class": "measurement",
+     "unique_id": "sef_maandpiek"
+    },
+    "sensor.sef_piekruimte": {
+     "attributen": [],
+     "device_class": "power",
+     "eenheid": "kW",
+     "opties": null,
+     "state_class": "measurement",
+     "unique_id": "sef_piekruimte"
+    },
+    "sensor.sef_prijsrang": {
+     "attributen": [
+      "horizon_tot",
+      "prijsniveaus"
+     ],
+     "device_class": null,
+     "eenheid": "%",
+     "opties": null,
+     "state_class": "measurement",
+     "unique_id": "sef_prijsrang"
+    },
+    "sensor.sef_spotprijs": {
+     "attributen": [
+      "kwartieren",
+      "waarschuwingen"
+     ],
+     "device_class": null,
+     "eenheid": "EUR/MWh",
+     "opties": null,
+     "state_class": "measurement",
+     "unique_id": "sef_spotprijs"
+    },
+    "sensor.sef_verwachte_kwartierpiek": {
+     "attributen": [],
+     "device_class": "power",
+     "eenheid": "kW",
+     "opties": null,
+     "state_class": "measurement",
+     "unique_id": "sef_verwachte_kwartierpiek"
+    },
+    "sensor.sef_voorschot_saldo_elektriciteit": {
+     "attributen": [
+      "aangeraden_voorschot",
+      "normaal_saldo",
+      "reden",
+      "voorschot_maand"
+     ],
+     "device_class": "monetary",
+     "eenheid": "EUR",
+     "opties": null,
+     "state_class": null,
+     "unique_id": "sef_voorschot_saldo_elektriciteit"
+    },
+    "sensor.sef_voorschot_saldo_gas": {
+     "attributen": [
+      "aangeraden_voorschot",
+      "normaal_saldo",
+      "reden",
+      "voorschot_maand"
+     ],
+     "device_class": "monetary",
+     "eenheid": "EUR",
+     "opties": null,
+     "state_class": null,
+     "unique_id": "sef_voorschot_saldo_gas"
+    }
+   }
+  },
+  "prijs": {
+   "data": {
+    "sleutel": "sef_goed",
+    "url": "https://x"
+   },
+   "entiteiten": {
+    "binary_sensor.sef_duur_nu": {
+     "attributen": [],
+     "device_class": null,
+     "eenheid": null,
+     "opties": null,
+     "state_class": null,
+     "unique_id": "sef_duur_nu"
+    },
+    "binary_sensor.sef_goedkoop_nu": {
+     "attributen": [],
+     "device_class": null,
+     "eenheid": null,
+     "opties": null,
+     "state_class": null,
+     "unique_id": "sef_goedkoop_nu"
+    },
+    "sensor.sef_afnameprijs": {
+     "attributen": [
+      "contract",
+      "contracttype",
+      "kwartieren",
+      "waarschuwingen",
+      "zone"
+     ],
+     "device_class": null,
+     "eenheid": "EUR/kWh",
+     "opties": null,
+     "state_class": "measurement",
+     "unique_id": "sef_afnameprijs"
+    },
+    "sensor.sef_besparing_elektriciteit": {
+     "attributen": [
+      "beste_contract",
+      "beste_contracttype",
+      "huidig_contract",
+      "periode_tot",
+      "periode_van",
+      "reden",
+      "vergeleken_op"
+     ],
+     "device_class": "monetary",
+     "eenheid": "EUR",
+     "opties": null,
+     "state_class": null,
+     "unique_id": "sef_besparing_elektriciteit"
+    },
+    "sensor.sef_beursprijs_all_in": {
+     "attributen": [
+      "kwartieren"
+     ],
+     "device_class": null,
+     "eenheid": "EUR/kWh",
+     "opties": null,
+     "state_class": "measurement",
+     "unique_id": "sef_beursprijs_allin"
+    },
+    "sensor.sef_capaciteitstarief": {
+     "attributen": [
+      "gemiddelde_piek_kw",
+      "maanden",
+      "tarief_eur_kw_jaar"
+     ],
+     "device_class": "monetary",
+     "eenheid": "EUR",
+     "opties": null,
+     "state_class": null,
+     "unique_id": "sef_capaciteitstarief"
+    },
+    "sensor.sef_contract_elektriciteit": {
+     "attributen": [
+      "contractdatum",
+      "contracttype",
+      "leverancier",
+      "prijsbron",
+      "product",
+      "tariefkaart_url",
+      "vreg_id"
+     ],
+     "device_class": null,
+     "eenheid": null,
+     "opties": null,
+     "state_class": null,
+     "unique_id": "sef_contract_elektriciteit"
+    },
+    "sensor.sef_contract_elektriciteit_dagen_tot_einde": {
+     "attributen": [
+      "contract",
+      "tot",
+      "van"
+     ],
+     "device_class": "duration",
+     "eenheid": "d",
+     "opties": null,
+     "state_class": null,
+     "unique_id": "sef_contract_einde_elektriciteit"
+    },
+    "sensor.sef_gemiddelde_prijs_elektriciteit": {
+     "attributen": [
+      "beste_contract",
+      "beste_gemiddelde_prijs",
+      "contract",
+      "periode_tot",
+      "periode_van",
+      "reden",
+      "vergeleken_op"
+     ],
+     "device_class": null,
+     "eenheid": "c€/kWh",
+     "opties": null,
+     "state_class": null,
+     "unique_id": "sef_gemiddelde_prijs_elektriciteit"
+    },
+    "sensor.sef_goedkoopste_1u": {
+     "attributen": [
+      "einde",
+      "gemiddelde_prijs",
+      "raming"
+     ],
+     "device_class": "timestamp",
+     "eenheid": null,
+     "opties": null,
+     "state_class": null,
+     "unique_id": "sef_goedkoopste_1u"
+    },
+    "sensor.sef_goedkoopste_2u": {
+     "attributen": [
+      "einde",
+      "gemiddelde_prijs",
+      "raming"
+     ],
+     "device_class": "timestamp",
+     "eenheid": null,
+     "opties": null,
+     "state_class": null,
+     "unique_id": "sef_goedkoopste_2u"
+    },
+    "sensor.sef_goedkoopste_4u": {
+     "attributen": [
+      "einde",
+      "gemiddelde_prijs",
+      "raming"
+     ],
+     "device_class": "timestamp",
+     "eenheid": null,
+     "opties": null,
+     "state_class": null,
+     "unique_id": "sef_goedkoopste_4u"
+    },
+    "sensor.sef_hoogste_piek": {
+     "attributen": [
+      "kost_eur",
+      "maand"
+     ],
+     "device_class": "power",
+     "eenheid": "kW",
+     "opties": null,
+     "state_class": null,
+     "unique_id": "sef_hoogste_piek"
+    },
+    "sensor.sef_injectieprijs": {
+     "attributen": [
+      "contract",
+      "contracttype",
+      "kwartieren",
+      "waarschuwingen",
+      "zone"
+     ],
+     "device_class": null,
+     "eenheid": "EUR/kWh",
+     "opties": null,
+     "state_class": "measurement",
+     "unique_id": "sef_injectieprijs"
+    },
+    "sensor.sef_jaarschatting_elektriciteit": {
+     "attributen": [
+      "aangeraden_voorschot",
+      "contract",
+      "graaddagen",
+      "graaddagen_normaal",
+      "normaal_kost",
+      "normaal_reden",
+      "normaal_saldo",
+      "reden",
+      "referentie",
+      "referentie_jaren",
+      "saldo",
+      "tot",
+      "van",
+      "voorschot_jaar",
+      "waarschuwingen"
+     ],
+     "device_class": "monetary",
+     "eenheid": "EUR",
+     "opties": null,
+     "state_class": null,
+     "unique_id": "sef_jaarschatting_elektriciteit"
+    },
+    "sensor.sef_jaarschatting_gas": {
+     "attributen": [
+      "aangeraden_voorschot",
+      "contract",
+      "graaddagen",
+      "graaddagen_normaal",
+      "normaal_kost",
+      "normaal_reden",
+      "normaal_saldo",
+      "reden",
+      "referentie",
+      "referentie_jaren",
+      "saldo",
+      "tot",
+      "van",
+      "voorschot_jaar",
+      "waarschuwingen"
+     ],
+     "device_class": "monetary",
+     "eenheid": "EUR",
+     "opties": null,
+     "state_class": null,
+     "unique_id": "sef_jaarschatting_gas"
+    },
+    "sensor.sef_kost_deze_maand_elektriciteit": {
+     "attributen": [
+      "contract",
+      "laatste_14_dagen_kost",
+      "reden",
+      "tot",
+      "van",
+      "verschil",
+      "voorschot_maand",
+      "voorschot_tot_nu",
+      "vorige_maand_kost",
+      "vorige_maand_verschil",
+      "waarschuwingen",
+      "zelfde_dagen_vorig_jaar_kost"
+     ],
+     "device_class": "monetary",
+     "eenheid": "EUR",
+     "opties": null,
+     "state_class": null,
+     "unique_id": "sef_kost_maand_elektriciteit"
+    },
+    "sensor.sef_kost_deze_maand_gas": {
+     "attributen": [
+      "contract",
+      "laatste_14_dagen_kost",
+      "reden",
+      "tot",
+      "van",
+      "verschil",
+      "voorschot_maand",
+      "voorschot_tot_nu",
+      "vorige_maand_kost",
+      "vorige_maand_verschil",
+      "waarschuwingen",
+      "zelfde_dagen_vorig_jaar_kost"
+     ],
+     "device_class": "monetary",
+     "eenheid": "EUR",
+     "opties": null,
+     "state_class": null,
+     "unique_id": "sef_kost_maand_gas"
+    },
+    "sensor.sef_kost_sinds_afrekening_elektriciteit": {
+     "attributen": [
+      "reden",
+      "tot",
+      "van",
+      "verschil",
+      "voorschot"
+     ],
+     "device_class": "monetary",
+     "eenheid": "EUR",
+     "opties": null,
+     "state_class": null,
+     "unique_id": "sef_kost_sinds_afrekening_elektriciteit"
+    },
+    "sensor.sef_kost_sinds_afrekening_gas": {
+     "attributen": [
+      "reden",
+      "tot",
+      "van",
+      "verschil",
+      "voorschot"
+     ],
+     "device_class": "monetary",
+     "eenheid": "EUR",
+     "opties": null,
+     "state_class": null,
+     "unique_id": "sef_kost_sinds_afrekening_gas"
+    },
+    "sensor.sef_maandpiek": {
+     "attributen": [
+      "kost_eur",
+      "maanden",
+      "ondergrens_kw",
+      "tarief_eur_kw_jaar"
+     ],
+     "device_class": "power",
+     "eenheid": "kW",
+     "opties": null,
+     "state_class": "measurement",
+     "unique_id": "sef_maandpiek"
+    },
+    "sensor.sef_prijsrang": {
+     "attributen": [
+      "horizon_tot",
+      "prijsniveaus"
+     ],
+     "device_class": null,
+     "eenheid": "%",
+     "opties": null,
+     "state_class": "measurement",
+     "unique_id": "sef_prijsrang"
+    },
+    "sensor.sef_spotprijs": {
+     "attributen": [
+      "kwartieren",
+      "waarschuwingen"
+     ],
+     "device_class": null,
+     "eenheid": "EUR/MWh",
+     "opties": null,
+     "state_class": "measurement",
+     "unique_id": "sef_spotprijs"
+    },
+    "sensor.sef_voorschot_saldo_elektriciteit": {
+     "attributen": [
+      "aangeraden_voorschot",
+      "normaal_saldo",
+      "reden",
+      "voorschot_maand"
+     ],
+     "device_class": "monetary",
+     "eenheid": "EUR",
+     "opties": null,
+     "state_class": null,
+     "unique_id": "sef_voorschot_saldo_elektriciteit"
+    },
+    "sensor.sef_voorschot_saldo_gas": {
+     "attributen": [
+      "aangeraden_voorschot",
+      "normaal_saldo",
+      "reden",
+      "voorschot_maand"
+     ],
+     "device_class": "monetary",
+     "eenheid": "EUR",
+     "opties": null,
+     "state_class": null,
+     "unique_id": "sef_voorschot_saldo_gas"
+    }
+   }
+  }
+ },
+ "0.28.0": {
+  "batterij": {
+   "data": {
+    "afname_1": "sensor.a1",
+    "afname_2": "sensor.a2",
+    "batterij_capaciteit": 5.12,
+    "batterij_laden": "sensor.bl",
+    "batterij_ontladen": "sensor.bo",
+    "batterij_soc": "sensor.soc",
+    "batterij_vermogen": 2500.0,
+    "enkelvoudig": false,
+    "gas": "sensor.gas",
+    "injectie_1": "sensor.i1",
+    "injectie_2": "sensor.i2",
+    "meter": "abcd1234",
+    "sleutel": "sef_goed",
+    "tarief_1": "dag",
+    "url": "https://x",
+    "vermogen": "sensor.w"
+   },
+   "entiteiten": {
+    "binary_sensor.sef_batterij_laden": {
+     "attributen": [],
+     "device_class": null,
+     "eenheid": null,
+     "opties": null,
+     "state_class": null,
+     "unique_id": "sef_batterij_laden"
+    },
+    "binary_sensor.sef_batterij_vasthouden": {
+     "attributen": [],
+     "device_class": null,
+     "eenheid": null,
+     "opties": null,
+     "state_class": null,
+     "unique_id": "sef_batterij_vasthouden"
+    },
+    "binary_sensor.sef_duur_nu": {
+     "attributen": [],
+     "device_class": null,
+     "eenheid": null,
+     "opties": null,
+     "state_class": null,
+     "unique_id": "sef_duur_nu"
+    },
+    "binary_sensor.sef_gegevens_actueel": {
+     "attributen": [
+      "reden"
+     ],
+     "device_class": null,
+     "eenheid": null,
+     "opties": null,
+     "state_class": null,
+     "unique_id": "sef_gegevens_actueel"
+    },
+    "binary_sensor.sef_goedkoop_nu": {
+     "attributen": [],
+     "device_class": null,
+     "eenheid": null,
+     "opties": null,
+     "state_class": null,
+     "unique_id": "sef_goedkoop_nu"
+    },
+    "binary_sensor.sef_negatieve_afname": {
+     "attributen": [],
+     "device_class": null,
+     "eenheid": null,
+     "opties": null,
+     "state_class": null,
+     "unique_id": "sef_negatieve_afname"
+    },
+    "binary_sensor.sef_negatieve_injectie": {
+     "attributen": [],
+     "device_class": null,
+     "eenheid": null,
+     "opties": null,
+     "state_class": null,
+     "unique_id": "sef_negatieve_injectie"
+    },
+    "binary_sensor.sef_piekrisico": {
+     "attributen": [],
+     "device_class": null,
+     "eenheid": null,
+     "opties": null,
+     "state_class": null,
+     "unique_id": "sef_piekrisico"
+    },
+    "select.sef_modus": {
+     "attributen": [],
+     "device_class": null,
+     "eenheid": null,
+     "opties": [
+      "monitor",
+      "proefdraai"
+     ],
+     "state_class": null,
+     "unique_id": "sef_modus"
+    },
+    "sensor.sef_afnameprijs": {
+     "attributen": [
+      "contract",
+      "contracttype",
+      "kwartieren",
+      "raw_today",
+      "raw_tomorrow",
+      "waarschuwingen",
+      "zone"
+     ],
+     "device_class": null,
+     "eenheid": "EUR/kWh",
+     "opties": null,
+     "state_class": "measurement",
+     "unique_id": "sef_afnameprijs"
+    },
+    "sensor.sef_batterij_doel": {
+     "attributen": [],
+     "device_class": null,
+     "eenheid": "%",
+     "opties": null,
+     "state_class": "measurement",
+     "unique_id": "sef_batterij_doel"
+    },
+    "sensor.sef_batterij_laadvermogen": {
+     "attributen": [],
+     "device_class": "power",
+     "eenheid": "W",
+     "opties": null,
+     "state_class": "measurement",
+     "unique_id": "sef_batterij_laadvermogen"
+    },
+    "sensor.sef_beslissing": {
+     "attributen": [
+      "actie",
+      "bron_zon",
+      "detail",
+      "laden_nu_w",
+      "modus",
+      "vermogen_w",
+      "zon_kwh"
+     ],
+     "device_class": null,
+     "eenheid": null,
+     "opties": null,
+     "state_class": null,
+     "unique_id": "sef_beslissing"
+    },
+    "sensor.sef_besparing_elektriciteit": {
+     "attributen": [
+      "beste_contract",
+      "beste_contracttype",
+      "huidig_contract",
+      "periode_tot",
+      "periode_van",
+      "reden",
+      "vergeleken_op"
+     ],
+     "device_class": "monetary",
+     "eenheid": "EUR",
+     "opties": null,
+     "state_class": null,
+     "unique_id": "sef_besparing_elektriciteit"
+    },
+    "sensor.sef_besparing_gas": {
+     "attributen": [
+      "beste_contract",
+      "beste_contracttype",
+      "huidig_contract",
+      "periode_tot",
+      "periode_van",
+      "reden",
+      "vergeleken_op"
+     ],
+     "device_class": "monetary",
+     "eenheid": "EUR",
+     "opties": null,
+     "state_class": null,
+     "unique_id": "sef_besparing_gas"
+    },
+    "sensor.sef_beursprijs_all_in": {
+     "attributen": [
+      "kwartieren"
+     ],
+     "device_class": null,
+     "eenheid": "EUR/kWh",
+     "opties": null,
+     "state_class": "measurement",
+     "unique_id": "sef_beursprijs_allin"
+    },
+    "sensor.sef_capaciteitstarief": {
+     "attributen": [
+      "gemiddelde_piek_kw",
+      "maanden",
+      "tarief_eur_kw_jaar"
+     ],
+     "device_class": "monetary",
+     "eenheid": "EUR",
+     "opties": null,
+     "state_class": null,
+     "unique_id": "sef_capaciteitstarief"
+    },
+    "sensor.sef_contract_elektriciteit": {
+     "attributen": [
+      "contractdatum",
+      "contracttype",
+      "leverancier",
+      "prijsbron",
+      "product",
+      "tariefkaart_url",
+      "vreg_id"
+     ],
+     "device_class": null,
+     "eenheid": null,
+     "opties": null,
+     "state_class": null,
+     "unique_id": "sef_contract_elektriciteit"
+    },
+    "sensor.sef_contract_elektriciteit_dagen_tot_einde": {
+     "attributen": [
+      "contract",
+      "tot",
+      "van"
+     ],
+     "device_class": "duration",
+     "eenheid": "d",
+     "opties": null,
+     "state_class": null,
+     "unique_id": "sef_contract_einde_elektriciteit"
+    },
+    "sensor.sef_contract_gas": {
+     "attributen": [],
+     "device_class": null,
+     "eenheid": null,
+     "opties": null,
+     "state_class": null,
+     "unique_id": "sef_contract_gas"
+    },
+    "sensor.sef_contract_gas_dagen_tot_einde": {
+     "attributen": [
+      "contract",
+      "tot",
+      "van"
+     ],
+     "device_class": "duration",
+     "eenheid": "d",
+     "opties": null,
+     "state_class": null,
+     "unique_id": "sef_contract_einde_gas"
+    },
+    "sensor.sef_gasprijs": {
+     "attributen": [],
+     "device_class": null,
+     "eenheid": "EUR/m³",
+     "opties": null,
+     "state_class": "measurement",
+     "unique_id": "sef_gasprijs"
+    },
+    "sensor.sef_gemiddelde_prijs_elektriciteit": {
+     "attributen": [
+      "beste_contract",
+      "beste_gemiddelde_prijs",
+      "contract",
+      "periode_tot",
+      "periode_van",
+      "reden",
+      "vergeleken_op"
+     ],
+     "device_class": null,
+     "eenheid": "c€/kWh",
+     "opties": null,
+     "state_class": null,
+     "unique_id": "sef_gemiddelde_prijs_elektriciteit"
+    },
+    "sensor.sef_gemiddelde_prijs_gas": {
+     "attributen": [
+      "beste_contract",
+      "beste_gemiddelde_prijs",
+      "contract",
+      "periode_tot",
+      "periode_van",
+      "reden",
+      "vergeleken_op"
+     ],
+     "device_class": null,
+     "eenheid": "c€/kWh",
+     "opties": null,
+     "state_class": null,
+     "unique_id": "sef_gemiddelde_prijs_gas"
+    },
+    "sensor.sef_goedkoopste_1u": {
+     "attributen": [
+      "einde",
+      "gemiddelde_prijs",
+      "raming"
+     ],
+     "device_class": "timestamp",
+     "eenheid": null,
+     "opties": null,
+     "state_class": null,
+     "unique_id": "sef_goedkoopste_1u"
+    },
+    "sensor.sef_goedkoopste_2u": {
+     "attributen": [
+      "einde",
+      "gemiddelde_prijs",
+      "raming"
+     ],
+     "device_class": "timestamp",
+     "eenheid": null,
+     "opties": null,
+     "state_class": null,
+     "unique_id": "sef_goedkoopste_2u"
+    },
+    "sensor.sef_goedkoopste_4u": {
+     "attributen": [
+      "einde",
+      "gemiddelde_prijs",
+      "raming"
+     ],
+     "device_class": "timestamp",
+     "eenheid": null,
+     "opties": null,
+     "state_class": null,
+     "unique_id": "sef_goedkoopste_4u"
+    },
+    "sensor.sef_hoogste_piek": {
+     "attributen": [
+      "kost_eur",
+      "maand"
+     ],
+     "device_class": "power",
+     "eenheid": "kW",
+     "opties": null,
+     "state_class": null,
+     "unique_id": "sef_hoogste_piek"
+    },
+    "sensor.sef_injectieprijs": {
+     "attributen": [
+      "contract",
+      "contracttype",
+      "kwartieren",
+      "raw_today",
+      "raw_tomorrow",
+      "waarschuwingen",
+      "zone"
+     ],
+     "device_class": null,
+     "eenheid": "EUR/kWh",
+     "opties": null,
+     "state_class": "measurement",
+     "unique_id": "sef_injectieprijs"
+    },
+    "sensor.sef_jaarschatting_elektriciteit": {
+     "attributen": [
+      "aangeraden_voorschot",
+      "contract",
+      "graaddagen",
+      "graaddagen_normaal",
+      "normaal_kost",
+      "normaal_reden",
+      "normaal_saldo",
+      "reden",
+      "referentie",
+      "referentie_jaren",
+      "saldo",
+      "tot",
+      "van",
+      "voorschot_jaar",
+      "waarschuwingen"
+     ],
+     "device_class": "monetary",
+     "eenheid": "EUR",
+     "opties": null,
+     "state_class": null,
+     "unique_id": "sef_jaarschatting_elektriciteit"
+    },
+    "sensor.sef_jaarschatting_gas": {
+     "attributen": [
+      "aangeraden_voorschot",
+      "contract",
+      "graaddagen",
+      "graaddagen_normaal",
+      "normaal_kost",
+      "normaal_reden",
+      "normaal_saldo",
+      "reden",
+      "referentie",
+      "referentie_jaren",
+      "saldo",
+      "tot",
+      "van",
+      "voorschot_jaar",
+      "waarschuwingen"
+     ],
+     "device_class": "monetary",
+     "eenheid": "EUR",
+     "opties": null,
+     "state_class": null,
+     "unique_id": "sef_jaarschatting_gas"
+    },
+    "sensor.sef_kost_deze_maand_elektriciteit": {
+     "attributen": [
+      "contract",
+      "laatste_14_dagen_kost",
+      "reden",
+      "tot",
+      "van",
+      "verschil",
+      "voorschot_maand",
+      "voorschot_tot_nu",
+      "vorige_maand_kost",
+      "vorige_maand_verschil",
+      "waarschuwingen",
+      "zelfde_dagen_vorig_jaar_kost"
+     ],
+     "device_class": "monetary",
+     "eenheid": "EUR",
+     "opties": null,
+     "state_class": null,
+     "unique_id": "sef_kost_maand_elektriciteit"
+    },
+    "sensor.sef_kost_deze_maand_gas": {
+     "attributen": [
+      "contract",
+      "laatste_14_dagen_kost",
+      "reden",
+      "tot",
+      "van",
+      "verschil",
+      "voorschot_maand",
+      "voorschot_tot_nu",
+      "vorige_maand_kost",
+      "vorige_maand_verschil",
+      "waarschuwingen",
+      "zelfde_dagen_vorig_jaar_kost"
+     ],
+     "device_class": "monetary",
+     "eenheid": "EUR",
+     "opties": null,
+     "state_class": null,
+     "unique_id": "sef_kost_maand_gas"
+    },
+    "sensor.sef_kost_nieuwe_piek": {
+     "attributen": [],
+     "device_class": "monetary",
+     "eenheid": "EUR",
+     "opties": null,
+     "state_class": null,
+     "unique_id": "sef_kost_nieuwe_piek"
+    },
+    "sensor.sef_kost_sinds_afrekening_elektriciteit": {
+     "attributen": [
+      "reden",
+      "tot",
+      "van",
+      "verschil",
+      "voorschot"
+     ],
+     "device_class": "monetary",
+     "eenheid": "EUR",
+     "opties": null,
+     "state_class": null,
+     "unique_id": "sef_kost_sinds_afrekening_elektriciteit"
+    },
+    "sensor.sef_kost_sinds_afrekening_gas": {
+     "attributen": [
+      "reden",
+      "tot",
+      "van",
+      "verschil",
+      "voorschot"
+     ],
+     "device_class": "monetary",
+     "eenheid": "EUR",
+     "opties": null,
+     "state_class": null,
+     "unique_id": "sef_kost_sinds_afrekening_gas"
+    },
+    "sensor.sef_kwartiervermogen": {
+     "attributen": [],
+     "device_class": "power",
+     "eenheid": "kW",
+     "opties": null,
+     "state_class": "measurement",
+     "unique_id": "sef_kwartiervermogen"
+    },
+    "sensor.sef_maandpiek": {
+     "attributen": [
+      "kost_eur",
+      "maanden",
+      "ondergrens_kw",
+      "tarief_eur_kw_jaar"
+     ],
+     "device_class": "power",
+     "eenheid": "kW",
+     "opties": null,
+     "state_class": "measurement",
+     "unique_id": "sef_maandpiek"
+    },
+    "sensor.sef_piekruimte": {
+     "attributen": [],
+     "device_class": "power",
+     "eenheid": "kW",
+     "opties": null,
+     "state_class": "measurement",
+     "unique_id": "sef_piekruimte"
+    },
+    "sensor.sef_prijsrang": {
+     "attributen": [
+      "horizon_tot",
+      "prijsniveaus"
+     ],
+     "device_class": null,
+     "eenheid": "%",
+     "opties": null,
+     "state_class": "measurement",
+     "unique_id": "sef_prijsrang"
+    },
+    "sensor.sef_proefdraai": {
+     "attributen": [
+      "datum",
+      "gemiddelde_laadprijs",
+      "gisteren",
+      "laadkwartieren",
+      "model",
+      "prijs_ontladen_kwh_model"
+     ],
+     "device_class": null,
+     "eenheid": "kwartieren",
+     "opties": null,
+     "state_class": "measurement",
+     "unique_id": "sef_proefdraai"
+    },
+    "sensor.sef_spotprijs": {
+     "attributen": [
+      "kwartieren",
+      "waarschuwingen"
+     ],
+     "device_class": null,
+     "eenheid": "EUR/MWh",
+     "opties": null,
+     "state_class": "measurement",
+     "unique_id": "sef_spotprijs"
+    },
+    "sensor.sef_status": {
+     "attributen": [
+      "blokkades",
+      "optioneel_open",
+      "stap"
+     ],
+     "device_class": "enum",
+     "eenheid": null,
+     "opties": [
+      "in_orde",
+      "een_elektriciteitsaansluiting",
+      "meetdata_opgeladen",
+      "meetdata_recent",
+      "contract_onbekend",
+      "onbekend",
+      "sef_onbereikbaar"
+     ],
+     "state_class": null,
+     "unique_id": "sef_status"
+    },
+    "sensor.sef_verwachte_kwartierpiek": {
+     "attributen": [],
+     "device_class": "power",
+     "eenheid": "kW",
+     "opties": null,
+     "state_class": "measurement",
+     "unique_id": "sef_verwachte_kwartierpiek"
+    },
+    "sensor.sef_voorschot_saldo_elektriciteit": {
+     "attributen": [
+      "aangeraden_voorschot",
+      "normaal_saldo",
+      "reden",
+      "voorschot_maand"
+     ],
+     "device_class": "monetary",
+     "eenheid": "EUR",
+     "opties": null,
+     "state_class": null,
+     "unique_id": "sef_voorschot_saldo_elektriciteit"
+    },
+    "sensor.sef_voorschot_saldo_gas": {
+     "attributen": [
+      "aangeraden_voorschot",
+      "normaal_saldo",
+      "reden",
+      "voorschot_maand"
+     ],
+     "device_class": "monetary",
+     "eenheid": "EUR",
+     "opties": null,
+     "state_class": null,
+     "unique_id": "sef_voorschot_saldo_gas"
+    },
+    "sensor.sef_vrij_vermogen": {
+     "attributen": [],
+     "device_class": "power",
+     "eenheid": "W",
+     "opties": null,
+     "state_class": "measurement",
+     "unique_id": "sef_vrij_vermogen"
+    }
+   }
+  },
+  "p1_gas": {
+   "data": {
+    "afname_1": "sensor.a1",
+    "afname_2": "sensor.a2",
+    "enkelvoudig": false,
+    "gas": "sensor.gas",
+    "injectie_1": "sensor.i1",
+    "injectie_2": "sensor.i2",
+    "meter": "abcd1234",
+    "sleutel": "sef_goed",
+    "tarief_1": "dag",
+    "url": "https://x"
+   },
+   "entiteiten": {
+    "binary_sensor.sef_duur_nu": {
+     "attributen": [],
+     "device_class": null,
+     "eenheid": null,
+     "opties": null,
+     "state_class": null,
+     "unique_id": "sef_duur_nu"
+    },
+    "binary_sensor.sef_gegevens_actueel": {
+     "attributen": [
+      "reden"
+     ],
+     "device_class": null,
+     "eenheid": null,
+     "opties": null,
+     "state_class": null,
+     "unique_id": "sef_gegevens_actueel"
+    },
+    "binary_sensor.sef_goedkoop_nu": {
+     "attributen": [],
+     "device_class": null,
+     "eenheid": null,
+     "opties": null,
+     "state_class": null,
+     "unique_id": "sef_goedkoop_nu"
+    },
+    "binary_sensor.sef_negatieve_afname": {
+     "attributen": [],
+     "device_class": null,
+     "eenheid": null,
+     "opties": null,
+     "state_class": null,
+     "unique_id": "sef_negatieve_afname"
+    },
+    "binary_sensor.sef_negatieve_injectie": {
+     "attributen": [],
+     "device_class": null,
+     "eenheid": null,
+     "opties": null,
+     "state_class": null,
+     "unique_id": "sef_negatieve_injectie"
+    },
+    "binary_sensor.sef_piekrisico": {
+     "attributen": [],
+     "device_class": null,
+     "eenheid": null,
+     "opties": null,
+     "state_class": null,
+     "unique_id": "sef_piekrisico"
+    },
+    "sensor.sef_afnameprijs": {
+     "attributen": [
+      "contract",
+      "contracttype",
+      "kwartieren",
+      "raw_today",
+      "raw_tomorrow",
+      "waarschuwingen",
+      "zone"
+     ],
+     "device_class": null,
+     "eenheid": "EUR/kWh",
+     "opties": null,
+     "state_class": "measurement",
+     "unique_id": "sef_afnameprijs"
+    },
+    "sensor.sef_besparing_elektriciteit": {
+     "attributen": [
+      "beste_contract",
+      "beste_contracttype",
+      "huidig_contract",
+      "periode_tot",
+      "periode_van",
+      "reden",
+      "vergeleken_op"
+     ],
+     "device_class": "monetary",
+     "eenheid": "EUR",
+     "opties": null,
+     "state_class": null,
+     "unique_id": "sef_besparing_elektriciteit"
+    },
+    "sensor.sef_besparing_gas": {
+     "attributen": [
+      "beste_contract",
+      "beste_contracttype",
+      "huidig_contract",
+      "periode_tot",
+      "periode_van",
+      "reden",
+      "vergeleken_op"
+     ],
+     "device_class": "monetary",
+     "eenheid": "EUR",
+     "opties": null,
+     "state_class": null,
+     "unique_id": "sef_besparing_gas"
+    },
+    "sensor.sef_beursprijs_all_in": {
+     "attributen": [
+      "kwartieren"
+     ],
+     "device_class": null,
+     "eenheid": "EUR/kWh",
+     "opties": null,
+     "state_class": "measurement",
+     "unique_id": "sef_beursprijs_allin"
+    },
+    "sensor.sef_capaciteitstarief": {
+     "attributen": [
+      "gemiddelde_piek_kw",
+      "maanden",
+      "tarief_eur_kw_jaar"
+     ],
+     "device_class": "monetary",
+     "eenheid": "EUR",
+     "opties": null,
+     "state_class": null,
+     "unique_id": "sef_capaciteitstarief"
+    },
+    "sensor.sef_contract_elektriciteit": {
+     "attributen": [
+      "contractdatum",
+      "contracttype",
+      "leverancier",
+      "prijsbron",
+      "product",
+      "tariefkaart_url",
+      "vreg_id"
+     ],
+     "device_class": null,
+     "eenheid": null,
+     "opties": null,
+     "state_class": null,
+     "unique_id": "sef_contract_elektriciteit"
+    },
+    "sensor.sef_contract_elektriciteit_dagen_tot_einde": {
+     "attributen": [
+      "contract",
+      "tot",
+      "van"
+     ],
+     "device_class": "duration",
+     "eenheid": "d",
+     "opties": null,
+     "state_class": null,
+     "unique_id": "sef_contract_einde_elektriciteit"
+    },
+    "sensor.sef_contract_gas": {
+     "attributen": [],
+     "device_class": null,
+     "eenheid": null,
+     "opties": null,
+     "state_class": null,
+     "unique_id": "sef_contract_gas"
+    },
+    "sensor.sef_contract_gas_dagen_tot_einde": {
+     "attributen": [
+      "contract",
+      "tot",
+      "van"
+     ],
+     "device_class": "duration",
+     "eenheid": "d",
+     "opties": null,
+     "state_class": null,
+     "unique_id": "sef_contract_einde_gas"
+    },
+    "sensor.sef_gasprijs": {
+     "attributen": [],
+     "device_class": null,
+     "eenheid": "EUR/m³",
+     "opties": null,
+     "state_class": "measurement",
+     "unique_id": "sef_gasprijs"
+    },
+    "sensor.sef_gemiddelde_prijs_elektriciteit": {
+     "attributen": [
+      "beste_contract",
+      "beste_gemiddelde_prijs",
+      "contract",
+      "periode_tot",
+      "periode_van",
+      "reden",
+      "vergeleken_op"
+     ],
+     "device_class": null,
+     "eenheid": "c€/kWh",
+     "opties": null,
+     "state_class": null,
+     "unique_id": "sef_gemiddelde_prijs_elektriciteit"
+    },
+    "sensor.sef_gemiddelde_prijs_gas": {
+     "attributen": [
+      "beste_contract",
+      "beste_gemiddelde_prijs",
+      "contract",
+      "periode_tot",
+      "periode_van",
+      "reden",
+      "vergeleken_op"
+     ],
+     "device_class": null,
+     "eenheid": "c€/kWh",
+     "opties": null,
+     "state_class": null,
+     "unique_id": "sef_gemiddelde_prijs_gas"
+    },
+    "sensor.sef_goedkoopste_1u": {
+     "attributen": [
+      "einde",
+      "gemiddelde_prijs",
+      "raming"
+     ],
+     "device_class": "timestamp",
+     "eenheid": null,
+     "opties": null,
+     "state_class": null,
+     "unique_id": "sef_goedkoopste_1u"
+    },
+    "sensor.sef_goedkoopste_2u": {
+     "attributen": [
+      "einde",
+      "gemiddelde_prijs",
+      "raming"
+     ],
+     "device_class": "timestamp",
+     "eenheid": null,
+     "opties": null,
+     "state_class": null,
+     "unique_id": "sef_goedkoopste_2u"
+    },
+    "sensor.sef_goedkoopste_4u": {
+     "attributen": [
+      "einde",
+      "gemiddelde_prijs",
+      "raming"
+     ],
+     "device_class": "timestamp",
+     "eenheid": null,
+     "opties": null,
+     "state_class": null,
+     "unique_id": "sef_goedkoopste_4u"
+    },
+    "sensor.sef_hoogste_piek": {
+     "attributen": [
+      "kost_eur",
+      "maand"
+     ],
+     "device_class": "power",
+     "eenheid": "kW",
+     "opties": null,
+     "state_class": null,
+     "unique_id": "sef_hoogste_piek"
+    },
+    "sensor.sef_injectieprijs": {
+     "attributen": [
+      "contract",
+      "contracttype",
+      "kwartieren",
+      "raw_today",
+      "raw_tomorrow",
+      "waarschuwingen",
+      "zone"
+     ],
+     "device_class": null,
+     "eenheid": "EUR/kWh",
+     "opties": null,
+     "state_class": "measurement",
+     "unique_id": "sef_injectieprijs"
+    },
+    "sensor.sef_jaarschatting_elektriciteit": {
+     "attributen": [
+      "aangeraden_voorschot",
+      "contract",
+      "graaddagen",
+      "graaddagen_normaal",
+      "normaal_kost",
+      "normaal_reden",
+      "normaal_saldo",
+      "reden",
+      "referentie",
+      "referentie_jaren",
+      "saldo",
+      "tot",
+      "van",
+      "voorschot_jaar",
+      "waarschuwingen"
+     ],
+     "device_class": "monetary",
+     "eenheid": "EUR",
+     "opties": null,
+     "state_class": null,
+     "unique_id": "sef_jaarschatting_elektriciteit"
+    },
+    "sensor.sef_jaarschatting_gas": {
+     "attributen": [
+      "aangeraden_voorschot",
+      "contract",
+      "graaddagen",
+      "graaddagen_normaal",
+      "normaal_kost",
+      "normaal_reden",
+      "normaal_saldo",
+      "reden",
+      "referentie",
+      "referentie_jaren",
+      "saldo",
+      "tot",
+      "van",
+      "voorschot_jaar",
+      "waarschuwingen"
+     ],
+     "device_class": "monetary",
+     "eenheid": "EUR",
+     "opties": null,
+     "state_class": null,
+     "unique_id": "sef_jaarschatting_gas"
+    },
+    "sensor.sef_kost_deze_maand_elektriciteit": {
+     "attributen": [
+      "contract",
+      "laatste_14_dagen_kost",
+      "reden",
+      "tot",
+      "van",
+      "verschil",
+      "voorschot_maand",
+      "voorschot_tot_nu",
+      "vorige_maand_kost",
+      "vorige_maand_verschil",
+      "waarschuwingen",
+      "zelfde_dagen_vorig_jaar_kost"
+     ],
+     "device_class": "monetary",
+     "eenheid": "EUR",
+     "opties": null,
+     "state_class": null,
+     "unique_id": "sef_kost_maand_elektriciteit"
+    },
+    "sensor.sef_kost_deze_maand_gas": {
+     "attributen": [
+      "contract",
+      "laatste_14_dagen_kost",
+      "reden",
+      "tot",
+      "van",
+      "verschil",
+      "voorschot_maand",
+      "voorschot_tot_nu",
+      "vorige_maand_kost",
+      "vorige_maand_verschil",
+      "waarschuwingen",
+      "zelfde_dagen_vorig_jaar_kost"
+     ],
+     "device_class": "monetary",
+     "eenheid": "EUR",
+     "opties": null,
+     "state_class": null,
+     "unique_id": "sef_kost_maand_gas"
+    },
+    "sensor.sef_kost_nieuwe_piek": {
+     "attributen": [],
+     "device_class": "monetary",
+     "eenheid": "EUR",
+     "opties": null,
+     "state_class": null,
+     "unique_id": "sef_kost_nieuwe_piek"
+    },
+    "sensor.sef_kost_sinds_afrekening_elektriciteit": {
+     "attributen": [
+      "reden",
+      "tot",
+      "van",
+      "verschil",
+      "voorschot"
+     ],
+     "device_class": "monetary",
+     "eenheid": "EUR",
+     "opties": null,
+     "state_class": null,
+     "unique_id": "sef_kost_sinds_afrekening_elektriciteit"
+    },
+    "sensor.sef_kost_sinds_afrekening_gas": {
+     "attributen": [
+      "reden",
+      "tot",
+      "van",
+      "verschil",
+      "voorschot"
+     ],
+     "device_class": "monetary",
+     "eenheid": "EUR",
+     "opties": null,
+     "state_class": null,
+     "unique_id": "sef_kost_sinds_afrekening_gas"
+    },
+    "sensor.sef_kwartiervermogen": {
+     "attributen": [],
+     "device_class": "power",
+     "eenheid": "kW",
+     "opties": null,
+     "state_class": "measurement",
+     "unique_id": "sef_kwartiervermogen"
+    },
+    "sensor.sef_maandpiek": {
+     "attributen": [
+      "kost_eur",
+      "maanden",
+      "ondergrens_kw",
+      "tarief_eur_kw_jaar"
+     ],
+     "device_class": "power",
+     "eenheid": "kW",
+     "opties": null,
+     "state_class": "measurement",
+     "unique_id": "sef_maandpiek"
+    },
+    "sensor.sef_piekruimte": {
+     "attributen": [],
+     "device_class": "power",
+     "eenheid": "kW",
+     "opties": null,
+     "state_class": "measurement",
+     "unique_id": "sef_piekruimte"
+    },
+    "sensor.sef_prijsrang": {
+     "attributen": [
+      "horizon_tot",
+      "prijsniveaus"
+     ],
+     "device_class": null,
+     "eenheid": "%",
+     "opties": null,
+     "state_class": "measurement",
+     "unique_id": "sef_prijsrang"
+    },
+    "sensor.sef_spotprijs": {
+     "attributen": [
+      "kwartieren",
+      "waarschuwingen"
+     ],
+     "device_class": null,
+     "eenheid": "EUR/MWh",
+     "opties": null,
+     "state_class": "measurement",
+     "unique_id": "sef_spotprijs"
+    },
+    "sensor.sef_status": {
+     "attributen": [
+      "blokkades",
+      "optioneel_open",
+      "stap"
+     ],
+     "device_class": "enum",
+     "eenheid": null,
+     "opties": [
+      "in_orde",
+      "een_elektriciteitsaansluiting",
+      "meetdata_opgeladen",
+      "meetdata_recent",
+      "contract_onbekend",
+      "onbekend",
+      "sef_onbereikbaar"
+     ],
+     "state_class": null,
+     "unique_id": "sef_status"
+    },
+    "sensor.sef_verwachte_kwartierpiek": {
+     "attributen": [],
+     "device_class": "power",
+     "eenheid": "kW",
+     "opties": null,
+     "state_class": "measurement",
+     "unique_id": "sef_verwachte_kwartierpiek"
+    },
+    "sensor.sef_voorschot_saldo_elektriciteit": {
+     "attributen": [
+      "aangeraden_voorschot",
+      "normaal_saldo",
+      "reden",
+      "voorschot_maand"
+     ],
+     "device_class": "monetary",
+     "eenheid": "EUR",
+     "opties": null,
+     "state_class": null,
+     "unique_id": "sef_voorschot_saldo_elektriciteit"
+    },
+    "sensor.sef_voorschot_saldo_gas": {
+     "attributen": [
+      "aangeraden_voorschot",
+      "normaal_saldo",
+      "reden",
+      "voorschot_maand"
+     ],
+     "device_class": "monetary",
+     "eenheid": "EUR",
+     "opties": null,
+     "state_class": null,
+     "unique_id": "sef_voorschot_saldo_gas"
+    },
+    "sensor.sef_vrij_vermogen": {
+     "attributen": [],
+     "device_class": "power",
+     "eenheid": "W",
+     "opties": null,
+     "state_class": "measurement",
+     "unique_id": "sef_vrij_vermogen"
+    }
+   }
+  },
+  "prijs": {
+   "data": {
+    "sleutel": "sef_goed",
+    "url": "https://x"
+   },
+   "entiteiten": {
+    "binary_sensor.sef_duur_nu": {
+     "attributen": [],
+     "device_class": null,
+     "eenheid": null,
+     "opties": null,
+     "state_class": null,
+     "unique_id": "sef_duur_nu"
+    },
+    "binary_sensor.sef_gegevens_actueel": {
+     "attributen": [
+      "reden"
+     ],
+     "device_class": null,
+     "eenheid": null,
+     "opties": null,
+     "state_class": null,
+     "unique_id": "sef_gegevens_actueel"
+    },
+    "binary_sensor.sef_goedkoop_nu": {
+     "attributen": [],
+     "device_class": null,
+     "eenheid": null,
+     "opties": null,
+     "state_class": null,
+     "unique_id": "sef_goedkoop_nu"
+    },
+    "binary_sensor.sef_negatieve_afname": {
+     "attributen": [],
+     "device_class": null,
+     "eenheid": null,
+     "opties": null,
+     "state_class": null,
+     "unique_id": "sef_negatieve_afname"
+    },
+    "binary_sensor.sef_negatieve_injectie": {
+     "attributen": [],
+     "device_class": null,
+     "eenheid": null,
+     "opties": null,
+     "state_class": null,
+     "unique_id": "sef_negatieve_injectie"
+    },
+    "sensor.sef_afnameprijs": {
+     "attributen": [
+      "contract",
+      "contracttype",
+      "kwartieren",
+      "raw_today",
+      "raw_tomorrow",
+      "waarschuwingen",
+      "zone"
+     ],
+     "device_class": null,
+     "eenheid": "EUR/kWh",
+     "opties": null,
+     "state_class": "measurement",
+     "unique_id": "sef_afnameprijs"
+    },
+    "sensor.sef_besparing_elektriciteit": {
+     "attributen": [
+      "beste_contract",
+      "beste_contracttype",
+      "huidig_contract",
+      "periode_tot",
+      "periode_van",
+      "reden",
+      "vergeleken_op"
+     ],
+     "device_class": "monetary",
+     "eenheid": "EUR",
+     "opties": null,
+     "state_class": null,
+     "unique_id": "sef_besparing_elektriciteit"
+    },
+    "sensor.sef_beursprijs_all_in": {
+     "attributen": [
+      "kwartieren"
+     ],
+     "device_class": null,
+     "eenheid": "EUR/kWh",
+     "opties": null,
+     "state_class": "measurement",
+     "unique_id": "sef_beursprijs_allin"
+    },
+    "sensor.sef_capaciteitstarief": {
+     "attributen": [
+      "gemiddelde_piek_kw",
+      "maanden",
+      "tarief_eur_kw_jaar"
+     ],
+     "device_class": "monetary",
+     "eenheid": "EUR",
+     "opties": null,
+     "state_class": null,
+     "unique_id": "sef_capaciteitstarief"
+    },
+    "sensor.sef_contract_elektriciteit": {
+     "attributen": [
+      "contractdatum",
+      "contracttype",
+      "leverancier",
+      "prijsbron",
+      "product",
+      "tariefkaart_url",
+      "vreg_id"
+     ],
+     "device_class": null,
+     "eenheid": null,
+     "opties": null,
+     "state_class": null,
+     "unique_id": "sef_contract_elektriciteit"
+    },
+    "sensor.sef_contract_elektriciteit_dagen_tot_einde": {
+     "attributen": [
+      "contract",
+      "tot",
+      "van"
+     ],
+     "device_class": "duration",
+     "eenheid": "d",
+     "opties": null,
+     "state_class": null,
+     "unique_id": "sef_contract_einde_elektriciteit"
+    },
+    "sensor.sef_gemiddelde_prijs_elektriciteit": {
+     "attributen": [
+      "beste_contract",
+      "beste_gemiddelde_prijs",
+      "contract",
+      "periode_tot",
+      "periode_van",
+      "reden",
+      "vergeleken_op"
+     ],
+     "device_class": null,
+     "eenheid": "c€/kWh",
+     "opties": null,
+     "state_class": null,
+     "unique_id": "sef_gemiddelde_prijs_elektriciteit"
+    },
+    "sensor.sef_goedkoopste_1u": {
+     "attributen": [
+      "einde",
+      "gemiddelde_prijs",
+      "raming"
+     ],
+     "device_class": "timestamp",
+     "eenheid": null,
+     "opties": null,
+     "state_class": null,
+     "unique_id": "sef_goedkoopste_1u"
+    },
+    "sensor.sef_goedkoopste_2u": {
+     "attributen": [
+      "einde",
+      "gemiddelde_prijs",
+      "raming"
+     ],
+     "device_class": "timestamp",
+     "eenheid": null,
+     "opties": null,
+     "state_class": null,
+     "unique_id": "sef_goedkoopste_2u"
+    },
+    "sensor.sef_goedkoopste_4u": {
+     "attributen": [
+      "einde",
+      "gemiddelde_prijs",
+      "raming"
+     ],
+     "device_class": "timestamp",
+     "eenheid": null,
+     "opties": null,
+     "state_class": null,
+     "unique_id": "sef_goedkoopste_4u"
+    },
+    "sensor.sef_hoogste_piek": {
+     "attributen": [
+      "kost_eur",
+      "maand"
+     ],
+     "device_class": "power",
+     "eenheid": "kW",
+     "opties": null,
+     "state_class": null,
+     "unique_id": "sef_hoogste_piek"
+    },
+    "sensor.sef_injectieprijs": {
+     "attributen": [
+      "contract",
+      "contracttype",
+      "kwartieren",
+      "raw_today",
+      "raw_tomorrow",
+      "waarschuwingen",
+      "zone"
+     ],
+     "device_class": null,
+     "eenheid": "EUR/kWh",
+     "opties": null,
+     "state_class": "measurement",
+     "unique_id": "sef_injectieprijs"
+    },
+    "sensor.sef_jaarschatting_elektriciteit": {
+     "attributen": [
+      "aangeraden_voorschot",
+      "contract",
+      "graaddagen",
+      "graaddagen_normaal",
+      "normaal_kost",
+      "normaal_reden",
+      "normaal_saldo",
+      "reden",
+      "referentie",
+      "referentie_jaren",
+      "saldo",
+      "tot",
+      "van",
+      "voorschot_jaar",
+      "waarschuwingen"
+     ],
+     "device_class": "monetary",
+     "eenheid": "EUR",
+     "opties": null,
+     "state_class": null,
+     "unique_id": "sef_jaarschatting_elektriciteit"
+    },
+    "sensor.sef_jaarschatting_gas": {
+     "attributen": [
+      "aangeraden_voorschot",
+      "contract",
+      "graaddagen",
+      "graaddagen_normaal",
+      "normaal_kost",
+      "normaal_reden",
+      "normaal_saldo",
+      "reden",
+      "referentie",
+      "referentie_jaren",
+      "saldo",
+      "tot",
+      "van",
+      "voorschot_jaar",
+      "waarschuwingen"
+     ],
+     "device_class": "monetary",
+     "eenheid": "EUR",
+     "opties": null,
+     "state_class": null,
+     "unique_id": "sef_jaarschatting_gas"
+    },
+    "sensor.sef_kost_deze_maand_elektriciteit": {
+     "attributen": [
+      "contract",
+      "laatste_14_dagen_kost",
+      "reden",
+      "tot",
+      "van",
+      "verschil",
+      "voorschot_maand",
+      "voorschot_tot_nu",
+      "vorige_maand_kost",
+      "vorige_maand_verschil",
+      "waarschuwingen",
+      "zelfde_dagen_vorig_jaar_kost"
+     ],
+     "device_class": "monetary",
+     "eenheid": "EUR",
+     "opties": null,
+     "state_class": null,
+     "unique_id": "sef_kost_maand_elektriciteit"
+    },
+    "sensor.sef_kost_deze_maand_gas": {
+     "attributen": [
+      "contract",
+      "laatste_14_dagen_kost",
+      "reden",
+      "tot",
+      "van",
+      "verschil",
+      "voorschot_maand",
+      "voorschot_tot_nu",
+      "vorige_maand_kost",
+      "vorige_maand_verschil",
+      "waarschuwingen",
+      "zelfde_dagen_vorig_jaar_kost"
+     ],
+     "device_class": "monetary",
+     "eenheid": "EUR",
+     "opties": null,
+     "state_class": null,
+     "unique_id": "sef_kost_maand_gas"
+    },
+    "sensor.sef_kost_sinds_afrekening_elektriciteit": {
+     "attributen": [
+      "reden",
+      "tot",
+      "van",
+      "verschil",
+      "voorschot"
+     ],
+     "device_class": "monetary",
+     "eenheid": "EUR",
+     "opties": null,
+     "state_class": null,
+     "unique_id": "sef_kost_sinds_afrekening_elektriciteit"
+    },
+    "sensor.sef_kost_sinds_afrekening_gas": {
+     "attributen": [
+      "reden",
+      "tot",
+      "van",
+      "verschil",
+      "voorschot"
+     ],
+     "device_class": "monetary",
+     "eenheid": "EUR",
+     "opties": null,
+     "state_class": null,
+     "unique_id": "sef_kost_sinds_afrekening_gas"
+    },
+    "sensor.sef_maandpiek": {
+     "attributen": [
+      "kost_eur",
+      "maanden",
+      "ondergrens_kw",
+      "tarief_eur_kw_jaar"
+     ],
+     "device_class": "power",
+     "eenheid": "kW",
+     "opties": null,
+     "state_class": "measurement",
+     "unique_id": "sef_maandpiek"
+    },
+    "sensor.sef_prijsrang": {
+     "attributen": [
+      "horizon_tot",
+      "prijsniveaus"
+     ],
+     "device_class": null,
+     "eenheid": "%",
+     "opties": null,
+     "state_class": "measurement",
+     "unique_id": "sef_prijsrang"
+    },
+    "sensor.sef_spotprijs": {
+     "attributen": [
+      "kwartieren",
+      "waarschuwingen"
+     ],
+     "device_class": null,
+     "eenheid": "EUR/MWh",
+     "opties": null,
+     "state_class": "measurement",
+     "unique_id": "sef_spotprijs"
+    },
+    "sensor.sef_status": {
+     "attributen": [
+      "blokkades",
+      "optioneel_open",
+      "stap"
+     ],
+     "device_class": "enum",
+     "eenheid": null,
+     "opties": [
+      "in_orde",
+      "een_elektriciteitsaansluiting",
+      "meetdata_opgeladen",
+      "meetdata_recent",
+      "contract_onbekend",
+      "onbekend",
+      "sef_onbereikbaar"
+     ],
+     "state_class": null,
+     "unique_id": "sef_status"
+    },
+    "sensor.sef_voorschot_saldo_elektriciteit": {
+     "attributen": [
+      "aangeraden_voorschot",
+      "normaal_saldo",
+      "reden",
+      "voorschot_maand"
+     ],
+     "device_class": "monetary",
+     "eenheid": "EUR",
+     "opties": null,
+     "state_class": null,
+     "unique_id": "sef_voorschot_saldo_elektriciteit"
+    },
+    "sensor.sef_voorschot_saldo_gas": {
+     "attributen": [
+      "aangeraden_voorschot",
+      "normaal_saldo",
+      "reden",
+      "voorschot_maand"
+     ],
+     "device_class": "monetary",
+     "eenheid": "EUR",
+     "opties": null,
+     "state_class": null,
+     "unique_id": "sef_voorschot_saldo_gas"
+    }
+   }
+  },
+  "sturing": {
+   "data": {
+    "afname_1": "sensor.a1",
+    "afname_2": "sensor.a2",
+    "batterij_capaciteit": 5.12,
+    "batterij_laden": "sensor.bl",
+    "batterij_modus": "select.m",
+    "batterij_ontladen": "sensor.bo",
+    "batterij_soc": "sensor.soc",
+    "batterij_teken": "laden_positief",
+    "batterij_terugmelding": "sensor.t",
+    "batterij_vermogen": 2500.0,
+    "batterij_vermogen_laden": "number.l",
+    "batterij_vermogen_ontladen": "number.o",
+    "batterij_waarde_laden": "charge",
+    "batterij_waarde_los": "standby",
+    "batterij_waarde_ontladen": "discharge",
+    "enkelvoudig": false,
+    "gas": "sensor.gas",
+    "injectie_1": "sensor.i1",
+    "injectie_2": "sensor.i2",
+    "meter": "abcd1234",
+    "ontladen_net": false,
+    "pv_productie": [
+     "sensor.pv"
+    ],
+    "sleutel": "sef_goed",
+    "tarief_1": "dag",
+    "url": "https://x",
+    "vermogen": "sensor.w"
+   },
+   "entiteiten": {
+    "binary_sensor.sef_batterij_laden": {
+     "attributen": [],
+     "device_class": null,
+     "eenheid": null,
+     "opties": null,
+     "state_class": null,
+     "unique_id": "sef_batterij_laden"
+    },
+    "binary_sensor.sef_batterij_vasthouden": {
+     "attributen": [],
+     "device_class": null,
+     "eenheid": null,
+     "opties": null,
+     "state_class": null,
+     "unique_id": "sef_batterij_vasthouden"
+    },
+    "binary_sensor.sef_duur_nu": {
+     "attributen": [],
+     "device_class": null,
+     "eenheid": null,
+     "opties": null,
+     "state_class": null,
+     "unique_id": "sef_duur_nu"
+    },
+    "binary_sensor.sef_gegevens_actueel": {
+     "attributen": [
+      "reden"
+     ],
+     "device_class": null,
+     "eenheid": null,
+     "opties": null,
+     "state_class": null,
+     "unique_id": "sef_gegevens_actueel"
+    },
+    "binary_sensor.sef_goedkoop_nu": {
+     "attributen": [],
+     "device_class": null,
+     "eenheid": null,
+     "opties": null,
+     "state_class": null,
+     "unique_id": "sef_goedkoop_nu"
+    },
+    "binary_sensor.sef_negatieve_afname": {
+     "attributen": [],
+     "device_class": null,
+     "eenheid": null,
+     "opties": null,
+     "state_class": null,
+     "unique_id": "sef_negatieve_afname"
+    },
+    "binary_sensor.sef_negatieve_injectie": {
+     "attributen": [],
+     "device_class": null,
+     "eenheid": null,
+     "opties": null,
+     "state_class": null,
+     "unique_id": "sef_negatieve_injectie"
+    },
+    "binary_sensor.sef_piekrisico": {
+     "attributen": [],
+     "device_class": null,
+     "eenheid": null,
+     "opties": null,
+     "state_class": null,
+     "unique_id": "sef_piekrisico"
+    },
+    "select.sef_modus": {
+     "attributen": [],
+     "device_class": null,
+     "eenheid": null,
+     "opties": [
+      "monitor",
+      "proefdraai",
+      "automatisch"
+     ],
+     "state_class": null,
+     "unique_id": "sef_modus"
+    },
+    "select.sef_pauzeduur": {
+     "attributen": [],
+     "device_class": null,
+     "eenheid": null,
+     "opties": [
+      "1 uur",
+      "tot morgen",
+      "altijd"
+     ],
+     "state_class": null,
+     "unique_id": "sef_pauzeduur"
+    },
+    "sensor.sef_afnameprijs": {
+     "attributen": [
+      "contract",
+      "contracttype",
+      "kwartieren",
+      "raw_today",
+      "raw_tomorrow",
+      "waarschuwingen",
+      "zone"
+     ],
+     "device_class": null,
+     "eenheid": "EUR/kWh",
+     "opties": null,
+     "state_class": "measurement",
+     "unique_id": "sef_afnameprijs"
+    },
+    "sensor.sef_batterij_doel": {
+     "attributen": [],
+     "device_class": null,
+     "eenheid": "%",
+     "opties": null,
+     "state_class": "measurement",
+     "unique_id": "sef_batterij_doel"
+    },
+    "sensor.sef_batterij_laadvermogen": {
+     "attributen": [],
+     "device_class": "power",
+     "eenheid": "W",
+     "opties": null,
+     "state_class": "measurement",
+     "unique_id": "sef_batterij_laadvermogen"
+    },
+    "sensor.sef_beslissing": {
+     "attributen": [
+      "actie",
+      "bron_zon",
+      "detail",
+      "laden_nu_w",
+      "modus",
+      "vermogen_w",
+      "zon_kwh"
+     ],
+     "device_class": null,
+     "eenheid": null,
+     "opties": null,
+     "state_class": null,
+     "unique_id": "sef_beslissing"
+    },
+    "sensor.sef_besparing_elektriciteit": {
+     "attributen": [
+      "beste_contract",
+      "beste_contracttype",
+      "huidig_contract",
+      "periode_tot",
+      "periode_van",
+      "reden",
+      "vergeleken_op"
+     ],
+     "device_class": "monetary",
+     "eenheid": "EUR",
+     "opties": null,
+     "state_class": null,
+     "unique_id": "sef_besparing_elektriciteit"
+    },
+    "sensor.sef_besparing_gas": {
+     "attributen": [
+      "beste_contract",
+      "beste_contracttype",
+      "huidig_contract",
+      "periode_tot",
+      "periode_van",
+      "reden",
+      "vergeleken_op"
+     ],
+     "device_class": "monetary",
+     "eenheid": "EUR",
+     "opties": null,
+     "state_class": null,
+     "unique_id": "sef_besparing_gas"
+    },
+    "sensor.sef_beursprijs_all_in": {
+     "attributen": [
+      "kwartieren"
+     ],
+     "device_class": null,
+     "eenheid": "EUR/kWh",
+     "opties": null,
+     "state_class": "measurement",
+     "unique_id": "sef_beursprijs_allin"
+    },
+    "sensor.sef_capaciteitstarief": {
+     "attributen": [
+      "gemiddelde_piek_kw",
+      "maanden",
+      "tarief_eur_kw_jaar"
+     ],
+     "device_class": "monetary",
+     "eenheid": "EUR",
+     "opties": null,
+     "state_class": null,
+     "unique_id": "sef_capaciteitstarief"
+    },
+    "sensor.sef_contract_elektriciteit": {
+     "attributen": [
+      "contractdatum",
+      "contracttype",
+      "leverancier",
+      "prijsbron",
+      "product",
+      "tariefkaart_url",
+      "vreg_id"
+     ],
+     "device_class": null,
+     "eenheid": null,
+     "opties": null,
+     "state_class": null,
+     "unique_id": "sef_contract_elektriciteit"
+    },
+    "sensor.sef_contract_elektriciteit_dagen_tot_einde": {
+     "attributen": [
+      "contract",
+      "tot",
+      "van"
+     ],
+     "device_class": "duration",
+     "eenheid": "d",
+     "opties": null,
+     "state_class": null,
+     "unique_id": "sef_contract_einde_elektriciteit"
+    },
+    "sensor.sef_contract_gas": {
+     "attributen": [],
+     "device_class": null,
+     "eenheid": null,
+     "opties": null,
+     "state_class": null,
+     "unique_id": "sef_contract_gas"
+    },
+    "sensor.sef_contract_gas_dagen_tot_einde": {
+     "attributen": [
+      "contract",
+      "tot",
+      "van"
+     ],
+     "device_class": "duration",
+     "eenheid": "d",
+     "opties": null,
+     "state_class": null,
+     "unique_id": "sef_contract_einde_gas"
+    },
+    "sensor.sef_gasprijs": {
+     "attributen": [],
+     "device_class": null,
+     "eenheid": "EUR/m³",
+     "opties": null,
+     "state_class": "measurement",
+     "unique_id": "sef_gasprijs"
+    },
+    "sensor.sef_gemiddelde_prijs_elektriciteit": {
+     "attributen": [
+      "beste_contract",
+      "beste_gemiddelde_prijs",
+      "contract",
+      "periode_tot",
+      "periode_van",
+      "reden",
+      "vergeleken_op"
+     ],
+     "device_class": null,
+     "eenheid": "c€/kWh",
+     "opties": null,
+     "state_class": null,
+     "unique_id": "sef_gemiddelde_prijs_elektriciteit"
+    },
+    "sensor.sef_gemiddelde_prijs_gas": {
+     "attributen": [
+      "beste_contract",
+      "beste_gemiddelde_prijs",
+      "contract",
+      "periode_tot",
+      "periode_van",
+      "reden",
+      "vergeleken_op"
+     ],
+     "device_class": null,
+     "eenheid": "c€/kWh",
+     "opties": null,
+     "state_class": null,
+     "unique_id": "sef_gemiddelde_prijs_gas"
+    },
+    "sensor.sef_goedkoopste_1u": {
+     "attributen": [
+      "einde",
+      "gemiddelde_prijs",
+      "raming"
+     ],
+     "device_class": "timestamp",
+     "eenheid": null,
+     "opties": null,
+     "state_class": null,
+     "unique_id": "sef_goedkoopste_1u"
+    },
+    "sensor.sef_goedkoopste_2u": {
+     "attributen": [
+      "einde",
+      "gemiddelde_prijs",
+      "raming"
+     ],
+     "device_class": "timestamp",
+     "eenheid": null,
+     "opties": null,
+     "state_class": null,
+     "unique_id": "sef_goedkoopste_2u"
+    },
+    "sensor.sef_goedkoopste_4u": {
+     "attributen": [
+      "einde",
+      "gemiddelde_prijs",
+      "raming"
+     ],
+     "device_class": "timestamp",
+     "eenheid": null,
+     "opties": null,
+     "state_class": null,
+     "unique_id": "sef_goedkoopste_4u"
+    },
+    "sensor.sef_hoogste_piek": {
+     "attributen": [
+      "kost_eur",
+      "maand"
+     ],
+     "device_class": "power",
+     "eenheid": "kW",
+     "opties": null,
+     "state_class": null,
+     "unique_id": "sef_hoogste_piek"
+    },
+    "sensor.sef_injectieprijs": {
+     "attributen": [
+      "contract",
+      "contracttype",
+      "kwartieren",
+      "raw_today",
+      "raw_tomorrow",
+      "waarschuwingen",
+      "zone"
+     ],
+     "device_class": null,
+     "eenheid": "EUR/kWh",
+     "opties": null,
+     "state_class": "measurement",
+     "unique_id": "sef_injectieprijs"
+    },
+    "sensor.sef_jaarschatting_elektriciteit": {
+     "attributen": [
+      "aangeraden_voorschot",
+      "contract",
+      "graaddagen",
+      "graaddagen_normaal",
+      "normaal_kost",
+      "normaal_reden",
+      "normaal_saldo",
+      "reden",
+      "referentie",
+      "referentie_jaren",
+      "saldo",
+      "tot",
+      "van",
+      "voorschot_jaar",
+      "waarschuwingen"
+     ],
+     "device_class": "monetary",
+     "eenheid": "EUR",
+     "opties": null,
+     "state_class": null,
+     "unique_id": "sef_jaarschatting_elektriciteit"
+    },
+    "sensor.sef_jaarschatting_gas": {
+     "attributen": [
+      "aangeraden_voorschot",
+      "contract",
+      "graaddagen",
+      "graaddagen_normaal",
+      "normaal_kost",
+      "normaal_reden",
+      "normaal_saldo",
+      "reden",
+      "referentie",
+      "referentie_jaren",
+      "saldo",
+      "tot",
+      "van",
+      "voorschot_jaar",
+      "waarschuwingen"
+     ],
+     "device_class": "monetary",
+     "eenheid": "EUR",
+     "opties": null,
+     "state_class": null,
+     "unique_id": "sef_jaarschatting_gas"
+    },
+    "sensor.sef_kost_deze_maand_elektriciteit": {
+     "attributen": [
+      "contract",
+      "laatste_14_dagen_kost",
+      "reden",
+      "tot",
+      "van",
+      "verschil",
+      "voorschot_maand",
+      "voorschot_tot_nu",
+      "vorige_maand_kost",
+      "vorige_maand_verschil",
+      "waarschuwingen",
+      "zelfde_dagen_vorig_jaar_kost"
+     ],
+     "device_class": "monetary",
+     "eenheid": "EUR",
+     "opties": null,
+     "state_class": null,
+     "unique_id": "sef_kost_maand_elektriciteit"
+    },
+    "sensor.sef_kost_deze_maand_gas": {
+     "attributen": [
+      "contract",
+      "laatste_14_dagen_kost",
+      "reden",
+      "tot",
+      "van",
+      "verschil",
+      "voorschot_maand",
+      "voorschot_tot_nu",
+      "vorige_maand_kost",
+      "vorige_maand_verschil",
+      "waarschuwingen",
+      "zelfde_dagen_vorig_jaar_kost"
+     ],
+     "device_class": "monetary",
+     "eenheid": "EUR",
+     "opties": null,
+     "state_class": null,
+     "unique_id": "sef_kost_maand_gas"
+    },
+    "sensor.sef_kost_nieuwe_piek": {
+     "attributen": [],
+     "device_class": "monetary",
+     "eenheid": "EUR",
+     "opties": null,
+     "state_class": null,
+     "unique_id": "sef_kost_nieuwe_piek"
+    },
+    "sensor.sef_kost_sinds_afrekening_elektriciteit": {
+     "attributen": [
+      "reden",
+      "tot",
+      "van",
+      "verschil",
+      "voorschot"
+     ],
+     "device_class": "monetary",
+     "eenheid": "EUR",
+     "opties": null,
+     "state_class": null,
+     "unique_id": "sef_kost_sinds_afrekening_elektriciteit"
+    },
+    "sensor.sef_kost_sinds_afrekening_gas": {
+     "attributen": [
+      "reden",
+      "tot",
+      "van",
+      "verschil",
+      "voorschot"
+     ],
+     "device_class": "monetary",
+     "eenheid": "EUR",
+     "opties": null,
+     "state_class": null,
+     "unique_id": "sef_kost_sinds_afrekening_gas"
+    },
+    "sensor.sef_kwartiervermogen": {
+     "attributen": [],
+     "device_class": "power",
+     "eenheid": "kW",
+     "opties": null,
+     "state_class": "measurement",
+     "unique_id": "sef_kwartiervermogen"
+    },
+    "sensor.sef_maandpiek": {
+     "attributen": [
+      "kost_eur",
+      "maanden",
+      "ondergrens_kw",
+      "tarief_eur_kw_jaar"
+     ],
+     "device_class": "power",
+     "eenheid": "kW",
+     "opties": null,
+     "state_class": "measurement",
+     "unique_id": "sef_maandpiek"
+    },
+    "sensor.sef_piekruimte": {
+     "attributen": [],
+     "device_class": "power",
+     "eenheid": "kW",
+     "opties": null,
+     "state_class": "measurement",
+     "unique_id": "sef_piekruimte"
+    },
+    "sensor.sef_prijsrang": {
+     "attributen": [
+      "horizon_tot",
+      "prijsniveaus"
+     ],
+     "device_class": null,
+     "eenheid": "%",
+     "opties": null,
+     "state_class": "measurement",
+     "unique_id": "sef_prijsrang"
+    },
+    "sensor.sef_proefdraai": {
+     "attributen": [
+      "datum",
+      "gemiddelde_laadprijs",
+      "gisteren",
+      "laadkwartieren",
+      "model",
+      "prijs_ontladen_kwh_model"
+     ],
+     "device_class": null,
+     "eenheid": "kwartieren",
+     "opties": null,
+     "state_class": "measurement",
+     "unique_id": "sef_proefdraai"
+    },
+    "sensor.sef_spotprijs": {
+     "attributen": [
+      "kwartieren",
+      "waarschuwingen"
+     ],
+     "device_class": null,
+     "eenheid": "EUR/MWh",
+     "opties": null,
+     "state_class": "measurement",
+     "unique_id": "sef_spotprijs"
+    },
+    "sensor.sef_status": {
+     "attributen": [
+      "blokkades",
+      "optioneel_open",
+      "stap"
+     ],
+     "device_class": "enum",
+     "eenheid": null,
+     "opties": [
+      "in_orde",
+      "een_elektriciteitsaansluiting",
+      "meetdata_opgeladen",
+      "meetdata_recent",
+      "contract_onbekend",
+      "onbekend",
+      "sef_onbereikbaar"
+     ],
+     "state_class": null,
+     "unique_id": "sef_status"
+    },
+    "sensor.sef_verwachte_kwartierpiek": {
+     "attributen": [],
+     "device_class": "power",
+     "eenheid": "kW",
+     "opties": null,
+     "state_class": "measurement",
+     "unique_id": "sef_verwachte_kwartierpiek"
+    },
+    "sensor.sef_voorschot_saldo_elektriciteit": {
+     "attributen": [
+      "aangeraden_voorschot",
+      "normaal_saldo",
+      "reden",
+      "voorschot_maand"
+     ],
+     "device_class": "monetary",
+     "eenheid": "EUR",
+     "opties": null,
+     "state_class": null,
+     "unique_id": "sef_voorschot_saldo_elektriciteit"
+    },
+    "sensor.sef_voorschot_saldo_gas": {
+     "attributen": [
+      "aangeraden_voorschot",
+      "normaal_saldo",
+      "reden",
+      "voorschot_maand"
+     ],
+     "device_class": "monetary",
+     "eenheid": "EUR",
+     "opties": null,
+     "state_class": null,
+     "unique_id": "sef_voorschot_saldo_gas"
+    },
+    "sensor.sef_vrij_vermogen": {
+     "attributen": [],
+     "device_class": "power",
+     "eenheid": "W",
+     "opties": null,
+     "state_class": "measurement",
+     "unique_id": "sef_vrij_vermogen"
+    },
+    "switch.sef_pauze": {
+     "attributen": [
+      "tot"
+     ],
+     "device_class": null,
+     "eenheid": null,
+     "opties": null,
+     "state_class": null,
+     "unique_id": "sef_pauze"
+    }
+   }
+  }
+ },
+ "0.31.0": {
+  "prijs": {
+   "data": {
+    "url": "https://x",
+    "sleutel": "sef_goed"
+   },
+   "entiteiten": {
+    "binary_sensor.sef_duur_nu": {
+     "unique_id": "sef_duur_nu",
+     "eenheid": null,
+     "device_class": null,
+     "state_class": null,
+     "opties": null,
+     "attributen": []
+    },
+    "binary_sensor.sef_gegevens_actueel": {
+     "unique_id": "sef_gegevens_actueel",
+     "eenheid": null,
+     "device_class": null,
+     "state_class": null,
+     "opties": null,
+     "attributen": [
+      "reden"
+     ]
+    },
+    "binary_sensor.sef_goedkoop_nu": {
+     "unique_id": "sef_goedkoop_nu",
+     "eenheid": null,
+     "device_class": null,
+     "state_class": null,
+     "opties": null,
+     "attributen": []
+    },
+    "binary_sensor.sef_negatieve_afname": {
+     "unique_id": "sef_negatieve_afname",
+     "eenheid": null,
+     "device_class": null,
+     "state_class": null,
+     "opties": null,
+     "attributen": []
+    },
+    "binary_sensor.sef_negatieve_injectie": {
+     "unique_id": "sef_negatieve_injectie",
+     "eenheid": null,
+     "device_class": null,
+     "state_class": null,
+     "opties": null,
+     "attributen": []
+    },
+    "sensor.sef_afnameprijs": {
+     "unique_id": "sef_afnameprijs",
+     "eenheid": "EUR/kWh",
+     "device_class": null,
+     "state_class": "measurement",
+     "opties": null,
+     "attributen": [
+      "contract",
+      "contracttype",
+      "kwartieren",
+      "raw_today",
+      "raw_tomorrow",
+      "waarschuwingen",
+      "zone"
+     ]
+    },
+    "sensor.sef_besparing_elektriciteit": {
+     "unique_id": "sef_besparing_elektriciteit",
+     "eenheid": "EUR",
+     "device_class": "monetary",
+     "state_class": null,
+     "opties": null,
+     "attributen": [
+      "beste_contract",
+      "beste_contracttype",
+      "huidig_contract",
+      "periode_tot",
+      "periode_van",
+      "reden",
+      "vergeleken_op"
+     ]
+    },
+    "sensor.sef_beursprijs_all_in": {
+     "unique_id": "sef_beursprijs_allin",
+     "eenheid": "EUR/kWh",
+     "device_class": null,
+     "state_class": "measurement",
+     "opties": null,
+     "attributen": [
+      "kwartieren"
+     ]
+    },
+    "sensor.sef_capaciteitstarief": {
+     "unique_id": "sef_capaciteitstarief",
+     "eenheid": "EUR",
+     "device_class": "monetary",
+     "state_class": null,
+     "opties": null,
+     "attributen": [
+      "gemiddelde_piek_kw",
+      "maanden",
+      "tarief_eur_kw_jaar"
+     ]
+    },
+    "sensor.sef_contract_elektriciteit": {
+     "unique_id": "sef_contract_elektriciteit",
+     "eenheid": null,
+     "device_class": null,
+     "state_class": null,
+     "opties": null,
+     "attributen": [
+      "contractdatum",
+      "contracttype",
+      "leverancier",
+      "prijsbron",
+      "product",
+      "tariefkaart_url",
+      "vreg_id"
+     ]
+    },
+    "sensor.sef_contract_elektriciteit_dagen_tot_einde": {
+     "unique_id": "sef_contract_einde_elektriciteit",
+     "eenheid": "d",
+     "device_class": "duration",
+     "state_class": null,
+     "opties": null,
+     "attributen": [
+      "contract",
+      "tot",
+      "van"
+     ]
+    },
+    "sensor.sef_gemiddelde_prijs_elektriciteit": {
+     "unique_id": "sef_gemiddelde_prijs_elektriciteit",
+     "eenheid": "c€/kWh",
+     "device_class": null,
+     "state_class": null,
+     "opties": null,
+     "attributen": [
+      "beste_contract",
+      "beste_gemiddelde_prijs",
+      "contract",
+      "periode_tot",
+      "periode_van",
+      "reden",
+      "vergeleken_op"
+     ]
+    },
+    "sensor.sef_goedkoopste_1u": {
+     "unique_id": "sef_goedkoopste_1u",
+     "eenheid": null,
+     "device_class": "timestamp",
+     "state_class": null,
+     "opties": null,
+     "attributen": [
+      "einde",
+      "gemiddelde_prijs",
+      "raming"
+     ]
+    },
+    "sensor.sef_goedkoopste_2u": {
+     "unique_id": "sef_goedkoopste_2u",
+     "eenheid": null,
+     "device_class": "timestamp",
+     "state_class": null,
+     "opties": null,
+     "attributen": [
+      "einde",
+      "gemiddelde_prijs",
+      "raming"
+     ]
+    },
+    "sensor.sef_goedkoopste_4u": {
+     "unique_id": "sef_goedkoopste_4u",
+     "eenheid": null,
+     "device_class": "timestamp",
+     "state_class": null,
+     "opties": null,
+     "attributen": [
+      "einde",
+      "gemiddelde_prijs",
+      "raming"
+     ]
+    },
+    "sensor.sef_hoogste_piek": {
+     "unique_id": "sef_hoogste_piek",
+     "eenheid": "kW",
+     "device_class": "power",
+     "state_class": null,
+     "opties": null,
+     "attributen": [
+      "kost_eur",
+      "maand"
+     ]
+    },
+    "sensor.sef_injectieprijs": {
+     "unique_id": "sef_injectieprijs",
+     "eenheid": "EUR/kWh",
+     "device_class": null,
+     "state_class": "measurement",
+     "opties": null,
+     "attributen": [
+      "contract",
+      "contracttype",
+      "kwartieren",
+      "raw_today",
+      "raw_tomorrow",
+      "waarschuwingen",
+      "zone"
+     ]
+    },
+    "sensor.sef_jaarschatting_elektriciteit": {
+     "unique_id": "sef_jaarschatting_elektriciteit",
+     "eenheid": "EUR",
+     "device_class": "monetary",
+     "state_class": null,
+     "opties": null,
+     "attributen": [
+      "aangeraden_voorschot",
+      "contract",
+      "graaddagen",
+      "graaddagen_normaal",
+      "normaal_kost",
+      "normaal_reden",
+      "normaal_saldo",
+      "reden",
+      "referentie",
+      "referentie_jaren",
+      "saldo",
+      "tot",
+      "van",
+      "voorschot_jaar",
+      "waarschuwingen"
+     ]
+    },
+    "sensor.sef_jaarschatting_gas": {
+     "unique_id": "sef_jaarschatting_gas",
+     "eenheid": "EUR",
+     "device_class": "monetary",
+     "state_class": null,
+     "opties": null,
+     "attributen": [
+      "aangeraden_voorschot",
+      "contract",
+      "graaddagen",
+      "graaddagen_normaal",
+      "normaal_kost",
+      "normaal_reden",
+      "normaal_saldo",
+      "reden",
+      "referentie",
+      "referentie_jaren",
+      "saldo",
+      "tot",
+      "van",
+      "voorschot_jaar",
+      "waarschuwingen"
+     ]
+    },
+    "sensor.sef_kost_deze_maand_elektriciteit": {
+     "unique_id": "sef_kost_maand_elektriciteit",
+     "eenheid": "EUR",
+     "device_class": "monetary",
+     "state_class": null,
+     "opties": null,
+     "attributen": [
+      "contract",
+      "laatste_14_dagen_kost",
+      "reden",
+      "tot",
+      "van",
+      "verschil",
+      "voorschot_maand",
+      "voorschot_tot_nu",
+      "vorige_maand_kost",
+      "vorige_maand_verschil",
+      "waarschuwingen",
+      "zelfde_dagen_vorig_jaar_kost"
+     ]
+    },
+    "sensor.sef_kost_deze_maand_gas": {
+     "unique_id": "sef_kost_maand_gas",
+     "eenheid": "EUR",
+     "device_class": "monetary",
+     "state_class": null,
+     "opties": null,
+     "attributen": [
+      "contract",
+      "laatste_14_dagen_kost",
+      "reden",
+      "tot",
+      "van",
+      "verschil",
+      "voorschot_maand",
+      "voorschot_tot_nu",
+      "vorige_maand_kost",
+      "vorige_maand_verschil",
+      "waarschuwingen",
+      "zelfde_dagen_vorig_jaar_kost"
+     ]
+    },
+    "sensor.sef_kost_sinds_afrekening_elektriciteit": {
+     "unique_id": "sef_kost_sinds_afrekening_elektriciteit",
+     "eenheid": "EUR",
+     "device_class": "monetary",
+     "state_class": null,
+     "opties": null,
+     "attributen": [
+      "reden",
+      "tot",
+      "van",
+      "verschil",
+      "voorschot"
+     ]
+    },
+    "sensor.sef_kost_sinds_afrekening_gas": {
+     "unique_id": "sef_kost_sinds_afrekening_gas",
+     "eenheid": "EUR",
+     "device_class": "monetary",
+     "state_class": null,
+     "opties": null,
+     "attributen": [
+      "reden",
+      "tot",
+      "van",
+      "verschil",
+      "voorschot"
+     ]
+    },
+    "sensor.sef_maandpiek": {
+     "unique_id": "sef_maandpiek",
+     "eenheid": "kW",
+     "device_class": "power",
+     "state_class": "measurement",
+     "opties": null,
+     "attributen": [
+      "kost_eur",
+      "maanden",
+      "ondergrens_kw",
+      "tarief_eur_kw_jaar"
+     ]
+    },
+    "sensor.sef_prijsrang": {
+     "unique_id": "sef_prijsrang",
+     "eenheid": "%",
+     "device_class": null,
+     "state_class": "measurement",
+     "opties": null,
+     "attributen": [
+      "horizon_tot",
+      "prijsniveaus"
+     ]
+    },
+    "sensor.sef_spotprijs": {
+     "unique_id": "sef_spotprijs",
+     "eenheid": "EUR/MWh",
+     "device_class": null,
+     "state_class": "measurement",
+     "opties": null,
+     "attributen": [
+      "kwartieren",
+      "waarschuwingen"
+     ]
+    },
+    "sensor.sef_status": {
+     "unique_id": "sef_status",
+     "eenheid": null,
+     "device_class": "enum",
+     "state_class": null,
+     "opties": [
+      "in_orde",
+      "een_elektriciteitsaansluiting",
+      "meetdata_opgeladen",
+      "meetdata_recent",
+      "contract_onbekend",
+      "onbekend",
+      "sef_onbereikbaar"
+     ],
+     "attributen": [
+      "blokkades",
+      "optioneel_open",
+      "stap"
+     ]
+    },
+    "sensor.sef_voorschot_saldo_elektriciteit": {
+     "unique_id": "sef_voorschot_saldo_elektriciteit",
+     "eenheid": "EUR",
+     "device_class": "monetary",
+     "state_class": null,
+     "opties": null,
+     "attributen": [
+      "aangeraden_voorschot",
+      "normaal_saldo",
+      "reden",
+      "voorschot_maand"
+     ]
+    },
+    "sensor.sef_voorschot_saldo_gas": {
+     "unique_id": "sef_voorschot_saldo_gas",
+     "eenheid": "EUR",
+     "device_class": "monetary",
+     "state_class": null,
+     "opties": null,
+     "attributen": [
+      "aangeraden_voorschot",
+      "normaal_saldo",
+      "reden",
+      "voorschot_maand"
+     ]
+    }
+   }
+  },
+  "p1_gas": {
+   "data": {
+    "url": "https://x",
+    "sleutel": "sef_goed",
+    "tarief_1": "dag",
+    "enkelvoudig": false,
+    "meter": "abcd1234",
+    "afname_1": "sensor.a1",
+    "afname_2": "sensor.a2",
+    "injectie_1": "sensor.i1",
+    "injectie_2": "sensor.i2",
+    "gas": "sensor.gas"
+   },
+   "entiteiten": {
+    "binary_sensor.sef_duur_nu": {
+     "unique_id": "sef_duur_nu",
+     "eenheid": null,
+     "device_class": null,
+     "state_class": null,
+     "opties": null,
+     "attributen": []
+    },
+    "binary_sensor.sef_gegevens_actueel": {
+     "unique_id": "sef_gegevens_actueel",
+     "eenheid": null,
+     "device_class": null,
+     "state_class": null,
+     "opties": null,
+     "attributen": [
+      "reden"
+     ]
+    },
+    "binary_sensor.sef_goedkoop_nu": {
+     "unique_id": "sef_goedkoop_nu",
+     "eenheid": null,
+     "device_class": null,
+     "state_class": null,
+     "opties": null,
+     "attributen": []
+    },
+    "binary_sensor.sef_negatieve_afname": {
+     "unique_id": "sef_negatieve_afname",
+     "eenheid": null,
+     "device_class": null,
+     "state_class": null,
+     "opties": null,
+     "attributen": []
+    },
+    "binary_sensor.sef_negatieve_injectie": {
+     "unique_id": "sef_negatieve_injectie",
+     "eenheid": null,
+     "device_class": null,
+     "state_class": null,
+     "opties": null,
+     "attributen": []
+    },
+    "binary_sensor.sef_piekrisico": {
+     "unique_id": "sef_piekrisico",
+     "eenheid": null,
+     "device_class": null,
+     "state_class": null,
+     "opties": null,
+     "attributen": []
+    },
+    "sensor.sef_afnameprijs": {
+     "unique_id": "sef_afnameprijs",
+     "eenheid": "EUR/kWh",
+     "device_class": null,
+     "state_class": "measurement",
+     "opties": null,
+     "attributen": [
+      "contract",
+      "contracttype",
+      "kwartieren",
+      "raw_today",
+      "raw_tomorrow",
+      "waarschuwingen",
+      "zone"
+     ]
+    },
+    "sensor.sef_besparing_elektriciteit": {
+     "unique_id": "sef_besparing_elektriciteit",
+     "eenheid": "EUR",
+     "device_class": "monetary",
+     "state_class": null,
+     "opties": null,
+     "attributen": [
+      "beste_contract",
+      "beste_contracttype",
+      "huidig_contract",
+      "periode_tot",
+      "periode_van",
+      "reden",
+      "vergeleken_op"
+     ]
+    },
+    "sensor.sef_besparing_gas": {
+     "unique_id": "sef_besparing_gas",
+     "eenheid": "EUR",
+     "device_class": "monetary",
+     "state_class": null,
+     "opties": null,
+     "attributen": [
+      "beste_contract",
+      "beste_contracttype",
+      "huidig_contract",
+      "periode_tot",
+      "periode_van",
+      "reden",
+      "vergeleken_op"
+     ]
+    },
+    "sensor.sef_beursprijs_all_in": {
+     "unique_id": "sef_beursprijs_allin",
+     "eenheid": "EUR/kWh",
+     "device_class": null,
+     "state_class": "measurement",
+     "opties": null,
+     "attributen": [
+      "kwartieren"
+     ]
+    },
+    "sensor.sef_capaciteitstarief": {
+     "unique_id": "sef_capaciteitstarief",
+     "eenheid": "EUR",
+     "device_class": "monetary",
+     "state_class": null,
+     "opties": null,
+     "attributen": [
+      "gemiddelde_piek_kw",
+      "maanden",
+      "tarief_eur_kw_jaar"
+     ]
+    },
+    "sensor.sef_contract_elektriciteit": {
+     "unique_id": "sef_contract_elektriciteit",
+     "eenheid": null,
+     "device_class": null,
+     "state_class": null,
+     "opties": null,
+     "attributen": [
+      "contractdatum",
+      "contracttype",
+      "leverancier",
+      "prijsbron",
+      "product",
+      "tariefkaart_url",
+      "vreg_id"
+     ]
+    },
+    "sensor.sef_contract_elektriciteit_dagen_tot_einde": {
+     "unique_id": "sef_contract_einde_elektriciteit",
+     "eenheid": "d",
+     "device_class": "duration",
+     "state_class": null,
+     "opties": null,
+     "attributen": [
+      "contract",
+      "tot",
+      "van"
+     ]
+    },
+    "sensor.sef_contract_gas": {
+     "unique_id": "sef_contract_gas",
+     "eenheid": null,
+     "device_class": null,
+     "state_class": null,
+     "opties": null,
+     "attributen": []
+    },
+    "sensor.sef_contract_gas_dagen_tot_einde": {
+     "unique_id": "sef_contract_einde_gas",
+     "eenheid": "d",
+     "device_class": "duration",
+     "state_class": null,
+     "opties": null,
+     "attributen": [
+      "contract",
+      "tot",
+      "van"
+     ]
+    },
+    "sensor.sef_gasprijs": {
+     "unique_id": "sef_gasprijs",
+     "eenheid": "EUR/m³",
+     "device_class": null,
+     "state_class": "measurement",
+     "opties": null,
+     "attributen": []
+    },
+    "sensor.sef_gemiddelde_prijs_elektriciteit": {
+     "unique_id": "sef_gemiddelde_prijs_elektriciteit",
+     "eenheid": "c€/kWh",
+     "device_class": null,
+     "state_class": null,
+     "opties": null,
+     "attributen": [
+      "beste_contract",
+      "beste_gemiddelde_prijs",
+      "contract",
+      "periode_tot",
+      "periode_van",
+      "reden",
+      "vergeleken_op"
+     ]
+    },
+    "sensor.sef_gemiddelde_prijs_gas": {
+     "unique_id": "sef_gemiddelde_prijs_gas",
+     "eenheid": "c€/kWh",
+     "device_class": null,
+     "state_class": null,
+     "opties": null,
+     "attributen": [
+      "beste_contract",
+      "beste_gemiddelde_prijs",
+      "contract",
+      "periode_tot",
+      "periode_van",
+      "reden",
+      "vergeleken_op"
+     ]
+    },
+    "sensor.sef_goedkoopste_1u": {
+     "unique_id": "sef_goedkoopste_1u",
+     "eenheid": null,
+     "device_class": "timestamp",
+     "state_class": null,
+     "opties": null,
+     "attributen": [
+      "einde",
+      "gemiddelde_prijs",
+      "raming"
+     ]
+    },
+    "sensor.sef_goedkoopste_2u": {
+     "unique_id": "sef_goedkoopste_2u",
+     "eenheid": null,
+     "device_class": "timestamp",
+     "state_class": null,
+     "opties": null,
+     "attributen": [
+      "einde",
+      "gemiddelde_prijs",
+      "raming"
+     ]
+    },
+    "sensor.sef_goedkoopste_4u": {
+     "unique_id": "sef_goedkoopste_4u",
+     "eenheid": null,
+     "device_class": "timestamp",
+     "state_class": null,
+     "opties": null,
+     "attributen": [
+      "einde",
+      "gemiddelde_prijs",
+      "raming"
+     ]
+    },
+    "sensor.sef_hoogste_piek": {
+     "unique_id": "sef_hoogste_piek",
+     "eenheid": "kW",
+     "device_class": "power",
+     "state_class": null,
+     "opties": null,
+     "attributen": [
+      "kost_eur",
+      "maand"
+     ]
+    },
+    "sensor.sef_injectieprijs": {
+     "unique_id": "sef_injectieprijs",
+     "eenheid": "EUR/kWh",
+     "device_class": null,
+     "state_class": "measurement",
+     "opties": null,
+     "attributen": [
+      "contract",
+      "contracttype",
+      "kwartieren",
+      "raw_today",
+      "raw_tomorrow",
+      "waarschuwingen",
+      "zone"
+     ]
+    },
+    "sensor.sef_jaarschatting_elektriciteit": {
+     "unique_id": "sef_jaarschatting_elektriciteit",
+     "eenheid": "EUR",
+     "device_class": "monetary",
+     "state_class": null,
+     "opties": null,
+     "attributen": [
+      "aangeraden_voorschot",
+      "contract",
+      "graaddagen",
+      "graaddagen_normaal",
+      "normaal_kost",
+      "normaal_reden",
+      "normaal_saldo",
+      "reden",
+      "referentie",
+      "referentie_jaren",
+      "saldo",
+      "tot",
+      "van",
+      "voorschot_jaar",
+      "waarschuwingen"
+     ]
+    },
+    "sensor.sef_jaarschatting_gas": {
+     "unique_id": "sef_jaarschatting_gas",
+     "eenheid": "EUR",
+     "device_class": "monetary",
+     "state_class": null,
+     "opties": null,
+     "attributen": [
+      "aangeraden_voorschot",
+      "contract",
+      "graaddagen",
+      "graaddagen_normaal",
+      "normaal_kost",
+      "normaal_reden",
+      "normaal_saldo",
+      "reden",
+      "referentie",
+      "referentie_jaren",
+      "saldo",
+      "tot",
+      "van",
+      "voorschot_jaar",
+      "waarschuwingen"
+     ]
+    },
+    "sensor.sef_kost_deze_maand_elektriciteit": {
+     "unique_id": "sef_kost_maand_elektriciteit",
+     "eenheid": "EUR",
+     "device_class": "monetary",
+     "state_class": null,
+     "opties": null,
+     "attributen": [
+      "contract",
+      "laatste_14_dagen_kost",
+      "reden",
+      "tot",
+      "van",
+      "verschil",
+      "voorschot_maand",
+      "voorschot_tot_nu",
+      "vorige_maand_kost",
+      "vorige_maand_verschil",
+      "waarschuwingen",
+      "zelfde_dagen_vorig_jaar_kost"
+     ]
+    },
+    "sensor.sef_kost_deze_maand_gas": {
+     "unique_id": "sef_kost_maand_gas",
+     "eenheid": "EUR",
+     "device_class": "monetary",
+     "state_class": null,
+     "opties": null,
+     "attributen": [
+      "contract",
+      "laatste_14_dagen_kost",
+      "reden",
+      "tot",
+      "van",
+      "verschil",
+      "voorschot_maand",
+      "voorschot_tot_nu",
+      "vorige_maand_kost",
+      "vorige_maand_verschil",
+      "waarschuwingen",
+      "zelfde_dagen_vorig_jaar_kost"
+     ]
+    },
+    "sensor.sef_kost_nieuwe_piek": {
+     "unique_id": "sef_kost_nieuwe_piek",
+     "eenheid": "EUR",
+     "device_class": "monetary",
+     "state_class": null,
+     "opties": null,
+     "attributen": []
+    },
+    "sensor.sef_kost_sinds_afrekening_elektriciteit": {
+     "unique_id": "sef_kost_sinds_afrekening_elektriciteit",
+     "eenheid": "EUR",
+     "device_class": "monetary",
+     "state_class": null,
+     "opties": null,
+     "attributen": [
+      "reden",
+      "tot",
+      "van",
+      "verschil",
+      "voorschot"
+     ]
+    },
+    "sensor.sef_kost_sinds_afrekening_gas": {
+     "unique_id": "sef_kost_sinds_afrekening_gas",
+     "eenheid": "EUR",
+     "device_class": "monetary",
+     "state_class": null,
+     "opties": null,
+     "attributen": [
+      "reden",
+      "tot",
+      "van",
+      "verschil",
+      "voorschot"
+     ]
+    },
+    "sensor.sef_kwartiervermogen": {
+     "unique_id": "sef_kwartiervermogen",
+     "eenheid": "kW",
+     "device_class": "power",
+     "state_class": "measurement",
+     "opties": null,
+     "attributen": []
+    },
+    "sensor.sef_maandpiek": {
+     "unique_id": "sef_maandpiek",
+     "eenheid": "kW",
+     "device_class": "power",
+     "state_class": "measurement",
+     "opties": null,
+     "attributen": [
+      "kost_eur",
+      "maanden",
+      "ondergrens_kw",
+      "tarief_eur_kw_jaar"
+     ]
+    },
+    "sensor.sef_piekruimte": {
+     "unique_id": "sef_piekruimte",
+     "eenheid": "kW",
+     "device_class": "power",
+     "state_class": "measurement",
+     "opties": null,
+     "attributen": []
+    },
+    "sensor.sef_prijsrang": {
+     "unique_id": "sef_prijsrang",
+     "eenheid": "%",
+     "device_class": null,
+     "state_class": "measurement",
+     "opties": null,
+     "attributen": [
+      "horizon_tot",
+      "prijsniveaus"
+     ]
+    },
+    "sensor.sef_spotprijs": {
+     "unique_id": "sef_spotprijs",
+     "eenheid": "EUR/MWh",
+     "device_class": null,
+     "state_class": "measurement",
+     "opties": null,
+     "attributen": [
+      "kwartieren",
+      "waarschuwingen"
+     ]
+    },
+    "sensor.sef_status": {
+     "unique_id": "sef_status",
+     "eenheid": null,
+     "device_class": "enum",
+     "state_class": null,
+     "opties": [
+      "in_orde",
+      "een_elektriciteitsaansluiting",
+      "meetdata_opgeladen",
+      "meetdata_recent",
+      "contract_onbekend",
+      "onbekend",
+      "sef_onbereikbaar"
+     ],
+     "attributen": [
+      "blokkades",
+      "optioneel_open",
+      "stap"
+     ]
+    },
+    "sensor.sef_verwachte_kwartierpiek": {
+     "unique_id": "sef_verwachte_kwartierpiek",
+     "eenheid": "kW",
+     "device_class": "power",
+     "state_class": "measurement",
+     "opties": null,
+     "attributen": []
+    },
+    "sensor.sef_voorschot_saldo_elektriciteit": {
+     "unique_id": "sef_voorschot_saldo_elektriciteit",
+     "eenheid": "EUR",
+     "device_class": "monetary",
+     "state_class": null,
+     "opties": null,
+     "attributen": [
+      "aangeraden_voorschot",
+      "normaal_saldo",
+      "reden",
+      "voorschot_maand"
+     ]
+    },
+    "sensor.sef_voorschot_saldo_gas": {
+     "unique_id": "sef_voorschot_saldo_gas",
+     "eenheid": "EUR",
+     "device_class": "monetary",
+     "state_class": null,
+     "opties": null,
+     "attributen": [
+      "aangeraden_voorschot",
+      "normaal_saldo",
+      "reden",
+      "voorschot_maand"
+     ]
+    },
+    "sensor.sef_vrij_vermogen": {
+     "unique_id": "sef_vrij_vermogen",
+     "eenheid": "W",
+     "device_class": "power",
+     "state_class": "measurement",
+     "opties": null,
+     "attributen": []
+    }
+   }
+  },
+  "batterij": {
+   "data": {
+    "url": "https://x",
+    "sleutel": "sef_goed",
+    "tarief_1": "dag",
+    "enkelvoudig": false,
+    "meter": "abcd1234",
+    "afname_1": "sensor.a1",
+    "afname_2": "sensor.a2",
+    "injectie_1": "sensor.i1",
+    "injectie_2": "sensor.i2",
+    "gas": "sensor.gas",
+    "vermogen": "sensor.w",
+    "batterij_laden": "sensor.bl",
+    "batterij_ontladen": "sensor.bo",
+    "batterij_soc": "sensor.soc",
+    "batterij_capaciteit": 5.12,
+    "batterij_vermogen": 2500.0
+   },
+   "entiteiten": {
+    "binary_sensor.sef_batterij_laden": {
+     "unique_id": "sef_batterij_laden",
+     "eenheid": null,
+     "device_class": null,
+     "state_class": null,
+     "opties": null,
+     "attributen": []
+    },
+    "binary_sensor.sef_batterij_vasthouden": {
+     "unique_id": "sef_batterij_vasthouden",
+     "eenheid": null,
+     "device_class": null,
+     "state_class": null,
+     "opties": null,
+     "attributen": []
+    },
+    "binary_sensor.sef_duur_nu": {
+     "unique_id": "sef_duur_nu",
+     "eenheid": null,
+     "device_class": null,
+     "state_class": null,
+     "opties": null,
+     "attributen": []
+    },
+    "binary_sensor.sef_gegevens_actueel": {
+     "unique_id": "sef_gegevens_actueel",
+     "eenheid": null,
+     "device_class": null,
+     "state_class": null,
+     "opties": null,
+     "attributen": [
+      "reden"
+     ]
+    },
+    "binary_sensor.sef_goedkoop_nu": {
+     "unique_id": "sef_goedkoop_nu",
+     "eenheid": null,
+     "device_class": null,
+     "state_class": null,
+     "opties": null,
+     "attributen": []
+    },
+    "binary_sensor.sef_negatieve_afname": {
+     "unique_id": "sef_negatieve_afname",
+     "eenheid": null,
+     "device_class": null,
+     "state_class": null,
+     "opties": null,
+     "attributen": []
+    },
+    "binary_sensor.sef_negatieve_injectie": {
+     "unique_id": "sef_negatieve_injectie",
+     "eenheid": null,
+     "device_class": null,
+     "state_class": null,
+     "opties": null,
+     "attributen": []
+    },
+    "binary_sensor.sef_piekrisico": {
+     "unique_id": "sef_piekrisico",
+     "eenheid": null,
+     "device_class": null,
+     "state_class": null,
+     "opties": null,
+     "attributen": []
+    },
+    "select.sef_modus": {
+     "unique_id": "sef_modus",
+     "eenheid": null,
+     "device_class": null,
+     "state_class": null,
+     "opties": [
+      "monitor",
+      "proefdraai"
+     ],
+     "attributen": []
+    },
+    "sensor.sef_afnameprijs": {
+     "unique_id": "sef_afnameprijs",
+     "eenheid": "EUR/kWh",
+     "device_class": null,
+     "state_class": "measurement",
+     "opties": null,
+     "attributen": [
+      "contract",
+      "contracttype",
+      "kwartieren",
+      "raw_today",
+      "raw_tomorrow",
+      "waarschuwingen",
+      "zone"
+     ]
+    },
+    "sensor.sef_batterij_doel": {
+     "unique_id": "sef_batterij_doel",
+     "eenheid": "%",
+     "device_class": null,
+     "state_class": "measurement",
+     "opties": null,
+     "attributen": []
+    },
+    "sensor.sef_batterij_laadvermogen": {
+     "unique_id": "sef_batterij_laadvermogen",
+     "eenheid": "W",
+     "device_class": "power",
+     "state_class": "measurement",
+     "opties": null,
+     "attributen": []
+    },
+    "sensor.sef_beslissing": {
+     "unique_id": "sef_beslissing",
+     "eenheid": null,
+     "device_class": null,
+     "state_class": null,
+     "opties": null,
+     "attributen": [
+      "actie",
+      "bron_zon",
+      "detail",
+      "laden_nu_w",
+      "modus",
+      "vermogen_w",
+      "zon_kwh"
+     ]
+    },
+    "sensor.sef_besparing_elektriciteit": {
+     "unique_id": "sef_besparing_elektriciteit",
+     "eenheid": "EUR",
+     "device_class": "monetary",
+     "state_class": null,
+     "opties": null,
+     "attributen": [
+      "beste_contract",
+      "beste_contracttype",
+      "huidig_contract",
+      "periode_tot",
+      "periode_van",
+      "reden",
+      "vergeleken_op"
+     ]
+    },
+    "sensor.sef_besparing_gas": {
+     "unique_id": "sef_besparing_gas",
+     "eenheid": "EUR",
+     "device_class": "monetary",
+     "state_class": null,
+     "opties": null,
+     "attributen": [
+      "beste_contract",
+      "beste_contracttype",
+      "huidig_contract",
+      "periode_tot",
+      "periode_van",
+      "reden",
+      "vergeleken_op"
+     ]
+    },
+    "sensor.sef_beursprijs_all_in": {
+     "unique_id": "sef_beursprijs_allin",
+     "eenheid": "EUR/kWh",
+     "device_class": null,
+     "state_class": "measurement",
+     "opties": null,
+     "attributen": [
+      "kwartieren"
+     ]
+    },
+    "sensor.sef_capaciteitstarief": {
+     "unique_id": "sef_capaciteitstarief",
+     "eenheid": "EUR",
+     "device_class": "monetary",
+     "state_class": null,
+     "opties": null,
+     "attributen": [
+      "gemiddelde_piek_kw",
+      "maanden",
+      "tarief_eur_kw_jaar"
+     ]
+    },
+    "sensor.sef_contract_elektriciteit": {
+     "unique_id": "sef_contract_elektriciteit",
+     "eenheid": null,
+     "device_class": null,
+     "state_class": null,
+     "opties": null,
+     "attributen": [
+      "contractdatum",
+      "contracttype",
+      "leverancier",
+      "prijsbron",
+      "product",
+      "tariefkaart_url",
+      "vreg_id"
+     ]
+    },
+    "sensor.sef_contract_elektriciteit_dagen_tot_einde": {
+     "unique_id": "sef_contract_einde_elektriciteit",
+     "eenheid": "d",
+     "device_class": "duration",
+     "state_class": null,
+     "opties": null,
+     "attributen": [
+      "contract",
+      "tot",
+      "van"
+     ]
+    },
+    "sensor.sef_contract_gas": {
+     "unique_id": "sef_contract_gas",
+     "eenheid": null,
+     "device_class": null,
+     "state_class": null,
+     "opties": null,
+     "attributen": []
+    },
+    "sensor.sef_contract_gas_dagen_tot_einde": {
+     "unique_id": "sef_contract_einde_gas",
+     "eenheid": "d",
+     "device_class": "duration",
+     "state_class": null,
+     "opties": null,
+     "attributen": [
+      "contract",
+      "tot",
+      "van"
+     ]
+    },
+    "sensor.sef_gasprijs": {
+     "unique_id": "sef_gasprijs",
+     "eenheid": "EUR/m³",
+     "device_class": null,
+     "state_class": "measurement",
+     "opties": null,
+     "attributen": []
+    },
+    "sensor.sef_gemiddelde_prijs_elektriciteit": {
+     "unique_id": "sef_gemiddelde_prijs_elektriciteit",
+     "eenheid": "c€/kWh",
+     "device_class": null,
+     "state_class": null,
+     "opties": null,
+     "attributen": [
+      "beste_contract",
+      "beste_gemiddelde_prijs",
+      "contract",
+      "periode_tot",
+      "periode_van",
+      "reden",
+      "vergeleken_op"
+     ]
+    },
+    "sensor.sef_gemiddelde_prijs_gas": {
+     "unique_id": "sef_gemiddelde_prijs_gas",
+     "eenheid": "c€/kWh",
+     "device_class": null,
+     "state_class": null,
+     "opties": null,
+     "attributen": [
+      "beste_contract",
+      "beste_gemiddelde_prijs",
+      "contract",
+      "periode_tot",
+      "periode_van",
+      "reden",
+      "vergeleken_op"
+     ]
+    },
+    "sensor.sef_goedkoopste_1u": {
+     "unique_id": "sef_goedkoopste_1u",
+     "eenheid": null,
+     "device_class": "timestamp",
+     "state_class": null,
+     "opties": null,
+     "attributen": [
+      "einde",
+      "gemiddelde_prijs",
+      "raming"
+     ]
+    },
+    "sensor.sef_goedkoopste_2u": {
+     "unique_id": "sef_goedkoopste_2u",
+     "eenheid": null,
+     "device_class": "timestamp",
+     "state_class": null,
+     "opties": null,
+     "attributen": [
+      "einde",
+      "gemiddelde_prijs",
+      "raming"
+     ]
+    },
+    "sensor.sef_goedkoopste_4u": {
+     "unique_id": "sef_goedkoopste_4u",
+     "eenheid": null,
+     "device_class": "timestamp",
+     "state_class": null,
+     "opties": null,
+     "attributen": [
+      "einde",
+      "gemiddelde_prijs",
+      "raming"
+     ]
+    },
+    "sensor.sef_hoogste_piek": {
+     "unique_id": "sef_hoogste_piek",
+     "eenheid": "kW",
+     "device_class": "power",
+     "state_class": null,
+     "opties": null,
+     "attributen": [
+      "kost_eur",
+      "maand"
+     ]
+    },
+    "sensor.sef_injectieprijs": {
+     "unique_id": "sef_injectieprijs",
+     "eenheid": "EUR/kWh",
+     "device_class": null,
+     "state_class": "measurement",
+     "opties": null,
+     "attributen": [
+      "contract",
+      "contracttype",
+      "kwartieren",
+      "raw_today",
+      "raw_tomorrow",
+      "waarschuwingen",
+      "zone"
+     ]
+    },
+    "sensor.sef_jaarschatting_elektriciteit": {
+     "unique_id": "sef_jaarschatting_elektriciteit",
+     "eenheid": "EUR",
+     "device_class": "monetary",
+     "state_class": null,
+     "opties": null,
+     "attributen": [
+      "aangeraden_voorschot",
+      "contract",
+      "graaddagen",
+      "graaddagen_normaal",
+      "normaal_kost",
+      "normaal_reden",
+      "normaal_saldo",
+      "reden",
+      "referentie",
+      "referentie_jaren",
+      "saldo",
+      "tot",
+      "van",
+      "voorschot_jaar",
+      "waarschuwingen"
+     ]
+    },
+    "sensor.sef_jaarschatting_gas": {
+     "unique_id": "sef_jaarschatting_gas",
+     "eenheid": "EUR",
+     "device_class": "monetary",
+     "state_class": null,
+     "opties": null,
+     "attributen": [
+      "aangeraden_voorschot",
+      "contract",
+      "graaddagen",
+      "graaddagen_normaal",
+      "normaal_kost",
+      "normaal_reden",
+      "normaal_saldo",
+      "reden",
+      "referentie",
+      "referentie_jaren",
+      "saldo",
+      "tot",
+      "van",
+      "voorschot_jaar",
+      "waarschuwingen"
+     ]
+    },
+    "sensor.sef_kost_deze_maand_elektriciteit": {
+     "unique_id": "sef_kost_maand_elektriciteit",
+     "eenheid": "EUR",
+     "device_class": "monetary",
+     "state_class": null,
+     "opties": null,
+     "attributen": [
+      "contract",
+      "laatste_14_dagen_kost",
+      "reden",
+      "tot",
+      "van",
+      "verschil",
+      "voorschot_maand",
+      "voorschot_tot_nu",
+      "vorige_maand_kost",
+      "vorige_maand_verschil",
+      "waarschuwingen",
+      "zelfde_dagen_vorig_jaar_kost"
+     ]
+    },
+    "sensor.sef_kost_deze_maand_gas": {
+     "unique_id": "sef_kost_maand_gas",
+     "eenheid": "EUR",
+     "device_class": "monetary",
+     "state_class": null,
+     "opties": null,
+     "attributen": [
+      "contract",
+      "laatste_14_dagen_kost",
+      "reden",
+      "tot",
+      "van",
+      "verschil",
+      "voorschot_maand",
+      "voorschot_tot_nu",
+      "vorige_maand_kost",
+      "vorige_maand_verschil",
+      "waarschuwingen",
+      "zelfde_dagen_vorig_jaar_kost"
+     ]
+    },
+    "sensor.sef_kost_nieuwe_piek": {
+     "unique_id": "sef_kost_nieuwe_piek",
+     "eenheid": "EUR",
+     "device_class": "monetary",
+     "state_class": null,
+     "opties": null,
+     "attributen": []
+    },
+    "sensor.sef_kost_sinds_afrekening_elektriciteit": {
+     "unique_id": "sef_kost_sinds_afrekening_elektriciteit",
+     "eenheid": "EUR",
+     "device_class": "monetary",
+     "state_class": null,
+     "opties": null,
+     "attributen": [
+      "reden",
+      "tot",
+      "van",
+      "verschil",
+      "voorschot"
+     ]
+    },
+    "sensor.sef_kost_sinds_afrekening_gas": {
+     "unique_id": "sef_kost_sinds_afrekening_gas",
+     "eenheid": "EUR",
+     "device_class": "monetary",
+     "state_class": null,
+     "opties": null,
+     "attributen": [
+      "reden",
+      "tot",
+      "van",
+      "verschil",
+      "voorschot"
+     ]
+    },
+    "sensor.sef_kwartiervermogen": {
+     "unique_id": "sef_kwartiervermogen",
+     "eenheid": "kW",
+     "device_class": "power",
+     "state_class": "measurement",
+     "opties": null,
+     "attributen": []
+    },
+    "sensor.sef_maandpiek": {
+     "unique_id": "sef_maandpiek",
+     "eenheid": "kW",
+     "device_class": "power",
+     "state_class": "measurement",
+     "opties": null,
+     "attributen": [
+      "kost_eur",
+      "maanden",
+      "ondergrens_kw",
+      "tarief_eur_kw_jaar"
+     ]
+    },
+    "sensor.sef_piekruimte": {
+     "unique_id": "sef_piekruimte",
+     "eenheid": "kW",
+     "device_class": "power",
+     "state_class": "measurement",
+     "opties": null,
+     "attributen": []
+    },
+    "sensor.sef_prijsrang": {
+     "unique_id": "sef_prijsrang",
+     "eenheid": "%",
+     "device_class": null,
+     "state_class": "measurement",
+     "opties": null,
+     "attributen": [
+      "horizon_tot",
+      "prijsniveaus"
+     ]
+    },
+    "sensor.sef_proefdraai": {
+     "unique_id": "sef_proefdraai",
+     "eenheid": "kwartieren",
+     "device_class": null,
+     "state_class": "measurement",
+     "opties": null,
+     "attributen": [
+      "datum",
+      "gemiddelde_laadprijs",
+      "gisteren",
+      "laadkwartieren",
+      "model",
+      "prijs_ontladen_kwh_model"
+     ]
+    },
+    "sensor.sef_spotprijs": {
+     "unique_id": "sef_spotprijs",
+     "eenheid": "EUR/MWh",
+     "device_class": null,
+     "state_class": "measurement",
+     "opties": null,
+     "attributen": [
+      "kwartieren",
+      "waarschuwingen"
+     ]
+    },
+    "sensor.sef_status": {
+     "unique_id": "sef_status",
+     "eenheid": null,
+     "device_class": "enum",
+     "state_class": null,
+     "opties": [
+      "in_orde",
+      "een_elektriciteitsaansluiting",
+      "meetdata_opgeladen",
+      "meetdata_recent",
+      "contract_onbekend",
+      "onbekend",
+      "sef_onbereikbaar"
+     ],
+     "attributen": [
+      "blokkades",
+      "optioneel_open",
+      "stap"
+     ]
+    },
+    "sensor.sef_verwachte_kwartierpiek": {
+     "unique_id": "sef_verwachte_kwartierpiek",
+     "eenheid": "kW",
+     "device_class": "power",
+     "state_class": "measurement",
+     "opties": null,
+     "attributen": []
+    },
+    "sensor.sef_voorschot_saldo_elektriciteit": {
+     "unique_id": "sef_voorschot_saldo_elektriciteit",
+     "eenheid": "EUR",
+     "device_class": "monetary",
+     "state_class": null,
+     "opties": null,
+     "attributen": [
+      "aangeraden_voorschot",
+      "normaal_saldo",
+      "reden",
+      "voorschot_maand"
+     ]
+    },
+    "sensor.sef_voorschot_saldo_gas": {
+     "unique_id": "sef_voorschot_saldo_gas",
+     "eenheid": "EUR",
+     "device_class": "monetary",
+     "state_class": null,
+     "opties": null,
+     "attributen": [
+      "aangeraden_voorschot",
+      "normaal_saldo",
+      "reden",
+      "voorschot_maand"
+     ]
+    },
+    "sensor.sef_vrij_vermogen": {
+     "unique_id": "sef_vrij_vermogen",
+     "eenheid": "W",
+     "device_class": "power",
+     "state_class": "measurement",
+     "opties": null,
+     "attributen": []
+    }
+   }
+  },
+  "sturing": {
+   "data": {
+    "url": "https://x",
+    "sleutel": "sef_goed",
+    "tarief_1": "dag",
+    "enkelvoudig": false,
+    "meter": "abcd1234",
+    "afname_1": "sensor.a1",
+    "afname_2": "sensor.a2",
+    "injectie_1": "sensor.i1",
+    "injectie_2": "sensor.i2",
+    "gas": "sensor.gas",
+    "vermogen": "sensor.w",
+    "batterij_laden": "sensor.bl",
+    "batterij_ontladen": "sensor.bo",
+    "batterij_soc": "sensor.soc",
+    "batterij_capaciteit": 5.12,
+    "batterij_vermogen": 2500.0,
+    "pv_productie": [
+     "sensor.pv"
+    ],
+    "batterij_modus": "select.m",
+    "batterij_waarde_laden": "charge",
+    "batterij_waarde_ontladen": "discharge",
+    "batterij_waarde_los": "standby",
+    "batterij_vermogen_laden": "number.l",
+    "batterij_vermogen_ontladen": "number.o",
+    "batterij_terugmelding": "sensor.t",
+    "batterij_teken": "laden_positief",
+    "ontladen_net": false
+   },
+   "entiteiten": {
+    "binary_sensor.sef_batterij_laden": {
+     "unique_id": "sef_batterij_laden",
+     "eenheid": null,
+     "device_class": null,
+     "state_class": null,
+     "opties": null,
+     "attributen": []
+    },
+    "binary_sensor.sef_batterij_vasthouden": {
+     "unique_id": "sef_batterij_vasthouden",
+     "eenheid": null,
+     "device_class": null,
+     "state_class": null,
+     "opties": null,
+     "attributen": []
+    },
+    "binary_sensor.sef_duur_nu": {
+     "unique_id": "sef_duur_nu",
+     "eenheid": null,
+     "device_class": null,
+     "state_class": null,
+     "opties": null,
+     "attributen": []
+    },
+    "binary_sensor.sef_gegevens_actueel": {
+     "unique_id": "sef_gegevens_actueel",
+     "eenheid": null,
+     "device_class": null,
+     "state_class": null,
+     "opties": null,
+     "attributen": [
+      "reden"
+     ]
+    },
+    "binary_sensor.sef_goedkoop_nu": {
+     "unique_id": "sef_goedkoop_nu",
+     "eenheid": null,
+     "device_class": null,
+     "state_class": null,
+     "opties": null,
+     "attributen": []
+    },
+    "binary_sensor.sef_negatieve_afname": {
+     "unique_id": "sef_negatieve_afname",
+     "eenheid": null,
+     "device_class": null,
+     "state_class": null,
+     "opties": null,
+     "attributen": []
+    },
+    "binary_sensor.sef_negatieve_injectie": {
+     "unique_id": "sef_negatieve_injectie",
+     "eenheid": null,
+     "device_class": null,
+     "state_class": null,
+     "opties": null,
+     "attributen": []
+    },
+    "binary_sensor.sef_piekrisico": {
+     "unique_id": "sef_piekrisico",
+     "eenheid": null,
+     "device_class": null,
+     "state_class": null,
+     "opties": null,
+     "attributen": []
+    },
+    "select.sef_modus": {
+     "unique_id": "sef_modus",
+     "eenheid": null,
+     "device_class": null,
+     "state_class": null,
+     "opties": [
+      "monitor",
+      "proefdraai",
+      "automatisch"
+     ],
+     "attributen": []
+    },
+    "select.sef_pauzeduur": {
+     "unique_id": "sef_pauzeduur",
+     "eenheid": null,
+     "device_class": null,
+     "state_class": null,
+     "opties": [
+      "1 uur",
+      "tot morgen",
+      "altijd"
+     ],
+     "attributen": []
+    },
+    "sensor.sef_afnameprijs": {
+     "unique_id": "sef_afnameprijs",
+     "eenheid": "EUR/kWh",
+     "device_class": null,
+     "state_class": "measurement",
+     "opties": null,
+     "attributen": [
+      "contract",
+      "contracttype",
+      "kwartieren",
+      "raw_today",
+      "raw_tomorrow",
+      "waarschuwingen",
+      "zone"
+     ]
+    },
+    "sensor.sef_batterij_doel": {
+     "unique_id": "sef_batterij_doel",
+     "eenheid": "%",
+     "device_class": null,
+     "state_class": "measurement",
+     "opties": null,
+     "attributen": []
+    },
+    "sensor.sef_batterij_laadvermogen": {
+     "unique_id": "sef_batterij_laadvermogen",
+     "eenheid": "W",
+     "device_class": "power",
+     "state_class": "measurement",
+     "opties": null,
+     "attributen": []
+    },
+    "sensor.sef_beslissing": {
+     "unique_id": "sef_beslissing",
+     "eenheid": null,
+     "device_class": null,
+     "state_class": null,
+     "opties": null,
+     "attributen": [
+      "actie",
+      "bron_zon",
+      "detail",
+      "laden_nu_w",
+      "modus",
+      "vermogen_w",
+      "zon_kwh"
+     ]
+    },
+    "sensor.sef_besparing_elektriciteit": {
+     "unique_id": "sef_besparing_elektriciteit",
+     "eenheid": "EUR",
+     "device_class": "monetary",
+     "state_class": null,
+     "opties": null,
+     "attributen": [
+      "beste_contract",
+      "beste_contracttype",
+      "huidig_contract",
+      "periode_tot",
+      "periode_van",
+      "reden",
+      "vergeleken_op"
+     ]
+    },
+    "sensor.sef_besparing_gas": {
+     "unique_id": "sef_besparing_gas",
+     "eenheid": "EUR",
+     "device_class": "monetary",
+     "state_class": null,
+     "opties": null,
+     "attributen": [
+      "beste_contract",
+      "beste_contracttype",
+      "huidig_contract",
+      "periode_tot",
+      "periode_van",
+      "reden",
+      "vergeleken_op"
+     ]
+    },
+    "sensor.sef_beursprijs_all_in": {
+     "unique_id": "sef_beursprijs_allin",
+     "eenheid": "EUR/kWh",
+     "device_class": null,
+     "state_class": "measurement",
+     "opties": null,
+     "attributen": [
+      "kwartieren"
+     ]
+    },
+    "sensor.sef_capaciteitstarief": {
+     "unique_id": "sef_capaciteitstarief",
+     "eenheid": "EUR",
+     "device_class": "monetary",
+     "state_class": null,
+     "opties": null,
+     "attributen": [
+      "gemiddelde_piek_kw",
+      "maanden",
+      "tarief_eur_kw_jaar"
+     ]
+    },
+    "sensor.sef_contract_elektriciteit": {
+     "unique_id": "sef_contract_elektriciteit",
+     "eenheid": null,
+     "device_class": null,
+     "state_class": null,
+     "opties": null,
+     "attributen": [
+      "contractdatum",
+      "contracttype",
+      "leverancier",
+      "prijsbron",
+      "product",
+      "tariefkaart_url",
+      "vreg_id"
+     ]
+    },
+    "sensor.sef_contract_elektriciteit_dagen_tot_einde": {
+     "unique_id": "sef_contract_einde_elektriciteit",
+     "eenheid": "d",
+     "device_class": "duration",
+     "state_class": null,
+     "opties": null,
+     "attributen": [
+      "contract",
+      "tot",
+      "van"
+     ]
+    },
+    "sensor.sef_contract_gas": {
+     "unique_id": "sef_contract_gas",
+     "eenheid": null,
+     "device_class": null,
+     "state_class": null,
+     "opties": null,
+     "attributen": []
+    },
+    "sensor.sef_contract_gas_dagen_tot_einde": {
+     "unique_id": "sef_contract_einde_gas",
+     "eenheid": "d",
+     "device_class": "duration",
+     "state_class": null,
+     "opties": null,
+     "attributen": [
+      "contract",
+      "tot",
+      "van"
+     ]
+    },
+    "sensor.sef_gasprijs": {
+     "unique_id": "sef_gasprijs",
+     "eenheid": "EUR/m³",
+     "device_class": null,
+     "state_class": "measurement",
+     "opties": null,
+     "attributen": []
+    },
+    "sensor.sef_gemiddelde_prijs_elektriciteit": {
+     "unique_id": "sef_gemiddelde_prijs_elektriciteit",
+     "eenheid": "c€/kWh",
+     "device_class": null,
+     "state_class": null,
+     "opties": null,
+     "attributen": [
+      "beste_contract",
+      "beste_gemiddelde_prijs",
+      "contract",
+      "periode_tot",
+      "periode_van",
+      "reden",
+      "vergeleken_op"
+     ]
+    },
+    "sensor.sef_gemiddelde_prijs_gas": {
+     "unique_id": "sef_gemiddelde_prijs_gas",
+     "eenheid": "c€/kWh",
+     "device_class": null,
+     "state_class": null,
+     "opties": null,
+     "attributen": [
+      "beste_contract",
+      "beste_gemiddelde_prijs",
+      "contract",
+      "periode_tot",
+      "periode_van",
+      "reden",
+      "vergeleken_op"
+     ]
+    },
+    "sensor.sef_goedkoopste_1u": {
+     "unique_id": "sef_goedkoopste_1u",
+     "eenheid": null,
+     "device_class": "timestamp",
+     "state_class": null,
+     "opties": null,
+     "attributen": [
+      "einde",
+      "gemiddelde_prijs",
+      "raming"
+     ]
+    },
+    "sensor.sef_goedkoopste_2u": {
+     "unique_id": "sef_goedkoopste_2u",
+     "eenheid": null,
+     "device_class": "timestamp",
+     "state_class": null,
+     "opties": null,
+     "attributen": [
+      "einde",
+      "gemiddelde_prijs",
+      "raming"
+     ]
+    },
+    "sensor.sef_goedkoopste_4u": {
+     "unique_id": "sef_goedkoopste_4u",
+     "eenheid": null,
+     "device_class": "timestamp",
+     "state_class": null,
+     "opties": null,
+     "attributen": [
+      "einde",
+      "gemiddelde_prijs",
+      "raming"
+     ]
+    },
+    "sensor.sef_hoogste_piek": {
+     "unique_id": "sef_hoogste_piek",
+     "eenheid": "kW",
+     "device_class": "power",
+     "state_class": null,
+     "opties": null,
+     "attributen": [
+      "kost_eur",
+      "maand"
+     ]
+    },
+    "sensor.sef_injectieprijs": {
+     "unique_id": "sef_injectieprijs",
+     "eenheid": "EUR/kWh",
+     "device_class": null,
+     "state_class": "measurement",
+     "opties": null,
+     "attributen": [
+      "contract",
+      "contracttype",
+      "kwartieren",
+      "raw_today",
+      "raw_tomorrow",
+      "waarschuwingen",
+      "zone"
+     ]
+    },
+    "sensor.sef_jaarschatting_elektriciteit": {
+     "unique_id": "sef_jaarschatting_elektriciteit",
+     "eenheid": "EUR",
+     "device_class": "monetary",
+     "state_class": null,
+     "opties": null,
+     "attributen": [
+      "aangeraden_voorschot",
+      "contract",
+      "graaddagen",
+      "graaddagen_normaal",
+      "normaal_kost",
+      "normaal_reden",
+      "normaal_saldo",
+      "reden",
+      "referentie",
+      "referentie_jaren",
+      "saldo",
+      "tot",
+      "van",
+      "voorschot_jaar",
+      "waarschuwingen"
+     ]
+    },
+    "sensor.sef_jaarschatting_gas": {
+     "unique_id": "sef_jaarschatting_gas",
+     "eenheid": "EUR",
+     "device_class": "monetary",
+     "state_class": null,
+     "opties": null,
+     "attributen": [
+      "aangeraden_voorschot",
+      "contract",
+      "graaddagen",
+      "graaddagen_normaal",
+      "normaal_kost",
+      "normaal_reden",
+      "normaal_saldo",
+      "reden",
+      "referentie",
+      "referentie_jaren",
+      "saldo",
+      "tot",
+      "van",
+      "voorschot_jaar",
+      "waarschuwingen"
+     ]
+    },
+    "sensor.sef_kost_deze_maand_elektriciteit": {
+     "unique_id": "sef_kost_maand_elektriciteit",
+     "eenheid": "EUR",
+     "device_class": "monetary",
+     "state_class": null,
+     "opties": null,
+     "attributen": [
+      "contract",
+      "laatste_14_dagen_kost",
+      "reden",
+      "tot",
+      "van",
+      "verschil",
+      "voorschot_maand",
+      "voorschot_tot_nu",
+      "vorige_maand_kost",
+      "vorige_maand_verschil",
+      "waarschuwingen",
+      "zelfde_dagen_vorig_jaar_kost"
+     ]
+    },
+    "sensor.sef_kost_deze_maand_gas": {
+     "unique_id": "sef_kost_maand_gas",
+     "eenheid": "EUR",
+     "device_class": "monetary",
+     "state_class": null,
+     "opties": null,
+     "attributen": [
+      "contract",
+      "laatste_14_dagen_kost",
+      "reden",
+      "tot",
+      "van",
+      "verschil",
+      "voorschot_maand",
+      "voorschot_tot_nu",
+      "vorige_maand_kost",
+      "vorige_maand_verschil",
+      "waarschuwingen",
+      "zelfde_dagen_vorig_jaar_kost"
+     ]
+    },
+    "sensor.sef_kost_nieuwe_piek": {
+     "unique_id": "sef_kost_nieuwe_piek",
+     "eenheid": "EUR",
+     "device_class": "monetary",
+     "state_class": null,
+     "opties": null,
+     "attributen": []
+    },
+    "sensor.sef_kost_sinds_afrekening_elektriciteit": {
+     "unique_id": "sef_kost_sinds_afrekening_elektriciteit",
+     "eenheid": "EUR",
+     "device_class": "monetary",
+     "state_class": null,
+     "opties": null,
+     "attributen": [
+      "reden",
+      "tot",
+      "van",
+      "verschil",
+      "voorschot"
+     ]
+    },
+    "sensor.sef_kost_sinds_afrekening_gas": {
+     "unique_id": "sef_kost_sinds_afrekening_gas",
+     "eenheid": "EUR",
+     "device_class": "monetary",
+     "state_class": null,
+     "opties": null,
+     "attributen": [
+      "reden",
+      "tot",
+      "van",
+      "verschil",
+      "voorschot"
+     ]
+    },
+    "sensor.sef_kwartiervermogen": {
+     "unique_id": "sef_kwartiervermogen",
+     "eenheid": "kW",
+     "device_class": "power",
+     "state_class": "measurement",
+     "opties": null,
+     "attributen": []
+    },
+    "sensor.sef_maandpiek": {
+     "unique_id": "sef_maandpiek",
+     "eenheid": "kW",
+     "device_class": "power",
+     "state_class": "measurement",
+     "opties": null,
+     "attributen": [
+      "kost_eur",
+      "maanden",
+      "ondergrens_kw",
+      "tarief_eur_kw_jaar"
+     ]
+    },
+    "sensor.sef_piekruimte": {
+     "unique_id": "sef_piekruimte",
+     "eenheid": "kW",
+     "device_class": "power",
+     "state_class": "measurement",
+     "opties": null,
+     "attributen": []
+    },
+    "sensor.sef_prijsrang": {
+     "unique_id": "sef_prijsrang",
+     "eenheid": "%",
+     "device_class": null,
+     "state_class": "measurement",
+     "opties": null,
+     "attributen": [
+      "horizon_tot",
+      "prijsniveaus"
+     ]
+    },
+    "sensor.sef_proefdraai": {
+     "unique_id": "sef_proefdraai",
+     "eenheid": "kwartieren",
+     "device_class": null,
+     "state_class": "measurement",
+     "opties": null,
+     "attributen": [
+      "datum",
+      "gemiddelde_laadprijs",
+      "gisteren",
+      "laadkwartieren",
+      "model",
+      "prijs_ontladen_kwh_model"
+     ]
+    },
+    "sensor.sef_spotprijs": {
+     "unique_id": "sef_spotprijs",
+     "eenheid": "EUR/MWh",
+     "device_class": null,
+     "state_class": "measurement",
+     "opties": null,
+     "attributen": [
+      "kwartieren",
+      "waarschuwingen"
+     ]
+    },
+    "sensor.sef_status": {
+     "unique_id": "sef_status",
+     "eenheid": null,
+     "device_class": "enum",
+     "state_class": null,
+     "opties": [
+      "in_orde",
+      "een_elektriciteitsaansluiting",
+      "meetdata_opgeladen",
+      "meetdata_recent",
+      "contract_onbekend",
+      "onbekend",
+      "sef_onbereikbaar"
+     ],
+     "attributen": [
+      "blokkades",
+      "optioneel_open",
+      "stap"
+     ]
+    },
+    "sensor.sef_verwachte_kwartierpiek": {
+     "unique_id": "sef_verwachte_kwartierpiek",
+     "eenheid": "kW",
+     "device_class": "power",
+     "state_class": "measurement",
+     "opties": null,
+     "attributen": []
+    },
+    "sensor.sef_voorschot_saldo_elektriciteit": {
+     "unique_id": "sef_voorschot_saldo_elektriciteit",
+     "eenheid": "EUR",
+     "device_class": "monetary",
+     "state_class": null,
+     "opties": null,
+     "attributen": [
+      "aangeraden_voorschot",
+      "normaal_saldo",
+      "reden",
+      "voorschot_maand"
+     ]
+    },
+    "sensor.sef_voorschot_saldo_gas": {
+     "unique_id": "sef_voorschot_saldo_gas",
+     "eenheid": "EUR",
+     "device_class": "monetary",
+     "state_class": null,
+     "opties": null,
+     "attributen": [
+      "aangeraden_voorschot",
+      "normaal_saldo",
+      "reden",
+      "voorschot_maand"
+     ]
+    },
+    "sensor.sef_vrij_vermogen": {
+     "unique_id": "sef_vrij_vermogen",
+     "eenheid": "W",
+     "device_class": "power",
+     "state_class": "measurement",
+     "opties": null,
+     "attributen": []
+    },
+    "switch.sef_pauze": {
+     "unique_id": "sef_pauze",
+     "eenheid": null,
+     "device_class": null,
+     "state_class": null,
+     "opties": null,
+     "attributen": [
+      "tot"
+     ]
+    }
+   }
+  }
+ }
+}

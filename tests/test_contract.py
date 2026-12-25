@@ -4,7 +4,7 @@ test_contract.py
 
 Wie bijwerkt, mag niets verliezen: met de ingave van een oudere versie bestaan alle entiteiten van toen nog, met dezelfde
 entity-ID, unique_id, eenheid, klasse, keuzes en attributen. `contract/entiteiten.json` komt uit de uitgebrachte code
-van v0.21.1 en v0.28.0 (`contract/leg_vast.py`). Een rode test hier los je op in de code, niet in dat bestand.
+van v0.21.1, v0.28.0 en v0.31.0 (`contract/leg_vast.py`). Een rode test hier los je op in de code, niet in dat bestand.
 
 :copyright: (c) 2026 Gert Botte
 :license: MIT, zie LICENSE

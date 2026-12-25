@@ -2,9 +2,9 @@
  * sef-kaarten.js
  * ~~~~~~~~~~~~~~
  *
- * Sinds 0.25.0: de kaartenbibliotheek van Energieplatform Vlaanderen (plan HA-EMS §0.25). Vier kaarten in de
+ * Sinds 0.25.0: de kaartenbibliotheek van Energieplatform Vlaanderen (plan HA-EMS §0.25). Vijf kaarten in de
  * stijl van de website, licht en donker volgens het thema van Home Assistant, zonder build en zonder
- * afhankelijkheden: prijsbalk, piekmeter, batterij en maandkost. Elke kaart heeft een knop "Deel" die lokaal een
+ * afhankelijkheden: prijsbalk, piekmeter, batterij, maandkost en contracten (0.32.0). Elke kaart heeft een knop "Deel" die lokaal een
  * afbeelding van 1200 x 630 maakt, standaard zonder bedragen in euro, datum of adres (B18); er gaat niets via
  * een server. De integratie registreert dit bestand zelf (`__init__.py`), de kaarten staan in de kaartkiezer.
  *
@@ -206,10 +206,63 @@ class SefMaandkost extends SefKaart {
   }
 }
 
+/** Contracten: je eigen prijs per kwartier naast het goedkoopste andere contract per soort (sinds 0.32.0). */
+class SefContracten extends SefKaart {
+  static naam = "contracten";
+  static standaard = { titel: "Mijn contract tegenover andere", entity: "sensor.sef_afnameprijs", dynamisch: "sensor.sef_prijs_dynamisch_contract",
+                       variabel: "sensor.sef_prijs_variabel_contract", vast: "sensor.sef_prijs_vast_contract" };
+  static getStubConfig() { return { ...this.standaard }; }
+
+  inhoud(zonderBedragen) {
+    const k = this.k, c = this._config, eigen = this.s(c.entity);
+    const stijl = { dynamisch: [k.stroom, ""], variabel: [k.inkt, "14 8"], vast: [k.gedempt, "4 6"] };
+    const reeks = (st) => (st?.attributes?.kwartieren || []).filter((q) => q.prijs !== null).map((q) => [new Date(q.start).getTime(), q.prijs]);
+    const anderen = Object.keys(stijl).map((soort) => ({ soort, st: this.s(c[soort]) })).filter((a) => a.st);
+    const lijnen = [{ naam: "jouw contract", kleur: k.merk, streep: "", dik: 6, r: reeks(eigen) },
+      ...anderen.filter((a) => !a.st.attributes.is_eigen_contract).map((a) => ({ naam: a.soort, kleur: stijl[a.soort][0], streep: stijl[a.soort][1], dik: 4, r: reeks(a.st) }))]
+      .filter((l) => l.r.length);
+    if (!anderen.length || !lijnen.length) return { html: `<div class="leeg">Nog geen andere contracten: start een vergelijking op ${SITE}.</div>`, svg: "<svg viewBox='0 0 10 1'></svg>", zin: "" };
+    const Q = 9e5, tijden = lijnen.flatMap((l) => l.r.map((p) => p[0])), prijzen = lijnen.flatMap((l) => l.r.map((p) => p[1]));
+    const t0 = Math.min(...tijden), t1 = Math.max(...tijden) + Q, min = Math.min(...prijzen), max = Math.max(...prijzen);
+    const x = (t) => (1000 * (t - t0) / (t1 - t0)).toFixed(1), y = (p) => (max === min ? 70 : 125 - 110 * (p - min) / (max - min)).toFixed(1);
+    // Trappen: een prijs geldt een heel kwartier. Bij een gat (morgen nog niet gekend) begint een nieuw stuk.
+    const pad = (r) => r.map(([t, p], i) => `${i && r[i - 1][0] + Q === t ? "V" : `M${x(t)} `}${y(p)}H${x(t + Q)}`).join("");
+    const nu = Date.now(), prijsNu = (r) => r.find(([t]) => t <= nu && nu < t + Q)?.[1] ?? null;
+    const met = lijnen.map((l) => ({ ...l, nu: prijsNu(l.r) })).filter((l) => l.nu !== null).sort((a, b) => a.nu - b.nu);
+    const zin = !met.length ? "" : met.length > 1 && met[0].nu === met[1].nu ? "Nu even duur" : `Nu het laagst per kWh: ${met[0].naam}`;
+    const dag = new Date(t0); dag.setHours(24, 0, 0, 0);
+    const teken = (legende) => `<svg viewBox="0 0 1000 ${legende ? 200 : 160}" role="img" aria-label="Prijs per kwartier van jouw contract en andere contracten">
+      ${dag.getTime() < t1 ? `<line x1="${x(dag)}" y1="0" x2="${x(dag)}" y2="130" stroke="${k.lijn}" stroke-width="2"/><text x="${+x(dag) + 6}" y="154" font-size="26" fill="${k.gedempt}">morgen</text>` : ""}
+      ${nu >= t0 && nu < t1 ? `<line x1="${x(nu)}" y1="0" x2="${x(nu)}" y2="130" stroke="${k.inkt}" stroke-width="2"/>` : ""}
+      ${lijnen.slice().reverse().map((l) => `<path d="${pad(l.r)}" fill="none" stroke="${l.kleur}" stroke-width="${l.dik}" stroke-dasharray="${l.streep}"/>`).join("")}
+      <text x="0" y="154" font-size="26" fill="${k.gedempt}">vandaag</text>${legende}</svg>`;
+    // Het deelbeeld heeft geen tabel eronder en krijgt dus een legende, met soorten en zonder contractnamen.
+    const svg = teken(lijnen.map((l, i) => `<line x1="${i * 260}" y1="188" x2="${i * 260 + 44}" y2="188" stroke="${l.kleur}" stroke-width="5" stroke-dasharray="${l.streep}"/>
+      <text x="${i * 260 + 54}" y="196" font-size="24" fill="${k.gedempt}">${l.naam}</text>`).join(""));
+    if (zonderBedragen) return { svg, zin, html: svg };
+    const euro = (n) => n === null || n === undefined ? "?" : `€ ${komma(n)}`;
+    const eersteDag = anderen.find((a) => a.st.attributes.dag)?.st.attributes, rij = (l, naam, prijs, kost, uitleg) => `<tr>
+      <td><svg viewBox="0 0 30 8" style="width:30px" aria-hidden="true"><line x1="0" y1="4" x2="30" y2="4" stroke="${l.kleur}" stroke-width="4" stroke-dasharray="${l.streep ? "8 4" : ""}"/></svg></td>
+      <td>${esc(naam)}${uitleg ? `<br><small>${esc(uitleg)}</small>` : ""}</td><td>${prijs === null ? "?" : "€ " + komma(prijs, 3)}</td><td>${euro(kost)}</td></tr>`;
+    const lijnVan = (soort) => ({ kleur: stijl[soort][0], streep: stijl[soort][1] });
+    const tabel = `<table style="width:100%;border-collapse:collapse;margin-top:8px;font-size:.92em"><thead><tr style="text-align:left;color:${k.gedempt}">
+      <th></th><th>contract</th><th>nu per kWh</th><th>heel gisteren</th></tr></thead><tbody>
+      ${rij({ kleur: k.merk, streep: "" }, eigen?.attributes?.contract ?? "jouw contract", prijsNu(reeks(eigen)), eersteDag?.gisteren_eigen_eur, "jouw contract")}
+      ${anderen.map(({ soort, st }) => { const a = st.attributes;
+        return a.is_eigen_contract ? "" : rij(lijnVan(soort), a.contract ?? soort, prijsNu(reeks(st)), a.gisteren_eur, a.reden || a.gisteren_reden || (a.zelfde_product ? "zelfde product, voorwaarden van vandaag" : `goedkoopste ${soort}`)); }).join("")}</tbody></table>`;
+    const zelf = anderen.filter((a) => a.st.attributes.is_eigen_contract).map((a) => `Jouw contract is zelf het goedkoopste van de soort ${a.soort}.`).join(" ");
+    const meer = anderen[0].st.attributes.meer;
+    return { svg, zin, html: `<div class="zin">${esc(zin)}. ${esc(zelf)}</div>${teken("")}${tabel}
+      <div class="zin" style="margin-top:8px;font-size:.85em">Heel gisteren = de volledige kost van die dag op je eigen meting, met vaste vergoeding en capaciteitstarief. Eén dag zegt weinig over een jaar: ${
+        /^https?:/.test(meer || "") ? `<a href="${esc(meer)}" target="_blank" rel="noopener" style="color:${k.inkt}">bekijk je volledige vergelijking</a>` : "bekijk je volledige vergelijking"}.</div>` };
+  }
+}
+
 const KAARTEN = { "sef-prijsbalk-kaart": [SefPrijsbalk, "SEF prijsbalk", "Prijs per kwartier vandaag en morgen"],
                   "sef-piekmeter-kaart": [SefPiekmeter, "SEF piekmeter", "Kwartierpiek tegenover de drempel"],
                   "sef-batterij-kaart": [SefBatterij, "SEF batterij", "Wat de batterij doet en waarom"],
-                  "sef-maandkost-kaart": [SefMaandkost, "SEF maandkost", "Kost deze maand tegenover je voorschot"] };
+                  "sef-maandkost-kaart": [SefMaandkost, "SEF maandkost", "Kost deze maand tegenover je voorschot"],
+                  "sef-contracten-kaart": [SefContracten, "SEF contracten", "Je prijs per kwartier naast andere contracten"] };
 window.customCards = window.customCards || [];
 for (const [tag, [klasse, naam, uitleg]] of Object.entries(KAARTEN)) {
   if (!customElements.get(tag)) customElements.define(tag, klasse);

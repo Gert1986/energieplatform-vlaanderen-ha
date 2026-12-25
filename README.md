@@ -424,8 +424,9 @@ thema. Ze staan vanzelf in de kaartkiezer (*Kaart toevoegen*, zoek op "SEF"); je
 | `custom:sef-piekmeter-kaart` | Het kwartiervermogen, de verwachte piek en de drempel; rood met de kost als er een nieuwe maandpiek op komst is | `titel` (Peak Guard nodig) |
 | `custom:sef-batterij-kaart` | Wat de batterij doet en waarom, met de laadtoestand | `soc` (je laadtoestandsensor), `titel` |
 | `custom:sef-maandkost-kaart` | De kost deze maand tegenover je voorschot voor dezelfde dagen | `entity` (bv. `sensor.sef_kost_deze_maand_gas`), `titel` |
+| `custom:sef-contracten-kaart` (sinds 0.32.0) | Je prijs per kwartier naast het goedkoopste andere contract per soort, met de volledige kost van gisteren | `titel` (een vergelijking op het platform nodig) |
 
-Een dashboard met de vier, in YAML:
+Een dashboard met vier van deze kaarten, in YAML:
 
 ```yaml
 type: grid
@@ -532,6 +533,33 @@ series:
     name: Beurs (zelfde netkosten en btw)
     type: line
     data_generator: return entity.attributes.kwartieren.map(k => [new Date(k.start).getTime(), k.prijs]);
+```
+
+## Wat zou een ander contract nu kosten? (sinds 0.32.0)
+
+Heb je op het platform een vergelijking gemaakt (of staat de contractbewaking aan), dan krijg je per soort contract een sensor
+met het goedkoopste contract uit die vergelijking, op je eigen meting en zonder kortingen:
+
+| Jouw contract | Sensoren |
+|---|---|
+| vast of variabel | `sensor.sef_prijs_dynamisch_contract` en `sensor.sef_prijs_variabel_contract` |
+| dynamisch | `sensor.sef_prijs_vast_contract` en `sensor.sef_prijs_variabel_contract` |
+
+De toestand is de all-in prijs per kWh van dit kwartier, op dezelfde voet als `sensor.sef_afnameprijs`. In de attributen staan
+de naam van het contract, alle kwartieren van vandaag en morgen, en `gisteren_eur` naast `gisteren_eigen_eur`: de **volledige**
+kost van gisteren op je eigen meting, met vaste vergoeding en capaciteitstarief. Kijk daarnaar en niet enkel naar de prijs per
+kWh: een contract met een lage prijs per kWh kan een hoge vaste vergoeding hebben. Eén dag zegt ook weinig over een jaar;
+de vergelijking op het platform rekent dat wel uit.
+
+Kan SEF iets niet berekenen (geen contract van die soort, meting van gisteren niet volledig), dan is de waarde onbekend en
+staat de uitleg in `reden` of `gisteren_reden`. Is je eigen contract al het goedkoopste van zijn soort, dan zegt
+`is_eigen_contract` dat. Staat `zelfde_product` aan, dan is het je eigen product, maar aan de voorwaarden van vandaag in plaats
+van die van je contractdatum.
+
+De kaart zet alles naast elkaar:
+
+```yaml
+type: custom:sef-contracten-kaart
 ```
 
 ## Peak Guard: een nieuwe maandpiek zien aankomen
