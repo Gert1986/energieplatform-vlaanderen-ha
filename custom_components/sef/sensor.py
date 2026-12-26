@@ -54,13 +54,14 @@ from homeassistant.util import dt as dt_util
 
 from . import DOMAIN, SefFout
 from .p1 import kwartier_nu
-from .planner import RENDEMENT, beslis, zonruimte
+from .planner import RENDEMENT, beslis, bewaren, zonruimte
 from .sturing import Sturing, gekoppeld
 from .toestel import Toestelkost
 from . import referentie
 from .piek import KWARTIER as PIEK_KWARTIER, drempel, kost_nieuwe_piek, kwartierstand, verwachte_piek, \
     vermogen_uit_telwerk
 from .prijs import KWARTIER, getal as _getal, goedkoopste_venster, horizon, nordpool, opbouw_attribuut, prijs_nu, rang
+from .verbruik import WEKEN, Profiel, controle, leer, restverbruik, verwacht_uur
 
 _LOGGER = logging.getLogger(__name__)
 # Een prijs wijzigt hoogstens per kwartier (dynamisch) of per dag/nachtwissel.
@@ -334,7 +335,12 @@ class Batterijplanner:
         self._laden_vorige: tuple[datetime, Decimal] | None = None
         self.laden_nu_kw = Decimal(0)
         # Proefdraaiverslag van vandaag: aantal laadkwartieren, som van hun prijs, laatst getelde kwartier.
-        self.verslag: dict = {"dag": None, "aantal": 0, "som": Decimal(0), "kwartier": None, "gisteren": None}
+        self.verslag: dict = {"dag": None, "aantal": 0, "som": Decimal(0), "kwartier": None, "gisteren": None,
+                              "vast": 0, "vast_kwh": Decimal(0), "vast_eur": Decimal(0), "vast_kwartier": None}
+        # Verbruiksprofiel (sinds 0.33.0, verbruik.py): eens per dag geleerd, zonder resultaat elk uur opnieuw.
+        self.profiel: Profiel = {}
+        self.profiel_controle: dict | None = None
+        self._profiel_op: tuple | None = None
         self.sturing: Sturing | None = Sturing(hass, conf) if gekoppeld(conf) else None
         self.pauzeduur = "1 uur"  # select.sef_pauzeduur
 
@@ -435,24 +441,73 @@ class Batterijplanner:
             _LOGGER.debug("Zonvoorspelling van SEF niet beschikbaar (%s), terugval op gisteren", fout)
             return None
 
+    async def _leer_profiel(self) -> None:
+        """Het verbruiksprofiel uit de uurstatistiek van de laatste 8 weken tot en met gisteren. Zonder de telwerken van
+        de batterij geen profiel: dan zit wat ze leverde verborgen in een te lage afname."""
+        c, nu = self._conf, dt_util.now()
+        if not all(k in c for k in ("afname_1", "batterij_laden", "batterij_ontladen")):
+            return
+        dag = (nu - timedelta(hours=1)).date()  # om middernacht ontbreekt het laatste uur nog in de statistiek
+        if self._profiel_op in ((dag, None), (dag, nu.hour)):
+            return
+        self._profiel_op = (dag, nu.hour)
+        plus = {c[k] for k in ("afname_1", "afname_2", "batterij_ontladen") if k in c}
+        min_ = {c[k] for k in ("injectie_1", "injectie_2", "batterij_laden") if k in c}
+        tot = dt_util.start_of_local_day(dag)
+        ruw = await get_instance(self._hass).async_add_executor_job(
+            statistics_during_period, self._hass, tot - timedelta(weeks=WEKEN), tot, plus | min_, "hour",
+            {"energy": "kWh"}, {"change"})
+        uren = restverbruik(ruw, plus, min_)
+        self.profiel, self.profiel_controle = leer(uren, nu.tzinfo), controle(uren, nu.tzinfo)
+        if self.profiel:
+            self._profiel_op = (dag, None)
+
+    async def _bewaar(self, zon: Callable[[datetime], Decimal]) -> dict:
+        """Oordeel van `planner.bewaren`. Een fout hier mag de laadbeslissing nooit raken: dan onbekend."""
+        c = self._conf
+        try:
+            await self._leer_profiel()
+
+            def verbruik(t: datetime) -> Decimal | None:
+                uur = verwacht_uur(self.profiel, dt_util.as_local(t))
+                return None if uur is None else uur / 4
+            return bewaren((self._prijs.data or {}).get("kwartieren") or [], dt_util.now(),
+                           soc_pct=_waarde(self._hass.states.get(c["batterij_soc"])),
+                           min_soc_pct=_dec(c.get("batterij_min_soc", 15)), capaciteit_kwh=_dec(c["batterij_capaciteit"]),
+                           vermogen_kw=_dec(c["batterij_vermogen"]) / 1000,
+                           piekruimte_kw=(self._wacht.cijfers or {}).get("ruimte") if self._wacht else None,
+                           verbruik=verbruik,
+                           # `gisteren` kent geen uur (ook 's avonds nog de zon van een hele dag): dan het profiel.
+                           zon=None if self.zon is None or self.zon[2] == "gisteren" else zon)
+        except Exception:  # noqa: BLE001 - enkel een advies in proefdraai
+            _LOGGER.exception("SEF planner: vasthouden berekenen mislukt")
+            return {"vasthouden": None, "reden": "fout", "detail": "zie het logboek"}
+
     def _tel(self, nieuw: dict) -> None:
-        """Proefdraaiverslag: een kwartier telt één keer als de planner er (even) zou laden."""
+        """Proefdraaiverslag: een kwartier telt één keer als de planner er (even) zou laden, of zou vasthouden."""
         nu = dt_util.now()
         v = self.verslag
         if v["dag"] != nu.date():
             if v["dag"] is not None:
                 v["gisteren"] = self.samenvatting() | {"datum": v["dag"].isoformat()}
-            v.update(dag=nu.date(), aantal=0, som=Decimal(0), kwartier=None)
+            v.update(dag=nu.date(), aantal=0, som=Decimal(0), kwartier=None,
+                     vast=0, vast_kwh=Decimal(0), vast_eur=Decimal(0), vast_kwartier=None)
         kwartier = nu.replace(minute=nu.minute - nu.minute % 15, second=0, microsecond=0)
         if nieuw["actie"] == "laden" and nieuw.get("prijs") is not None and v["kwartier"] != kwartier:
             v.update(aantal=v["aantal"] + 1, som=v["som"] + nieuw["prijs"], kwartier=kwartier)
+        bewaar = nieuw.get("bewaar") or {}
+        if bewaar.get("vasthouden") and v["vast_kwartier"] != kwartier:
+            v.update(vast=v["vast"] + 1, vast_kwh=v["vast_kwh"] + bewaar["kwh"],
+                     vast_eur=v["vast_eur"] + bewaar["winst_eur"], vast_kwartier=kwartier)
 
     def samenvatting(self) -> dict:
         v = self.verslag
         gem = v["som"] / v["aantal"] if v["aantal"] else None
         return {"laadkwartieren": v["aantal"],
                 "gemiddelde_laadprijs": None if gem is None else round(float(gem), 4),
-                "prijs_ontladen_kwh_model": None if gem is None else round(float(gem / RENDEMENT), 4)}
+                "prijs_ontladen_kwh_model": None if gem is None else round(float(gem / RENDEMENT), 4),
+                "vasthoudkwartieren": v["vast"], "vasthoud_kwh_model": round(float(v["vast_kwh"]), 3),
+                "vasthoud_winst_eur_model": round(float(v["vast_eur"]), 4)}
 
     async def zet_modus(self, modus: str) -> None:
         """Wissel van modus. Weg uit *automatisch*: de batterij meteen loslaten (B14). Naar *automatisch*: pas
@@ -469,20 +524,27 @@ class Batterijplanner:
             nieuw = {"tekst": "Monitor", "actie": None, "reden": "monitor", "vermogen_kw": Decimal(0), "detail": ""}
         else:
             c = self._conf
+            zon = None
             try:
+                zon = await self._zon()
                 nieuw = beslis((self._prijs.data or {}).get("kwartieren") or [], dt_util.now(),
                                soc_pct=_waarde(self._hass.states.get(c["batterij_soc"])),
                                capaciteit_kwh=_dec(c["batterij_capaciteit"]),
                                laadvermogen_kw=_dec(c["batterij_vermogen"]) / 1000,
                                max_soc_pct=_dec(c.get("batterij_max_soc", 100)),
                                piekruimte_kw=(self._wacht.cijfers or {}).get("ruimte") if self._wacht else None,
-                               zon=await self._zon(), laden_nu_kw=self.laden_nu_kw,
+                               zon=zon, laden_nu_kw=self.laden_nu_kw,
                                ontladen_net=bool(c.get("ontladen_net")), min_soc_pct=_dec(c.get("batterij_min_soc", 15)),
                                slijtage=_dec(c.get("batterij_slijtage", "0.05")))
             except Exception:  # noqa: BLE001 - nooit blijven sturen op een kapotte beslissing
                 _LOGGER.exception("SEF planner: beslissing mislukt")
                 nieuw = {"actie": None, "reden": "fout", "vermogen_kw": Decimal(0), "detail": "zie het logboek"}
-            woord = {"laden": "Zou laden", "ontladen": "Zou ontladen naar het net"}.get(nieuw["actie"], "Zelfverbruik")
+            if nieuw["actie"] == "zelfverbruik":
+                nieuw["bewaar"] = await self._bewaar(zon)
+                # Enkel in proefdraai een eigen actie: *automatisch* blijft zelfverbruik en toont het als attribuut.
+                if self.modus == "proefdraai" and nieuw["bewaar"]["vasthouden"]:
+                    nieuw.update(actie="vasthouden", reden=nieuw["bewaar"]["reden"], detail=nieuw["bewaar"]["detail"])
+            woord = {"laden": "Zou laden", "vasthouden": "Zou vasthouden", "ontladen": "Zou ontladen naar het net"}.get(nieuw["actie"], "Zelfverbruik")
             nieuw["tekst"] = f"{woord}: {nieuw['reden']}"
             if self.modus == "automatisch" and self.sturing is not None:
                 try:
@@ -528,6 +590,8 @@ class SefBeslissing(SensorEntity):
                 "detail": b["detail"], "zon_kwh": None if b.get("zon_kwh") is None else round(float(b["zon_kwh"]), 2),
                 "bron_zon": None if zon is None else zon[2],
                 "laden_nu_w": int(self._planner.laden_nu_kw * 1000),
+                "zou_vasthouden": (b.get("bewaar") or {}).get("vasthouden"),
+                "vasthouden_reden": (b.get("bewaar") or {}).get("reden"),
                 **({"bevel": self._planner.sturing.bevel[0], "bevel_w": int(self._planner.sturing.bevel[1] * 1000)}
                    if self._planner.sturing is not None and self._planner.modus == "automatisch" else {})}
 
@@ -662,6 +726,9 @@ class SefProefdraai(RestoreEntity, SensorEntity):
             aantal = int(a.get("laadkwartieren") or 0)
             v.update(dag=vandaag, aantal=v["aantal"] + aantal,
                      som=v["som"] + _dec(a.get("gemiddelde_laadprijs") or 0) * aantal,
+                     vast=v["vast"] + int(a.get("vasthoudkwartieren") or 0),
+                     vast_kwh=v["vast_kwh"] + _dec(a.get("vasthoud_kwh_model") or 0),
+                     vast_eur=v["vast_eur"] + _dec(a.get("vasthoud_winst_eur_model") or 0),
                      gisteren=v["gisteren"] or a.get("gisteren"))
         self._planner.luisteraars.append(self.async_write_ha_state)
         self.async_on_remove(lambda: self._planner.luisteraars.remove(self.async_write_ha_state))
@@ -674,7 +741,8 @@ class SefProefdraai(RestoreEntity, SensorEntity):
     def extra_state_attributes(self) -> dict:
         v = self._planner.verslag
         return {"datum": None if v["dag"] is None else v["dag"].isoformat(), **self._planner.samenvatting(),
-                "model": f"vast rendement {int(RENDEMENT * 100)} % heen en terug", "gisteren": v["gisteren"]}
+                "model": f"vast rendement {int(RENDEMENT * 100)} % heen en terug", "gisteren": v["gisteren"],
+                "verbruiksprofiel": self._planner.profiel_controle}
 
 
 class _Kwartierklok:

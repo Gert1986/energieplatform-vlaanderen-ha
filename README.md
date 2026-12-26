@@ -636,8 +636,8 @@ capaciteit (kWh) en het maximale laadvermogen (W), en eventueel tot hoeveel % ze
 |---|---|
 | `select.sef_modus` | `monitor` (standaard): niets plannen. `proefdraai`: plannen en tonen. Sinds 0.23.0 `automatisch` (enkel met een koppeling): plannen en sturen. Blijft na een herstart. |
 | `switch.sef_pauze` | Sinds 0.23.0, met een koppeling: aan = niet sturen en de batterij loslaten, voor de duur van `select.sef_pauzeduur` (*1 uur*, *tot morgen* = morgen 7 uur, *altijd*). |
-| `sensor.sef_beslissing` | Kort wat hij nu zou doen, bv. *Zou laden: goedkoop kwartier* of *Zelfverbruik: later goedkoper*. Attributen: `vermogen_w`, `detail` (prijzen en tijden), sinds 0.22.0 `zon_kwh` en `bron_zon` (`voorspelling`, sinds 0.23.0 `elia`, of `gisteren`) en `laden_nu_w` (wat de batterij nu van het net laadt). |
-| `sensor.sef_proefdraai` | Sinds 0.22.0: hoeveel kwartieren hij vandaag zou laden. Attributen: `gemiddelde_laadprijs` (€/kWh), `prijs_ontladen_kwh_model` (die prijs na 15 % verlies: een model, geen meting), `gisteren` (dezelfde cijfers voor gisteren). De geschiedenis van HA bewaart elke dag. |
+| `sensor.sef_beslissing` | Kort wat hij nu zou doen, bv. *Zou laden: goedkoop kwartier* of *Zelfverbruik: later goedkoper*. Attributen: `vermogen_w`, `detail` (prijzen en tijden), sinds 0.22.0 `zon_kwh` en `bron_zon` (`voorspelling`, sinds 0.23.0 `elia`, of `gisteren`) en `laden_nu_w` (wat de batterij nu van het net laadt), sinds 0.33.0 `zou_vasthouden` en `vasthouden_reden`. |
+| `sensor.sef_proefdraai` | Sinds 0.22.0: hoeveel kwartieren hij vandaag zou laden. Attributen: `gemiddelde_laadprijs` (€/kWh), `prijs_ontladen_kwh_model` (die prijs na 15 % verlies: een model, geen meting), `gisteren` (dezelfde cijfers voor gisteren). Sinds 0.33.0 ook `vasthoudkwartieren`, `vasthoud_kwh_model` en `vasthoud_winst_eur_model` (wat vasthouden zou opleveren: een model), en `verbruiksprofiel` (gisteren gemeten naast voorspeld). De geschiedenis van HA bewaart elke dag. |
 
 Hoe hij beslist, per kwartier:
 
@@ -658,6 +658,14 @@ Hoe hij beslist, per kwartier:
 - **Ontladen naar het net** (sinds 0.23.0, standaard uit, enkel in de sturingsstap aan te zetten): als de
   injectieprijs van nu na 15 % verlies en de slijtage per kWh (standaard € 0,05) hoger ligt dan de duurste
   afnameprijs tot de volgende goedkope laadkans. Nooit onder de minimale laadtoestand (standaard 15 %).
+- **Zou vasthouden** (sinds 0.33.0, **enkel in proefdraai**, er wordt niets gestuurd): als wat er in de batterij zit, plus
+  de zon die nog komt, je verwachte verbruik in de duurdere kwartieren straks niet dekt. Dan is ontladen nu zonde. Niet
+  als bijladen vóór dat dure moment goedkoper is, en niet als het huis daardoor boven je piek zou gaan. In *automatisch*
+  verandert er niets; daar zie je het oordeel enkel in het attribuut `zou_vasthouden`.
+- **Je verbruik** leert hij uit de uurstatistiek van Home Assistant: de mediaan per uur van de laatste 8 weken, voor
+  werkdag, zaterdag en zondag apart. Dat blijft in je eigen Home Assistant. Nodig: de telwerken van je afname en van het
+  laden en ontladen van je batterij (en van je injectie, als je zonnepanelen hebt), en minstens drie dagen historiek. Een
+  feestdag telt als een gewone dag, en de buitentemperatuur telt nog niet mee.
 - Anders **zelfverbruik**: de batterij doet wat ze zelf doet (bv. nul op de meter).
 
 Een logboek op je dashboard (*Kaart toevoegen → Logboek*), beknopt: een regel per wissel, met het tijdstip.
@@ -731,7 +739,7 @@ De batterijsignalen springen hoogstens één keer per kwartier naar *aan*, naar 
 | `sensor.sef_vrij_vermogen` | Extra vermogen dat de rest van dit kwartier mag lopen zonder nieuwe maandpiek (stroomgrens van een laadpaal) | W | Peak Guard heeft geen drempel of geen P1-vermogen |
 | `binary_sensor.sef_batterij_laden` | De planner zou nu van het net laden | aan/uit | modus *monitor*, geen prijs voor nu |
 | `sensor.sef_batterij_laadvermogen` | Met welk vermogen (0 = niet laden) | W | idem |
-| `binary_sensor.sef_batterij_vasthouden` | Niet ontladen: het eerste dure blok brengt na verlies meer op dan nu | aan/uit | idem |
+| `binary_sensor.sef_batterij_vasthouden` | Niet ontladen: het eerste dure blok brengt na verlies meer op dan nu. Kijkt enkel naar de prijs; *Zou vasthouden* in `sensor.sef_beslissing` (proefdraai, 0.33.0) kijkt ook naar laadtoestand, zon en verbruik | aan/uit | idem |
 | `sensor.sef_batterij_doel` | Laadtoestand waartoe de planner vóór het eerste dure blok laadt (zon die nog komt, eraf) | % | idem, of geen beslissing met doel |
 
 In *monitor* beslist de planner niet, dus zijn de batterijsignalen onbeschikbaar: kies **proefdraai** als je zelf

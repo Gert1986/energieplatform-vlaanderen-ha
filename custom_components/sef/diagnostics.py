@@ -48,7 +48,8 @@ def _planner(planner) -> dict | None:
     if planner is None:
         return None
     uit = {"modus": planner.modus, "reden": planner.beslissing.get("reden"),
-           "bron_zon": None if planner.zon is None else planner.zon[2]}
+           "bron_zon": None if planner.zon is None else planner.zon[2],
+           "profiel_uren": len(planner.profiel), "vasthouden": (planner.beslissing.get("bewaar") or {}).get("reden")}
     if (st := planner.sturing) is not None:
         uit["sturing"] = {"actief": st.actief, "bevel": st.bevel[0], "bevel_w": int(st.bevel[1] * 1000),
                           "pauze": st.pauze_altijd or st.pauze_tot is not None, "pauze_blok": st.pauze_blok}

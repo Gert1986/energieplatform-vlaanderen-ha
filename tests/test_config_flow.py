@@ -297,7 +297,8 @@ async def test_diagnose_zonder_geheimen_of_bedragen(recorder_mock, enable_custom
                          "batterij_soc": verborgen, "batterij_capaciteit": 5.12, "batterij_vermogen": 2500},
         "uploads": {"P1-upload": {"laatste_poging": None, "laatste_succes": None, "fout": None}},
         "opvragingen": OPVRAGINGEN,
-        "planner": {"modus": "monitor", "reden": "monitor", "bron_zon": None},
+        "planner": {"modus": "monitor", "reden": "monitor", "bron_zon": None,
+                    "profiel_uren": 0, "vasthouden": None},
     }
 
     # Een netwerkfout noemt het adres ("Cannot connect to host …"): enkel het soort fout komt erin.

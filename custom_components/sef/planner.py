@@ -117,6 +117,68 @@ def vasthouden(kwartieren: list[dict], nu: datetime) -> bool | None:
     return piek > 0 and dag[0][1] < dag[piek][1] * RENDEMENT
 
 
+def bewaren(kwartieren: list[dict], nu: datetime, *, soc_pct: Decimal | None, min_soc_pct: Decimal,
+            capaciteit_kwh: Decimal, vermogen_kw: Decimal, piekruimte_kw: Decimal | None,
+            verbruik: Callable[[datetime], Decimal | None],
+            zon: Callable[[datetime], Decimal] | None = None) -> dict:
+    """Sinds 0.33.0, enkel in proefdraai: moet de batterij dit kwartier vasthouden omdat ze straks te weinig heeft?
+    Ja als wat er in zit, plus de zon die nog komt, het verwachte verbruik in de duurdere kwartieren niet dekt.
+    "Duurder" is na de marge van `RENDEMENT`. Er telt niets meer mee na een kwartier waarin bijladen goedkoper is
+    dan nu niet ontladen: dan volstaat het om daar bij te laden.
+
+    `verbruik(t)`: verwacht restverbruik van een kwartier (kWh, negatief = zonne-overschot, None = onbekend).
+    `zon(tot)`: verwacht overschot vóór `tot`; zonder voorspelling het overschot uit het profiel zelf.
+    Geeft `vasthouden` (None = onbekend), `reden`, `detail`, en als ja: `kwh` die zo bewaard blijft en `winst_eur`,
+    een model tegenover de goedkoopste van de duurdere kwartieren (dus voorzichtig).
+    # ponytail: één goedkoop kwartier sluit het venster, ook als bijladen langer duurt; met het laadvermogen rekenen
+    # als de proefdraai toont dat hij daardoor te vroeg ontlaadt"""
+    def uit(oordeel: bool | None, reden: str, detail: str = "", kwh=Decimal(0), winst=Decimal(0)) -> dict:
+        return {"vasthouden": oordeel, "reden": reden, "detail": detail, "kwh": kwh, "winst_eur": winst}
+
+    h = horizon(kwartieren, nu)[:96]
+    if not h or h[0][0] > nu:
+        return uit(None, "geen prijs")
+    if soc_pct is None:
+        return uit(None, "laadtoestand onbekend")
+    voorraad = (soc_pct - min_soc_pct) / 100 * capaciteit_kwh
+    if voorraad <= 0:
+        return uit(False, "batterij leeg")
+    hoogstens, prijs_nu, nu_nodig = vermogen_kw * KWARTIER_H, h[0][1], verbruik(h[0][0])
+    if nu_nodig is None:
+        return uit(None, "verbruik nog niet gekend")
+    if nu_nodig <= 0:
+        return uit(False, "geen verbruik te dekken")
+    nu_nodig = min(nu_nodig, hoogstens)
+    nodig = overschot = Decimal(0)
+    duurder: list[Decimal] = []
+    for t, prijs in h[1:]:
+        if prijs < prijs_nu and prijs <= prijs_nu * RENDEMENT:  # de eerste voorwaarde: gelijke negatieve prijzen
+            break
+        v = verbruik(t)
+        if v is None:
+            return uit(None, "verbruik nog niet gekend")
+        beschikbaar = voorraad + (overschot if zon is None else zon(t))
+        overschot += max(-v, Decimal(0))
+        if v <= 0 or prijs_nu >= prijs * RENDEMENT:
+            continue
+        nodig += min(v, hoogstens)
+        duurder.append(prijs)
+        if nodig <= beschikbaar:
+            continue
+        # Vasthouden = het huis neemt nu van het net: dat mag geen nieuwe piek maken.
+        # ponytail: het verwachte verbruik als maat; vóór *automatisch* het gemeten ontlaadvermogen nemen
+        if piekruimte_kw is None:
+            return uit(None, "piekruimte onbekend")
+        if nu_nodig / KWARTIER_H > piekruimte_kw:
+            return uit(False, "piek gaat voor", f"piekruimte {piekruimte_kw:.2f} kW")
+        kwh = min(nu_nodig, voorraad, nodig - beschikbaar)
+        return uit(True, "duurder moment komt",
+                   f"nu {_eur(prijs_nu)} €/kWh; tegen {t + timedelta(minutes=15):%H:%M} nog {nodig:.1f} kWh nodig aan "
+                   f"{_eur(min(duurder))} of meer, beschikbaar {beschikbaar:.1f} kWh",
+                   kwh, kwh * (min(duurder) - prijs_nu))
+    return uit(False, "genoeg voor straks" if duurder else "geen duurder moment")
+
+
 def naar_net(kwartieren: list[dict], nu: datetime, slijtage: Decimal) -> str | None:
     """B11: ontladen naar het net loont als de injectieprijs van nu, na verlies en slijtage per kWh, boven de
     duurste afnameprijs ligt tot de volgende laadkans (het goedkoopste afnamekwartier van de komende 24 uur):
