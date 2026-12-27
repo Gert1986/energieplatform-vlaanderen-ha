@@ -795,8 +795,8 @@ class SefPrijs(_Kwartierklok, CoordinatorEntity, SensorEntity):
 
 class SefSpotprijs(_Kwartierklok, CoordinatorEntity, SensorEntity):
     """De day-ahead-prijs van de Belgische beurs voor het kwartier van nu (EUR/MWh, zonder btw of
-    kosten), bij elk contract: bij een vast of variabel contract ter informatie. Bron: ENTSO-E, met
-    energy-charts.info als terugval. Morgen pas na de publicatie rond 13 uur."""
+    kosten), bij elk contract: bij een vast of variabel contract ter informatie. Bron: Bundesnetzagentur |
+    SMARD.de (CC BY 4.0), via energy-charts.info. Morgen pas na de publicatie rond 13 uur."""
 
     _attr_name = "SEF spotprijs"
     _attr_unique_id = "sef_spotprijs"

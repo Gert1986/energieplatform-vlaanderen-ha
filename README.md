@@ -26,8 +26,8 @@ Doet vier dingen:
    Ook uit dezelfde opvraging, sinds 0.12.0: `sensor.sef_spotprijs` (EUR/MWh, zonder btw of kosten): de
    day-ahead-prijs van de Belgische beurs voor het kwartier van nu, bij elk contract (bij een vast of
    variabel contract ter informatie), met de prijs per kwartier van vandaag en, na ±13 uur, morgen in het
-   attribuut `kwartieren`. Geen eigen ENTSO-E-sleutel nodig. Bron: ENTSO-E Transparency Platform, met
-   energy-charts.info (Fraunhofer ISE, CC BY 4.0) als terugval.
+   attribuut `kwartieren`. Geen eigen ENTSO-E-sleutel nodig. Bron: Bundesnetzagentur | SMARD.de
+   (CC BY 4.0), via energy-charts.info.
    Sinds 0.13.0 `sensor.sef_beursprijs_all_in` (EUR/kWh): diezelfde beursprijs, maar ingepakt zoals je eigen
    prijs, met dezelfde netkosten, heffingen en btw. Zet je die naast `sensor.sef_afnameprijs`, dan vergelijk
    je op dezelfde voet: het verschil is wat je leverancier bovenop de beurs rekent (marge, groene stroom,
