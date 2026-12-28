@@ -25,7 +25,7 @@ from decimal import Decimal
 
 from .prijs import horizon
 
-RENDEMENT = Decimal("0.85")  # ponytail: vast rendement heen en terug; een instelling als iemand het meet
+RENDEMENT = Decimal("0.85")  # heen en terug, zolang het niet gemeten is (rendement.py) en altijd in *automatisch*
 KWARTIER_H = Decimal("0.25")
 
 
@@ -37,7 +37,7 @@ def beslis(kwartieren: list[dict], nu: datetime, *, soc_pct: Decimal | None, cap
            laadvermogen_kw: Decimal, max_soc_pct: Decimal = Decimal(100), piekruimte_kw: Decimal | None,
            zon: Callable[[datetime], Decimal] = lambda _tot: Decimal(0),
            laden_nu_kw: Decimal = Decimal(0), ontladen_net: bool = False, min_soc_pct: Decimal = Decimal(15),
-           slijtage: Decimal = Decimal("0.05")) -> dict:
+           slijtage: Decimal = Decimal("0.05"), rendement: Decimal = RENDEMENT) -> dict:
     """{"actie": "laden" of "zelfverbruik", "reden": vaste korte categorie, "vermogen_kw", "prijs", "zon_kwh",
     "detail"}. `reden` is kort en wisselt weinig (voor het logboek); `detail` draagt de prijzen en tijden; `prijs`
     is de afnameprijs van nu (None zonder prijs). `zon(tot)`: kWh zonne-overschot vóór `tot` (die blijven vrij);
@@ -57,7 +57,7 @@ def beslis(kwartieren: list[dict], nu: datetime, *, soc_pct: Decimal | None, cap
     prijs_nu = h[0][1]
     if soc_pct is None:
         return uit("laadtoestand onbekend")
-    if ontladen_net and soc_pct > min_soc_pct and (net := naar_net(kwartieren, nu, slijtage)):
+    if ontladen_net and soc_pct > min_soc_pct and (net := naar_net(kwartieren, nu, slijtage, rendement)):
         return {"actie": "ontladen", "reden": "injectie duur", "vermogen_kw": laadvermogen_kw, "prijs": prijs_nu,
                 "zon_kwh": None, "detail": net}
     # Laden vóór het eerste dure blok van de komende 24 uur: het eerste kwartier dat het duurste is binnen een
@@ -65,7 +65,7 @@ def beslis(kwartieren: list[dict], nu: datetime, *, soc_pct: Decimal | None, cap
     # ochtendpiek en de middag de avondpiek. Geen zo'n blok: het duurste kwartier (dan volgt geen laadadvies).
     # Doel (§4a): laden tot het maximum min de zon die nog komt, nooit onder de laadtoestand van nu.
     dag = h[:96]
-    piek = eerste_dure_blok(dag)
+    piek = eerste_dure_blok(dag, rendement)
     zon_kwh = zon(dag[piek][0])
     doel_pct = max(max_soc_pct - zon_kwh / capaciteit_kwh * 100, min(soc_pct, max_soc_pct))
     tekort = (max_soc_pct - soc_pct) / 100 * capaciteit_kwh - zon_kwh
@@ -85,7 +85,7 @@ def beslis(kwartieren: list[dict], nu: datetime, *, soc_pct: Decimal | None, cap
     if not later:
         return uit("verschil te klein", "geen latere prijzen")
     duur = sum(later) / len(later)
-    if prijs_nu >= duur * RENDEMENT:
+    if prijs_nu >= duur * rendement:
         return uit("verschil te klein", f"nu {_eur(prijs_nu)} €/kWh, later hoogstens {_eur(duur)}")
     if piekruimte_kw is None:
         return uit("piekruimte onbekend")
@@ -97,13 +97,13 @@ def beslis(kwartieren: list[dict], nu: datetime, *, soc_pct: Decimal | None, cap
             "doel_pct": doel_pct, "detail": f"nu {_eur(prijs_nu)} €/kWh, later gemiddeld {_eur(duur)}, {nodig} kwartieren nodig"}
 
 
-def eerste_dure_blok(dag: list[tuple[datetime, Decimal]]) -> int:
+def eerste_dure_blok(dag: list[tuple[datetime, Decimal]], rendement: Decimal = RENDEMENT) -> int:
     """Index van het eerste dure blok in `dag` (sinds 0.22.0): het eerste kwartier dat het duurste is binnen een
     uur ervoor en erna, en na verlies duurder dan het goedkoopste kwartier ervoor; anders het duurste kwartier.
     # ponytail: venster van een uur rond de piek; breder als ruis in dynamische prijzen kleine pieken maakt"""
     return next((j for j in range(1, len(dag))
                  if dag[j][1] == max(p for _, p in dag[max(0, j - 4):j + 5])
-                 and dag[j][1] * RENDEMENT > min(p for _, p in dag[:j])),
+                 and dag[j][1] * rendement > min(p for _, p in dag[:j])),
                 max(range(len(dag)), key=lambda i: dag[i][1]))
 
 
@@ -120,10 +120,10 @@ def vasthouden(kwartieren: list[dict], nu: datetime) -> bool | None:
 def bewaren(kwartieren: list[dict], nu: datetime, *, soc_pct: Decimal | None, min_soc_pct: Decimal,
             capaciteit_kwh: Decimal, vermogen_kw: Decimal, piekruimte_kw: Decimal | None,
             verbruik: Callable[[datetime], Decimal | None],
-            zon: Callable[[datetime], Decimal] | None = None) -> dict:
+            zon: Callable[[datetime], Decimal] | None = None, rendement: Decimal = RENDEMENT) -> dict:
     """Sinds 0.33.0, enkel in proefdraai: moet de batterij dit kwartier vasthouden omdat ze straks te weinig heeft?
     Ja als wat er in zit, plus de zon die nog komt, het verwachte verbruik in de duurdere kwartieren niet dekt.
-    "Duurder" is na de marge van `RENDEMENT`. Er telt niets meer mee na een kwartier waarin bijladen goedkoper is
+    "Duurder" is na de marge van `rendement`. Er telt niets meer mee na een kwartier waarin bijladen goedkoper is
     dan nu niet ontladen: dan volstaat het om daar bij te laden.
 
     `verbruik(t)`: verwacht restverbruik van een kwartier (kWh, negatief = zonne-overschot, None = onbekend).
@@ -152,14 +152,14 @@ def bewaren(kwartieren: list[dict], nu: datetime, *, soc_pct: Decimal | None, mi
     nodig = overschot = Decimal(0)
     duurder: list[Decimal] = []
     for t, prijs in h[1:]:
-        if prijs < prijs_nu and prijs <= prijs_nu * RENDEMENT:  # de eerste voorwaarde: gelijke negatieve prijzen
+        if prijs < prijs_nu and prijs <= prijs_nu * rendement:  # de eerste voorwaarde: gelijke negatieve prijzen
             break
         v = verbruik(t)
         if v is None:
             return uit(None, "verbruik nog niet gekend")
         beschikbaar = voorraad + (overschot if zon is None else zon(t))
         overschot += max(-v, Decimal(0))
-        if v <= 0 or prijs_nu >= prijs * RENDEMENT:
+        if v <= 0 or prijs_nu >= prijs * rendement:
             continue
         nodig += min(v, hoogstens)
         duurder.append(prijs)
@@ -179,7 +179,7 @@ def bewaren(kwartieren: list[dict], nu: datetime, *, soc_pct: Decimal | None, mi
     return uit(False, "genoeg voor straks" if duurder else "geen duurder moment")
 
 
-def naar_net(kwartieren: list[dict], nu: datetime, slijtage: Decimal) -> str | None:
+def naar_net(kwartieren: list[dict], nu: datetime, slijtage: Decimal, rendement: Decimal = RENDEMENT) -> str | None:
     """B11: ontladen naar het net loont als de injectieprijs van nu, na verlies en slijtage per kWh, boven de
     duurste afnameprijs ligt tot de volgende laadkans (het goedkoopste afnamekwartier van de komende 24 uur):
     die kWh is dan meer waard op het net dan in huis. Uitleg als tekst, None als het niet loont."""
@@ -189,7 +189,7 @@ def naar_net(kwartieren: list[dict], nu: datetime, slijtage: Decimal) -> str | N
     injectie = next((k.get("injectie") for k in kwartieren if datetime.fromisoformat(k["tijdstip"]) == h[0][0]), None)
     if injectie is None:
         return None
-    waarde = Decimal(injectie) * RENDEMENT - slijtage
+    waarde = Decimal(injectie) * rendement - slijtage
     laadkans = min(range(1, len(h)), key=lambda i: (h[i][1], i))
     duurst = max(p for _, p in h[1:laadkans + 1])
     if waarde <= duurst:

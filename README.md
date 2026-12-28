@@ -638,6 +638,7 @@ capaciteit (kWh) en het maximale laadvermogen (W), en eventueel tot hoeveel % ze
 | `switch.sef_pauze` | Sinds 0.23.0, met een koppeling: aan = niet sturen en de batterij loslaten, voor de duur van `select.sef_pauzeduur` (*1 uur*, *tot morgen* = morgen 7 uur, *altijd*). |
 | `sensor.sef_beslissing` | Kort wat hij nu zou doen, bv. *Zou laden: goedkoop kwartier* of *Zelfverbruik: later goedkoper*. Attributen: `vermogen_w`, `detail` (prijzen en tijden), sinds 0.22.0 `zon_kwh` en `bron_zon` (`voorspelling`, sinds 0.23.0 `elia`, of `gisteren`) en `laden_nu_w` (wat de batterij nu van het net laadt), sinds 0.33.0 `zou_vasthouden` en `vasthouden_reden`. |
 | `sensor.sef_proefdraai` | Sinds 0.22.0: hoeveel kwartieren hij vandaag zou laden. Attributen: `gemiddelde_laadprijs` (€/kWh), `prijs_ontladen_kwh_model` (die prijs na 15 % verlies: een model, geen meting), `gisteren` (dezelfde cijfers voor gisteren). Sinds 0.33.0 ook `vasthoudkwartieren`, `vasthoud_kwh_model` en `vasthoud_winst_eur_model` (wat vasthouden zou opleveren: een model), en `verbruiksprofiel` (gisteren gemeten naast voorspeld). De geschiedenis van HA bewaart elke dag. |
+| `sensor.sef_batterijrendement` | Sinds 0.34.0: hoeveel % van de geladen energie er weer uit je batterij kwam, gemeten over de laatste 30 dagen. Attributen: `geladen_kwh`, `ontladen_kwh`, `in_batterij_kwh` (wat er nu meer of minder in zit dan bij het begin), `verlies_kwh`, `van`, `tot`, en `reden` als er nog geen cijfer is. |
 
 Hoe hij beslist, per kwartier:
 
@@ -666,6 +667,14 @@ Hoe hij beslist, per kwartier:
   werkdag, zaterdag en zondag apart. Dat blijft in je eigen Home Assistant. Nodig: de telwerken van je afname en van het
   laden en ontladen van je batterij (en van je injectie, als je zonnepanelen hebt), en minstens drie dagen historiek. Een
   feestdag telt als een gewone dag, en de buitentemperatuur telt nog niet mee.
+- **Het verlies van je batterij** (sinds 0.34.0): in *proefdraai* rekent hij met het rendement dat hij bij jou meet, dus ook in
+  de batterijsignalen hieronder. Laden van het net loont dan pas als het prijsverschil jouw echte verlies dekt. In
+  *automatisch*, en zolang er niets gemeten is, geldt vast 85 %. Overal waar hier "15 % verlies" staat, geldt in proefdraai
+  je eigen cijfer. `binary_sensor.sef_batterij_vasthouden` blijft op 85 % rekenen.
+- **Hoe hij dat meet**: uit de uurstatistiek van de telwerken *laden* en *ontladen* van je batterij, gecorrigeerd voor de
+  laadtoestand (maal de capaciteit die je invulde). Er is pas een cijfer na drie volle ladingen. Wat de batterij in rust
+  verbruikt, telt enkel mee als haar laadtelwerk dat ook telt; anders is het echte verlies groter. Alles blijft in je
+  eigen Home Assistant.
 - Anders **zelfverbruik**: de batterij doet wat ze zelf doet (bv. nul op de meter).
 
 Een logboek op je dashboard (*Kaart toevoegen → Logboek*), beknopt: een regel per wissel, met het tijdstip.

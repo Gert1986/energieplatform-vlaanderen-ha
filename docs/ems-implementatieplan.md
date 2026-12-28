@@ -21,6 +21,7 @@ volgt na de beslissing over ADR-0001.
 | 0.27.1 | Een kleine terugval van een telwerk (tot 10 kWh of m³) wordt verrekend in plaats van de upload te blokkeren | — | nee |
 | 0.28.0 | Zonnepanelen: productie-upload `pv_productie` (som van de omvormers), `sensor.sef_nog_terug_te_verdienen_<soort>`, historiek uit SMA-omvormers met `extra/sma_historiek.py` | SEF ADR-0195 (migratie 0121) | nee |
 | 0.33.0 | Verbruiksprofiel (`verbruik.py`, uurstatistiek van 8 weken, lokaal) en vasthouden voor een duurder moment (`planner.bewaren`), enkel in proefdraai. Vóór *automatisch*: een waarde voor stilstaan in de koppeling, het gemeten ontlaadvermogen bij de piekcontrole, en een proefdraai | — | nee |
+| 0.34.0 | Gemeten batterijrendement (`rendement.py`, uurstatistiek van 30 dagen, gecorrigeerd voor de laadtoestand) als `sensor.sef_batterijrendement`; de planner rekent ermee in proefdraai, *automatisch* houdt 85 % | — | nee |
 | daarna | zie het volledige plan in de SEF-docs: `docs/program/plan-ha-ems.md` (0.24 tot 1.0) | | |
 
 **Stand (2026-12-22):** 0.23.0 tot 0.28.0 samen uitgebracht als v0.28.0; de tussenversies zijn nooit apart uitgebracht.

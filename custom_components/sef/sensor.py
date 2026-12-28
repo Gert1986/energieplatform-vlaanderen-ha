@@ -27,6 +27,8 @@ op proefdraai zegt `sensor.sef_beslissing` wat hij zou doen. Er wordt niets gest
 PV-voorspelling van het Energy-dashboard (`bron_zon`), telt hij wat de batterij nu van het net laadt terug bij
 de piekruimte, en vat `sensor.sef_proefdraai` elke dag samen wat hij zou geladen hebben. Sinds 0.23.0 stuurt hij
 de batterij in de modus *automatisch* (`sturing.py`), met de gemeten terugmelding van de batterij als die er is.
+Sinds 0.34.0 meet `sensor.sef_batterijrendement` wat de batterij teruggeeft (`rendement.py`); in proefdraai rekent de
+planner daarmee.
 
 :copyright: (c) 2026 Gert Botte
 :license: MIT, zie LICENSE
@@ -55,6 +57,7 @@ from homeassistant.util import dt as dt_util
 from . import DOMAIN, SefFout
 from .p1 import kwartier_nu
 from .planner import RENDEMENT, beslis, bewaren, zonruimte
+from .rendement import DAGEN as RENDEMENT_DAGEN, meet
 from .sturing import Sturing, gekoppeld
 from .toestel import Toestelkost
 from . import referentie
@@ -139,6 +142,8 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry, async_add_e
         planner.start(entry)
         sensoren += [SefBeslissing(planner), SefProefdraai(planner),
                      SefBatterijWaarde(planner, "laadvermogen", "W"), SefBatterijWaarde(planner, "doel", "%")]
+        if "batterij_laden" in conf:
+            sensoren.append(SefBatterijrendement(planner))
     sensoren += [SefToestelkost(prijs, bron) for bron in dict.fromkeys(conf.get("toestellen") or [])]
     async_add_entities(sensoren)
 
@@ -341,6 +346,7 @@ class Batterijplanner:
         self.profiel: Profiel = {}
         self.profiel_controle: dict | None = None
         self._profiel_op: tuple | None = None
+        self.meting: dict = {"rendement": None, "reden": "nog niet gemeten"}  # rendement.meet, elk uur
         self.sturing: Sturing | None = Sturing(hass, conf) if gekoppeld(conf) else None
         self.pauzeduur = "1 uur"  # select.sef_pauzeduur
 
@@ -462,6 +468,21 @@ class Batterijplanner:
         if self.profiel:
             self._profiel_op = (dag, None)
 
+    @property
+    def rendement(self) -> Decimal:
+        """Het gemeten rendement, enkel in proefdraai; *automatisch* blijft op de vaste waarde tot dat nagekeken is."""
+        return (self.meting["rendement"] if self.modus == "proefdraai" else None) or RENDEMENT
+
+    async def meet_rendement(self) -> None:
+        """Het rendement over de laatste 30 dagen, tot het laatste volle uur."""
+        c = self._conf
+        tot = dt_util.utcnow().replace(minute=0, second=0, microsecond=0)
+        ids = [c["batterij_laden"], c["batterij_ontladen"], c["batterij_soc"]]
+        ruw = await get_instance(self._hass).async_add_executor_job(
+            statistics_during_period, self._hass, tot - timedelta(days=RENDEMENT_DAGEN), tot, set(ids), "hour",
+            {"energy": "kWh"}, {"change", "mean"})
+        self.meting = meet(*(ruw.get(i, []) for i in ids), _dec(c["batterij_capaciteit"]))
+
     async def _bewaar(self, zon: Callable[[datetime], Decimal]) -> dict:
         """Oordeel van `planner.bewaren`. Een fout hier mag de laadbeslissing nooit raken: dan onbekend."""
         c = self._conf
@@ -476,7 +497,7 @@ class Batterijplanner:
                            min_soc_pct=_dec(c.get("batterij_min_soc", 15)), capaciteit_kwh=_dec(c["batterij_capaciteit"]),
                            vermogen_kw=_dec(c["batterij_vermogen"]) / 1000,
                            piekruimte_kw=(self._wacht.cijfers or {}).get("ruimte") if self._wacht else None,
-                           verbruik=verbruik,
+                           verbruik=verbruik, rendement=self.rendement,
                            # `gisteren` kent geen uur (ook 's avonds nog de zon van een hele dag): dan het profiel.
                            zon=None if self.zon is None or self.zon[2] == "gisteren" else zon)
         except Exception:  # noqa: BLE001 - enkel een advies in proefdraai
@@ -505,7 +526,7 @@ class Batterijplanner:
         gem = v["som"] / v["aantal"] if v["aantal"] else None
         return {"laadkwartieren": v["aantal"],
                 "gemiddelde_laadprijs": None if gem is None else round(float(gem), 4),
-                "prijs_ontladen_kwh_model": None if gem is None else round(float(gem / RENDEMENT), 4),
+                "prijs_ontladen_kwh_model": None if gem is None else round(float(gem / self.rendement), 4),
                 "vasthoudkwartieren": v["vast"], "vasthoud_kwh_model": round(float(v["vast_kwh"]), 3),
                 "vasthoud_winst_eur_model": round(float(v["vast_eur"]), 4)}
 
@@ -535,7 +556,7 @@ class Batterijplanner:
                                piekruimte_kw=(self._wacht.cijfers or {}).get("ruimte") if self._wacht else None,
                                zon=zon, laden_nu_kw=self.laden_nu_kw,
                                ontladen_net=bool(c.get("ontladen_net")), min_soc_pct=_dec(c.get("batterij_min_soc", 15)),
-                               slijtage=_dec(c.get("batterij_slijtage", "0.05")))
+                               slijtage=_dec(c.get("batterij_slijtage", "0.05")), rendement=self.rendement)
             except Exception:  # noqa: BLE001 - nooit blijven sturen op een kapotte beslissing
                 _LOGGER.exception("SEF planner: beslissing mislukt")
                 nieuw = {"actie": None, "reden": "fout", "vermogen_kw": Decimal(0), "detail": "zie het logboek"}
@@ -704,7 +725,7 @@ class SefBatterijWaarde(SensorEntity):
 
 class SefProefdraai(RestoreEntity, SensorEntity):
     """Proefdraaiverslag (sinds 0.22.0): hoeveel kwartieren de planner vandaag zou laden, aan welke gemiddelde
-    afnameprijs, en wat een ontladen kWh dan kost met het vaste rendement (een model, zo gelabeld). Gisteren in
+    afnameprijs, en wat een ontladen kWh dan kost na verlies (een model, zo gelabeld). Gisteren in
     het attribuut `gisteren`; de historiek van HA bewaart de dagen. Na een herstart gaat de dag verder."""
 
     _attr_name = "SEF proefdraai"
@@ -741,8 +762,48 @@ class SefProefdraai(RestoreEntity, SensorEntity):
     def extra_state_attributes(self) -> dict:
         v = self._planner.verslag
         return {"datum": None if v["dag"] is None else v["dag"].isoformat(), **self._planner.samenvatting(),
-                "model": f"vast rendement {int(RENDEMENT * 100)} % heen en terug", "gisteren": v["gisteren"],
+                "model": f"{'gemeten' if self._planner.meting['rendement'] and self._planner.modus == 'proefdraai' else 'vast'} "
+                         f"rendement {round(self._planner.rendement * 100)} % heen en terug", "gisteren": v["gisteren"],
                 "verbruiksprofiel": self._planner.profiel_controle}
+
+
+class SefBatterijrendement(SensorEntity):
+    """Hoeveel van de geladen energie er weer uit kwam, over de laatste 30 dagen (sinds 0.34.0), los van de modus.
+    Onbekend zolang het niet eerlijk te meten is; `reden` zegt waarom."""
+
+    _attr_name = "SEF batterijrendement"
+    _attr_unique_id = "sef_batterijrendement"
+    _attr_should_poll = False
+    _attr_native_unit_of_measurement = "%"
+    _attr_state_class = SensorStateClass.MEASUREMENT
+    _attr_suggested_display_precision = 1
+
+    def __init__(self, planner: Batterijplanner) -> None:
+        self._planner = planner
+
+    async def async_added_to_hass(self) -> None:
+        await super().async_added_to_hass()
+        self.async_on_remove(async_track_time_change(self.hass, self._meet, minute=20, second=0))
+        await self._meet()
+
+    async def _meet(self, _nu=None) -> None:
+        try:
+            await self._planner.meet_rendement()
+        except Exception:  # noqa: BLE001 - een meting mag de planner of het opstarten nooit raken
+            _LOGGER.exception("SEF: batterijrendement meten mislukt")
+            self._planner.meting = {"rendement": None, "reden": "fout, zie het logboek"}
+        self.async_write_ha_state()
+
+    @property
+    def native_value(self) -> float | None:
+        r = self._planner.meting["rendement"]
+        return None if r is None else round(float(r * 100), 1)
+
+    @property
+    def extra_state_attributes(self) -> dict:
+        m = self._planner.meting
+        return {"reden": m["reden"], **{k: round(float(v), 2) if isinstance(v, Decimal) else dt_util.as_local(v).isoformat()
+                                        for k, v in m.items() if k not in ("reden", "rendement")}}
 
 
 class _Kwartierklok:
